@@ -77,11 +77,63 @@ jobs:
           name: dist-sdist
           path: dist
 
+  verify:
+    needs: [package, wheels]
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-latest, windows-latest]
+        python: ["3.9", "3.15"]
+    defaults:
+      run:
+        shell: bash
+    env:
+      PACKAGE: ${{ needs.package.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+      - run: python -m pip install --upgrade pip
+      - run: pip install --group "packages/$PACKAGE/pyproject.toml:dev"
+      - run: |
+          pip install --no-index --only-binary=:all: --find-links dist "oxiport-$PACKAGE"
+      - run: pytest "packages/$PACKAGE/tests"
+
+  verify-musl:
+    needs: [package, wheels]
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    env:
+      PACKAGE: ${{ needs.package.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+      - run: |
+          docker run --rm -e PACKAGE -v "$PWD:/repo:ro" -w /repo python:3.14-alpine sh -ec '
+            pip install pytest
+            pip install --no-index --only-binary=:all: --find-links dist "oxiport-$PACKAGE"
+            pytest -p no:cacheprovider "packages/$PACKAGE/tests/upstream"
+          '
+
   publish:
     if: github.event_name == 'push'
-    needs: [wheels, sdist]
+    needs: [package, wheels, sdist, verify, verify-musl]
     runs-on: ubuntu-latest
-    environment: pypi
+    environment:
+      name: pypi
+      url: https://pypi.org/p/oxiport-${{ needs.package.outputs.name }}
     permissions:
       id-token: write
     steps:

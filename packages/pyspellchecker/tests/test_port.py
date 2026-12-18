@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import pickle
 import threading
+from importlib.metadata import version
 
 import oxiport_pyspellchecker
 from oxiport_pyspellchecker import SpellChecker
@@ -56,5 +57,5 @@ def test_threads_agree():
 
 
 def test_versions():
-    assert oxiport_pyspellchecker.__version__ == "0.1.0"
+    assert oxiport_pyspellchecker.__version__ == version("oxiport-pyspellchecker")
     assert oxiport_pyspellchecker.__upstream_version__ == "0.9.1"

@@ -48,7 +48,7 @@ The first hard correction, and the first one after the dictionary changes, also 
 ## Compatibility
 
 All 59 tests of pyspellchecker 0.9.1 pass unmodified. Random dictionaries, words and edits are also compared with the
-original on every change. [COMPAT.md](https://github.com/whoispasindu/oxiport/blob/main/packages/pyspellchecker/COMPAT.md)
+original on every change. [COMPAT.md](https://github.com/whoispasindu/Oxiport/blob/main/packages/pyspellchecker/COMPAT.md)
 lists the known differences.
 
 Wheels support CPython 3.9 and newer.
@@ -58,3 +58,4 @@ Wheels support CPython 3.9 and newer.
 The API, the bundled dictionaries and the fallback code come from
 [pyspellchecker](https://github.com/barrust/pyspellchecker) by Tyler Barrus, based on
 [Peter Norvig's spelling corrector](https://norvig.com/spell-correct.html). MIT license, the same as the original.
+The notices of the Rust crates inside the compiled files are in `THIRD-PARTY-LICENSES.txt`.

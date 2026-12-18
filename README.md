@@ -21,4 +21,5 @@ maturin develop --release -m packages/pyspellchecker/Cargo.toml
 pytest packages/pyspellchecker/tests
 ```
 
-The website is in [site](site). [AGENTS.md](AGENTS.md) has the layout, commands and rules.
+The website is in [site](site). [AGENTS.md](AGENTS.md) has the layout, commands and rules, and
+[RELEASING.md](RELEASING.md) explains how to publish.
