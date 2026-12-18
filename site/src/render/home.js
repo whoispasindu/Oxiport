@@ -273,7 +273,7 @@ const contribute = html`<section id="contribute" class="band bg-panel">
 const FAQ = [
   [
     "Do I need Rust installed?",
-    "Today, yes. Our tools are not on PyPI yet, so installing builds them on your machine. Once they are published, pip will download a ready-made build and you will not need Rust.",
+    "No. For our tools, pip downloads a ready-made build for Linux, macOS or Windows. A few community ports do need Rust, and the directory says which.",
   ],
   [
     "Will my results change?",

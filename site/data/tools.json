@@ -8,7 +8,7 @@
       "does": "Find misspelled words and suggest corrections",
       "status": "built",
       "package": "oxiport-pyspellchecker",
-      "published": false,
+      "published": true,
       "pitch": "Finds the closest dictionary word for a typo. Badly misspelled words are where the original slows down, because it tries every possible pair of edits in Python.",
       "swap": {
         "before": "from spellchecker import SpellChecker",
