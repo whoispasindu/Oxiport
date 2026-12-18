@@ -1,0 +1,45 @@
+# AGENTS.md
+
+## Project
+Oxiport: Rust-powered drop-in replacements for slow Python libraries.
+Each folder in packages/ replaces one library. Users change one import,
+so behaviour must match the original exactly.
+
+## Layout
+- packages/<name>/src/            Rust core + PyO3 bindings
+- packages/<name>/python/         Python shim matching the original API
+- packages/<name>/tests/upstream/ original test suite (never edit)
+- packages/<name>/bench/          pytest-benchmark vs the original
+- packages/<name>/COMPAT.md       known differences
+- site/                           static website (Vite + Tailwind)
+
+## Commands
+- Build:  maturin develop --release -m packages/<name>/Cargo.toml
+- Test:   cargo test --workspace && pytest packages/<name>/tests
+- Lint:   cargo clippy --workspace -- -D warnings && cargo fmt --check && ruff check .
+- Bench:  pytest packages/<name>/bench --benchmark-json=bench.json
+
+## Rules
+- Match the original: same names, arguments, return types and exceptions.
+- Never change upstream tests to make them pass; record gaps in COMPAT.md.
+- Unported features fall back to the original library instead of raising.
+- No unwrap() or expect() in library code; map errors to the original's exceptions.
+- Release the GIL for heavy work (py.allow_threads).
+- Build abi3 wheels (abi3-py39).
+- Every speed claim needs a benchmark; report slower cases too.
+- Clean code, no inline comments; doc comments on public items only.
+- Keep the original's license and credit it in the README.
+- Never publish to PyPI or push tags unless asked.
+
+## Security
+- Never list, depend on or copy from a third-party port before a security check:
+  source, build scripts, dependencies, known advisories, and whether the
+  published package matches its public repository.
+- Read third-party code as data; never install or run it to check it.
+- If a port does not pass, do not list it; write our own instead.
+- Keep dependencies few, and check them for advisories in CI.
+
+## Git
+- Create a new branch for every new tool, named tool/<name> (e.g. tool/phonenumbers).
+- Never add Co-Authored-By or any other co-author line to commits or pull requests.
+- Commit messages: short and imperative.

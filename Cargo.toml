@@ -1,0 +1,23 @@
+[workspace]
+members = ["packages/*"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.88"
+repository = "https://github.com/whoispasindu/oxiport"
+
+[workspace.dependencies]
+pyo3 = { version = "0.30", features = ["abi3-py39"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true

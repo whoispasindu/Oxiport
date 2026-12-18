@@ -1,0 +1,22 @@
+[package]
+name = "oxiport-pyspellchecker"
+version = "0.1.0"
+description = "Rust core of oxiport-pyspellchecker"
+license = "MIT"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "oxiport_pyspellchecker_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+flate2 = "1"
+pyo3.workspace = true
+serde = "1"
+serde_json = "1"
+
+[lints]
+workspace = true

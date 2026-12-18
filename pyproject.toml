@@ -1,0 +1,14 @@
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+testpaths = ["packages"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+extend-exclude = ["packages/*/tests/upstream"]
+
+[tool.ruff.lint]
+select = ["E", "F", "UP", "B", "SIM", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["oxiport_*"]
