@@ -1,0 +1,23 @@
+name: Request a tool
+description: Ask for a slow Python library to be rewritten in Rust
+title: "Request: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Someone may have asked already. If so, add a 👍 to their request instead.
+  - type: input
+    id: library
+    attributes:
+      label: Python library
+      description: Its name on PyPI, or a standard library module.
+      placeholder: num2words
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: What is slow?
+      description: The functions you call, how much data you pass in, and how long it takes.
+    validations:
+      required: true

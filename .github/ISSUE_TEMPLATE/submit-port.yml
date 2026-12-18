@@ -1,0 +1,34 @@
+name: Submit a port
+description: List your Rust port of a Python library in the directory
+title: "Port: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: We review the source, build scripts, dependencies and known advisories of every port before listing it.
+  - type: input
+    id: package
+    attributes:
+      label: PyPI package
+      placeholder: https://pypi.org/project/...
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source repository
+      placeholder: https://github.com/...
+    validations:
+      required: true
+  - type: input
+    id: replaces
+    attributes:
+      label: Library it replaces
+    validations:
+      required: true
+  - type: textarea
+    id: differences
+    attributes:
+      label: Known differences from the original
+    validations:
+      required: true

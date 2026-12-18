@@ -1,0 +1,21 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "pyspellchecker 0.9.1",
+  "date": "2026-12-18",
+  "note": "Median times with the English dictionary. In the 1,000-word text, 1 word in 10 has two letters swapped.",
+  "results": [
+    { "name": "Fix a word with 2 typos", "original_ms": 641, "port_ms": 6.14, "speedup": 104 },
+    { "name": "Fix a word with 1 typo", "original_ms": 0.439, "port_ms": 0.0237, "speedup": 19 },
+    { "name": "Add a word, then fix one with 2 typos", "original_ms": 663, "port_ms": 68.9, "speedup": 9.6 },
+    { "name": "Fix a 1,000-word text", "original_ms": 65.8, "port_ms": 7.97, "speedup": 8.2 },
+    { "name": "Find unknown words among 1,000", "original_ms": 1.31, "port_ms": 0.184, "speedup": 7.1 },
+    { "name": "Find unknown words among 10,000", "original_ms": 16.3, "port_ms": 2.85, "speedup": 5.7 },
+    { "name": "List every edit at distance 2", "original_ms": 149, "port_ms": 84.7, "speedup": 1.8 },
+    { "name": "Load the English dictionary", "original_ms": 148, "port_ms": 87.7, "speedup": 1.7 },
+    { "name": "Add a word, then fix one with 1 typo", "original_ms": 25.8, "port_ms": 18.2, "speedup": 1.4 },
+    { "name": "Try to fix a word that is already right", "original_ms": 0.0067, "port_ms": 0.0058, "speedup": 1.2 },
+    { "name": "List every edit at distance 1", "original_ms": 0.131, "port_ms": 0.124, "speedup": 1.1 },
+    { "name": "Check that a word is in the dictionary", "original_ms": 0.0007, "port_ms": 0.0007, "speedup": 1 }
+  ]
+}

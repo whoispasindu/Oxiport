@@ -8,6 +8,8 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 
 Each package has its own license, kept from the library it replaces.
 
+Want another library in Rust? [Request it](https://github.com/whoispasindu/Oxiport/issues/new?template=request-tool.yml).
+
 ## Development
 
 You need [Rust](https://rustup.rs) and [uv](https://docs.astral.sh/uv/).
@@ -19,4 +21,4 @@ maturin develop --release -m packages/pyspellchecker/Cargo.toml
 pytest packages/pyspellchecker/tests
 ```
 
-[AGENTS.md](AGENTS.md) has the layout, commands and rules.
+The website is in [site](site). [AGENTS.md](AGENTS.md) has the layout, commands and rules.

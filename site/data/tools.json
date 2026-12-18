@@ -1,0 +1,72 @@
+{
+  "ours": [
+    {
+      "id": "pyspellchecker",
+      "replaces": "pyspellchecker",
+      "original": "https://github.com/barrust/pyspellchecker",
+      "originalVersion": "0.9.1",
+      "does": "Find misspelled words and suggest corrections",
+      "status": "built",
+      "package": "oxiport-pyspellchecker",
+      "published": false,
+      "pitch": "Finds the closest dictionary word for a typo. Badly misspelled words are where the original slows down, because it tries every possible pair of edits in Python.",
+      "swap": {
+        "before": "from spellchecker import SpellChecker",
+        "after": "from oxiport_pyspellchecker import SpellChecker"
+      },
+      "example": ["spell = SpellChecker()", "spell.correction(\"korrectud\")"],
+      "output": "'corrected'",
+      "upstreamTests": { "passed": 59, "total": 59 },
+      "differences": [
+        "When several corrections are equally common, the port may pick a different one. The original's pick also changes between runs.",
+        "edit_distance_2 returns the same strings in another order.",
+        "Version and author fields describe the port. __upstream_version__ is the version it matches.",
+        "Direct edits to word_frequency.dictionary are noticed by its size and last key, so one rare pattern of edits can be missed. Methods such as add and remove are always noticed.",
+        "Hard corrections use a search index, roughly 10 MB for English. Building it takes about 50 ms the first time."
+      ],
+      "license": "MIT",
+      "credit": "The API, the dictionaries and the fallback code come from pyspellchecker by Tyler Barrus, based on Peter Norvig's spelling corrector."
+    },
+    { "id": "num2words", "replaces": "num2words", "original": "https://pypi.org/project/num2words/", "does": "Turn 42 into “forty-two” in many languages", "status": "planned" },
+    { "id": "pyphen", "replaces": "Pyphen", "original": "https://pypi.org/project/pyphen/", "does": "Hyphenate words with Hunspell dictionaries", "status": "planned" },
+    { "id": "exifread", "replaces": "ExifRead", "original": "https://pypi.org/project/ExifRead/", "does": "Read EXIF metadata from photos", "status": "planned" },
+    { "id": "inflect", "replaces": "inflect", "original": "https://pypi.org/project/inflect/", "does": "Plurals, singulars, ordinals, and “a” or “an”", "status": "planned" },
+    { "id": "icalendar", "replaces": "icalendar", "original": "https://pypi.org/project/icalendar/", "does": "Read and write .ics calendar files", "status": "planned" },
+    { "id": "dateparser", "replaces": "dateparser", "original": "https://pypi.org/project/dateparser/", "does": "Parse dates such as “2 days ago” in 200+ locales", "status": "planned" },
+    { "id": "pygments", "replaces": "Pygments", "original": "https://pypi.org/project/Pygments/", "does": "Syntax highlighting for 500+ languages", "status": "planned" },
+    { "id": "phonenumbers", "replaces": "phonenumbers", "original": "https://pypi.org/project/phonenumbers/", "does": "Parse, validate and format phone numbers", "status": "planned" },
+    { "id": "sqlparse", "replaces": "sqlparse", "original": "https://pypi.org/project/sqlparse/", "does": "Split, format and tokenize SQL", "status": "planned" },
+    { "id": "tabulate", "replaces": "tabulate", "original": "https://pypi.org/project/tabulate/", "does": "Print rows of data as plain-text tables", "status": "planned" },
+    { "id": "humanize", "replaces": "humanize", "original": "https://pypi.org/project/humanize/", "does": "Write numbers, dates and sizes the way people say them", "status": "planned" },
+    { "id": "xmltodict", "replaces": "xmltodict", "original": "https://pypi.org/project/xmltodict/", "does": "Turn XML into dictionaries and back", "status": "planned" },
+    { "id": "json5", "replaces": "json5", "original": "https://pypi.org/project/json5/", "does": "Read and write JSON with comments and trailing commas", "status": "planned" },
+    { "id": "tldextract", "replaces": "tldextract", "original": "https://pypi.org/project/tldextract/", "does": "Split a URL into subdomain, domain and suffix", "status": "planned" },
+    { "id": "chardet", "replaces": "chardet", "original": "https://pypi.org/project/chardet/", "does": "Guess the text encoding of raw bytes", "status": "planned" },
+    { "id": "ftfy", "replaces": "ftfy", "original": "https://pypi.org/project/ftfy/", "does": "Repair garbled Unicode text", "status": "planned" },
+    { "id": "trafilatura", "replaces": "trafilatura", "original": "https://pypi.org/project/trafilatura/", "does": "Extract the main text from web pages", "status": "planned" },
+    { "id": "faker", "replaces": "Faker", "original": "https://pypi.org/project/Faker/", "does": "Generate realistic fake data for tests", "status": "planned" }
+  ],
+  "communityChecked": "2026-12-18",
+  "community": [
+    { "name": "python-dateutil-rs", "replaces": ["python-dateutil"], "version": "0.1.7", "source": "https://github.com/wakita181009/dateutil-rs", "warning": "Installs over the original dateutil folder, which pandas and others use. Uninstall python-dateutil first." },
+    { "name": "similar-rs", "replaces": ["difflib"], "version": "0.1.1", "source": "https://github.com/Maksim-Burtsev/similar-rs" },
+    { "name": "emval", "replaces": ["email-validator"], "version": "0.1.13", "source": "https://github.com/bnkc/emval", "warning": "Very large dependency tree, and some of those dependencies have open security advisories." },
+    { "name": "html-to-markdown", "replaces": ["markdownify"], "version": "4.1.0", "source": "https://github.com/xberg-io/html-to-markdown" },
+    { "name": "pdf-oxide", "replaces": ["pypdf", "pdfplumber"], "version": "0.3.78", "source": "https://github.com/yfedoseev/pdf_oxide", "note": "Goes online only if you download OCR models or timestamp a signature." },
+    { "name": "rensa", "replaces": ["datasketch MinHash"], "version": "0.6.0", "source": "https://github.com/beowolx/rensa" },
+    { "name": "feedparser-rs", "replaces": ["feedparser"], "version": "0.8.0", "source": "https://github.com/bug-ops/feedparser-rs" },
+    { "name": "croniters", "replaces": ["croniter"], "version": "0.2.1", "source": "https://github.com/zzstoatzz/croniters", "note": "Its own README says it can be slower than the original. No updates since February 2025." },
+    { "name": "textstat-rs", "replaces": ["textstat"], "version": "2.0.0", "source": "https://github.com/CZboop/textstat-rs" },
+    { "name": "emojet", "replaces": ["emoji"], "version": "1.0.0", "source": "https://github.com/adamchainz/emojet" },
+    { "name": "formatparse", "replaces": ["parse"], "version": "0.8.7", "source": "https://github.com/eddiethedean/formatparse", "note": "Source only, so you need a Rust compiler to install it." },
+    { "name": "natsort-rs", "replaces": ["natsort"], "version": "0.1.22", "source": "https://github.com/valentinstn/natsort-rs", "note": "Different API: one natsort() function that ignores case. Needs Python 3.12 or newer." },
+    { "name": "mutagen-rs", "replaces": ["mutagen"], "version": "0.2.7", "source": "https://github.com/AiBrush/mutagen-rs" },
+    { "name": "yake-rust", "replaces": ["YAKE"], "version": "1.2.1", "source": "https://github.com/quesurifn/yake-rust" },
+    { "name": "imgdd", "replaces": ["imagehash"], "version": "0.1.5", "source": "https://github.com/aastopher/imgdd", "warning": "remove=True deletes files, and different images can match. GPL-3.0, unlike the original." },
+    { "name": "phonenumbers-rs", "replaces": ["phonenumbers"], "version": "0.1.11", "source": "https://github.com/MasonLyons/phonenumbers-rs", "note": "Very new: first released in December 2026." },
+    { "name": "rphonenumbers", "replaces": ["phonenumbers"], "version": "0.1.0", "source": "https://github.com/thevilledev/python-rlibphonenumber" },
+    { "name": "sqlparse-rs", "replaces": ["sqlparse"], "version": "0.1.0", "source": "https://github.com/markocerkez/sqlparse-rs", "note": "Speeds up the real sqlparse and falls back to it for unusual SQL." },
+    { "name": "rsqlparse", "replaces": ["sqlparse"], "version": "0.1.1", "source": "https://github.com/brixtonpham/rsqlparse", "note": "Very new: first released in December 2026." },
+    { "name": "fast-sqlparse", "replaces": ["sqlparse"], "version": "0.2.0", "source": "https://github.com/etnalubma/fast-sqlparse", "note": "Very new: first released in December 2026." }
+  ]
+}
