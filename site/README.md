@@ -21,14 +21,14 @@ Everything shown comes from `data/`.
 
 ## Deploy
 
-Cloudflare Pages, connected to this repository:
+Cloudflare Workers Builds, connected to this repository. The Worker name must match `name` in `wrangler.jsonc`.
 
 | Setting | Value |
 | --- | --- |
 | Production branch | `main` |
-| Root directory | `site` |
+| Path | `/site` |
 | Build command | `npm run build` |
-| Output directory | `dist` |
+| Deploy command | `npx wrangler deploy` |
 
 ## Fonts
 
