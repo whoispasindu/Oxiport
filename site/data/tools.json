@@ -35,7 +35,7 @@
       "does": "Write numbers as words in 56 languages",
       "status": "built",
       "package": "oxiport-num2words",
-      "published": false,
+      "published": true,
       "pitch": "Writes numbers, ordinals, years and prices in words. The original checks around a hundred very large numbers at every step, even for small ones. 29 of the 56 languages now use Rust, and the rest run at their original speed.",
       "swap": {
         "before": "from num2words import num2words",
