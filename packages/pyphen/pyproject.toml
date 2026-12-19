@@ -1,0 +1,40 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxiport-pyphen"
+version = "0.1.0"
+description = "Rust-powered drop-in replacement for Pyphen"
+readme = "README.md"
+license = "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1"
+license-files = ["LICENSE", "COPYING.GPL", "COPYING.LGPL", "COPYING.MPL", "THIRD-PARTY-LICENSES.txt"]
+requires-python = ">=3.9"
+keywords = ["hyphenation", "typography", "hunspell", "rust"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Text Processing",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/whoispasindu/Oxiport"
+Issues = "https://github.com/whoispasindu/Oxiport/issues"
+
+[dependency-groups]
+dev = [
+    { include-group = "upstream" },
+    "hypothesis>=6",
+    "pyphen==0.19.0; python_version >= '3.11'",
+    "pytest-benchmark>=5",
+]
+upstream = ["pytest>=8"]
+
+[tool.maturin]
+module-name = "oxiport_pyphen._core"
+python-source = "python"

@@ -32,6 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
       - run: python3 scripts/third_party_licenses.py num2words --check
+      - run: python3 scripts/third_party_licenses.py pyphen --check
       - run: python3 scripts/third_party_licenses.py pyspellchecker --check
 
   test:
@@ -39,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [num2words, pyspellchecker]
+        package: [num2words, pyphen, pyspellchecker]
         os: [ubuntu-24.04, macos-latest, windows-latest]
         python: ["3.9", "3.10", "3.15"]
         exclude:
@@ -80,7 +81,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [num2words, pyspellchecker]
+        package: [num2words, pyphen, pyspellchecker]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

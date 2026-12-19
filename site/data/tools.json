@@ -54,7 +54,33 @@
       "license": "LGPL-2.1-or-later",
       "credit": "The API, the language rules and the Python code come from num2words by Taro Ogawa, Savoir-faire Linux and its contributors."
     },
-    { "id": "pyphen", "replaces": "Pyphen", "original": "https://pypi.org/project/pyphen/", "does": "Hyphenate words with Hunspell dictionaries", "status": "planned" },
+    {
+      "id": "pyphen",
+      "replaces": "Pyphen",
+      "original": "https://github.com/Kozea/Pyphen",
+      "originalVersion": "0.19.0",
+      "does": "Hyphenate words with 51 dictionaries",
+      "status": "built",
+      "package": "oxiport-pyphen",
+      "published": false,
+      "pitch": "Finds where a word may be split at the end of a line. The original spends most of its time reading the dictionary, about 0.4 seconds for German. The port reads the same files in Rust.",
+      "swap": {
+        "before": "import pyphen",
+        "after": "import oxiport_pyphen as pyphen"
+      },
+      "example": ["dic = pyphen.Pyphen(lang=\"en_US\")", "dic.inserted(\"hyphenation\")"],
+      "output": "'hy-phen-ation'",
+      "upstreamTests": { "passed": 17, "total": 17 },
+      "differences": [
+        "Words you already looked up are not faster. Both libraries keep them in memory.",
+        "Version fields describe the port. __upstream_version__ is the version it matches.",
+        "HyphDict.patterns is built when you first read it. After that, new words use the original Python code.",
+        "Replacing the module's internal parsing helpers has no effect on what Rust handles.",
+        "It also runs on Python 3.9 and 3.10. The original needs 3.11."
+      ],
+      "license": "GPL-2.0-or-later, LGPL-2.1-or-later or MPL-1.1",
+      "credit": "The API, the dictionaries and the fallback code come from Pyphen by CourtBouillon and Kozea, based on python-hyphenator by Wilbert Berendsen. The dictionaries come from LibreOffice."
+    },
     { "id": "exifread", "replaces": "ExifRead", "original": "https://pypi.org/project/ExifRead/", "does": "Read EXIF metadata from photos", "status": "planned" },
     { "id": "inflect", "replaces": "inflect", "original": "https://pypi.org/project/inflect/", "does": "Plurals, singulars, ordinals, and “a” or “an”", "status": "planned" },
     { "id": "icalendar", "replaces": "icalendar", "original": "https://pypi.org/project/icalendar/", "does": "Read and write .ics calendar files", "status": "planned" },
