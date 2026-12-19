@@ -27,11 +27,12 @@ Issues = "https://github.com/whoispasindu/Oxiport/issues"
 
 [dependency-groups]
 dev = [
+    { include-group = "upstream" },
     "hypothesis>=6",
     "pyspellchecker==0.9.1; python_version >= '3.10'",
-    "pytest>=8",
     "pytest-benchmark>=5",
 ]
+upstream = ["pytest>=8"]
 
 [tool.maturin]
 module-name = "oxiport_pyspellchecker._core"

@@ -5,7 +5,11 @@ testpaths = ["packages"]
 [tool.ruff]
 line-length = 120
 target-version = "py39"
-extend-exclude = ["packages/*/tests/upstream"]
+extend-exclude = [
+    "packages/*/tests/upstream",
+    "packages/num2words/python/oxiport_num2words/{base,cli,compat,currency,utils}.py",
+    "packages/num2words/python/oxiport_num2words/lang_*.py",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "UP", "B", "SIM", "I"]

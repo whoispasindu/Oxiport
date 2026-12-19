@@ -1,0 +1,7 @@
+"""Stands where the upstream CLI test expects the command, and runs the port."""
+
+import sys
+
+from oxiport_num2words.cli import main
+
+sys.exit(main())

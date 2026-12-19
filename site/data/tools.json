@@ -27,7 +27,33 @@
       "license": "MIT",
       "credit": "The API, the dictionaries and the fallback code come from pyspellchecker by Tyler Barrus, based on Peter Norvig's spelling corrector."
     },
-    { "id": "num2words", "replaces": "num2words", "original": "https://pypi.org/project/num2words/", "does": "Turn 42 into “forty-two” in many languages", "status": "planned" },
+    {
+      "id": "num2words",
+      "replaces": "num2words",
+      "original": "https://github.com/savoirfairelinux/num2words",
+      "originalVersion": "0.5.14",
+      "does": "Write numbers as words in 56 languages",
+      "status": "built",
+      "package": "oxiport-num2words",
+      "published": false,
+      "pitch": "Writes numbers, ordinals, years and prices in words. The original checks around a hundred very large numbers at every step, even for small ones. 29 of the 56 languages now use Rust, and the rest run at their original speed.",
+      "swap": {
+        "before": "from num2words import num2words",
+        "after": "from oxiport_num2words import num2words"
+      },
+      "example": ["num2words(21, to=\"ordinal\")"],
+      "output": "'twenty-first'",
+      "upstreamTests": { "passed": 1434, "total": 1434 },
+      "differences": [
+        "27 languages, such as Russian, Italian and Japanese, still use the original Python code and are not faster.",
+        "For some numbers in Amharic the original never returns. The port raises NotImplementedError.",
+        "Each language is loaded when you first use it, not all at import.",
+        "The command is called oxiport-num2words and needs the cli extra.",
+        "Changes made inside a few of a language's internal tables after its first use are not noticed."
+      ],
+      "license": "LGPL-2.1-or-later",
+      "credit": "The API, the language rules and the Python code come from num2words by Taro Ogawa, Savoir-faire Linux and its contributors."
+    },
     { "id": "pyphen", "replaces": "Pyphen", "original": "https://pypi.org/project/pyphen/", "does": "Hyphenate words with Hunspell dictionaries", "status": "planned" },
     { "id": "exifread", "replaces": "ExifRead", "original": "https://pypi.org/project/ExifRead/", "does": "Read EXIF metadata from photos", "status": "planned" },
     { "id": "inflect", "replaces": "inflect", "original": "https://pypi.org/project/inflect/", "does": "Plurals, singulars, ordinals, and “a” or “an”", "status": "planned" },

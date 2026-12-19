@@ -1,0 +1,19 @@
+[package]
+name = "oxiport-num2words"
+version = "0.1.0"
+description = "Rust core of oxiport-num2words"
+license = "LGPL-2.1-or-later"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "oxiport_num2words_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3.workspace = true
+
+[lints]
+workspace = true
