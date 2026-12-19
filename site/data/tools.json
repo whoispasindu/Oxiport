@@ -102,7 +102,6 @@
   "community": [
     { "name": "python-dateutil-rs", "replaces": ["python-dateutil"], "version": "0.1.7", "source": "https://github.com/wakita181009/dateutil-rs", "warning": "Installs over the original dateutil folder, which pandas and others use. Uninstall python-dateutil first." },
     { "name": "similar-rs", "replaces": ["difflib"], "version": "0.1.1", "source": "https://github.com/Maksim-Burtsev/similar-rs" },
-    { "name": "emval", "replaces": ["email-validator"], "version": "0.1.13", "source": "https://github.com/bnkc/emval", "warning": "Very large dependency tree, and some of those dependencies have open security advisories." },
     { "name": "html-to-markdown", "replaces": ["markdownify"], "version": "4.1.0", "source": "https://github.com/xberg-io/html-to-markdown" },
     { "name": "pdf-oxide", "replaces": ["pypdf", "pdfplumber"], "version": "0.3.78", "source": "https://github.com/yfedoseev/pdf_oxide", "note": "Goes online only if you download OCR models or timestamp a signature." },
     { "name": "rensa", "replaces": ["datasketch MinHash"], "version": "0.6.0", "source": "https://github.com/beowolx/rensa" },
