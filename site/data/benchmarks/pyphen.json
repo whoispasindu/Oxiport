@@ -1,0 +1,19 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "Pyphen 0.19.0",
+  "date": "2026-12-20",
+  "note": "Median times. Starting Python alone takes about 46 ms of the start measurements. Both libraries remember words they have seen, so repeated words are not faster.",
+  "results": [
+    { "name": "Load the German dictionary", "original_ms": 380, "port_ms": 16.9, "speedup": 22 },
+    { "name": "Load the Hungarian dictionary", "original_ms": 371, "port_ms": 21.3, "speedup": 17 },
+    { "name": "Load the English dictionary", "original_ms": 37.9, "port_ms": 2.1, "speedup": 18 },
+    { "name": "Load the French dictionary", "original_ms": 8.96, "port_ms": 0.411, "speedup": 21 },
+    { "name": "Hyphenate 55 new German words", "original_ms": 0.829, "port_ms": 0.0978, "speedup": 8.5 },
+    { "name": "Hyphenate 71 new English words", "original_ms": 0.757, "port_ms": 0.109, "speedup": 6.9 },
+    { "name": "Start Python and hyphenate one word in German", "original_ms": 551, "port_ms": 112, "speedup": 4.9 },
+    { "name": "Start Python and hyphenate one word in English", "original_ms": 198, "port_ms": 105, "speedup": 1.9 },
+    { "name": "Hyphenate 71 repeated words", "original_ms": 0.0426, "port_ms": 0.0415, "speedup": 1.03 },
+    { "name": "Wrap 71 repeated words", "original_ms": 0.0557, "port_ms": 0.0558, "speedup": 1 }
+  ]
+}

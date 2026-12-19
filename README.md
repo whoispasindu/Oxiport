@@ -5,6 +5,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | Package | Replaces | Upstream tests | Speed |
 | --- | --- | --- | --- |
 | [oxiport-num2words](packages/num2words) | [num2words](https://github.com/savoirfairelinux/num2words) 0.5.14 | 1,434 of 1,434 pass | up to 53x |
+| [oxiport-pyphen](packages/pyphen) | [Pyphen](https://github.com/Kozea/Pyphen) 0.19.0 | 17 of 17 pass | up to 22x |
 | [oxiport-pyspellchecker](packages/pyspellchecker) | [pyspellchecker](https://github.com/barrust/pyspellchecker) 0.9.1 | 59 of 59 pass | up to 104x |
 
 Each package has its own license, kept from the library it replaces.
