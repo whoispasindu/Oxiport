@@ -14,8 +14,11 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 from __future__ import print_function, unicode_literals
+
+from .speller import use_rust
 
 
 class Num2Word_ID():
@@ -202,3 +205,8 @@ class Num2Word_ID():
             raise TypeError(self.errmsg_floatord % value)
         if not abs(value) == value:
             raise TypeError(self.errmsg_negord % value)
+
+
+use_rust(Num2Word_ID, "id", ["to_cardinal"],
+         helpers=["split_by_koma", "split_by_3", "spell", "ratus", "puluh",
+                  "join", "BASE", "TENS_TO", "MAXVAL"])

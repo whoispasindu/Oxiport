@@ -17,9 +17,12 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 from decimal import Decimal
 from math import floor
+
+from .speller import use_rust
 
 farsiOnes = [
     "", "یک", "دو", "سه", "چهار", "پنج", "شش", "هفت", "هشت",
@@ -166,3 +169,8 @@ class Num2Word_FA(object):
         if x == 0:
             return self.fractional(y, level)
         return self.cardinalPos(x) + farsiSeperator + self.fractional(y, level)
+
+
+use_rust(Num2Word_FA, "fa", ["to_cardinal"],
+         helpers=["float2tuple", "cardinal3", "cardinalPos"],
+         precision=0)

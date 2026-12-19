@@ -13,10 +13,12 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 from __future__ import unicode_literals
 
 from .lang_EU import Num2Word_EU
+from .speller import use_rust
 
 # Globals
 # -------
@@ -239,3 +241,8 @@ def accentuate(string):
 
 def omitt_if_zero(number_to_string):
     return "" if number_to_string == ZERO else number_to_string
+
+
+use_rust(Num2Word_IT, "it", ["to_cardinal"],
+         helpers=["tens_to_cardinal", "hundreds_to_cardinal",
+                  "thousands_to_cardinal", "big_number_to_cardinal"])

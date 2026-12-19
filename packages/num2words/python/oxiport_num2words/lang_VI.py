@@ -14,8 +14,11 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 from __future__ import unicode_literals
+
+from .speller import use_rust
 
 to_19 = (u'không', u'một', u'hai', u'ba', u'bốn', u'năm', u'sáu',
          u'bảy', u'tám', u'chín', u'mười', u'mười một', u'mười hai',
@@ -99,3 +102,8 @@ class Num2Word_VI(object):
 
     def to_ordinal(self, number):
         return self.to_cardinal(number)
+
+
+use_rust(Num2Word_VI, "vi", ["to_cardinal"],
+         helpers=["number_to_text", "vietnam_number", "_convert_nn",
+                  "_convert_nnn"])

@@ -14,12 +14,14 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 from __future__ import division, print_function, unicode_literals
 
 from .base import Num2Word_Base
 from .compat import strtype, to_s
 from .currency import parse_currency_parts, prefix_currency
+from .speller import use_rust
 
 
 def select_text(text, reading=False, prefer=None):
@@ -588,3 +590,11 @@ class Num2Word_JA(Num2Word_Base):
                 self.to_cardinal(curr, reading=reading, prefer=prefer)))
 
         return "".join(out)
+
+
+use_rust(Num2Word_JA, "ja", ["to_cardinal"],
+         helpers=["splitnum", "merge", "clean", "title"],
+         variants=[((), {"reading": False, "prefer": None}, 0),
+                   ((), {"reading": True, "prefer": None}, 1),
+                   ((), {"reading": False}, 0), ((), {"reading": True}, 1)],
+         has_cards=True)

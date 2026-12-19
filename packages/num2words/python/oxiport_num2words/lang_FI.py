@@ -14,12 +14,14 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers
+# and notices changed ordinals.
 
 from __future__ import division, print_function, unicode_literals
 
-from collections import OrderedDict
-
 from . import lang_EU
+from .base import Cards
+from .speller import use_rust
 
 GENERIC_CENTS = ('sentti', 'senttiä')
 GENERIC_CENTAVOS = ('centavo', 'centavoa')
@@ -454,8 +456,9 @@ class Num2Word_FI(lang_EU.Num2Word_EU):
     }
 
     def __init__(self):
-        self.ords = OrderedDict()
+        self.ords = Cards()
         super(Num2Word_FI, self).__init__()
+        self.ords.compiled = False
 
     def set_numwords(self):
         self.set_high_numwords(self.high_numwords)
@@ -734,3 +737,12 @@ class Num2Word_FI(lang_EU.Num2Word_EU):
                         out.append(elem)
             val = out
         return out[0]
+
+
+use_rust(Num2Word_FI, "fi", ["to_cardinal"],
+         helpers=["splitnum", "merge", "clean", "title"], has_cards=True)
+use_rust(Num2Word_FI, "fi", ["to_ordinal"],
+         helpers=["splitnum", "merge", "clean", "title", "verify_ordinal"],
+         has_cards=True,
+         choose=lambda self: (
+             1 if getattr(self.ords, "compiled", None) is False else None))

@@ -14,6 +14,7 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 
 from __future__ import print_function, unicode_literals
@@ -21,6 +22,7 @@ from __future__ import print_function, unicode_literals
 from .base import Num2Word_Base
 from .compat import to_s
 from .currency import parse_currency_parts
+from .speller import use_rust
 from .utils import get_digits, splitbyx
 
 ZERO = (u'אפס',)
@@ -325,3 +327,10 @@ class Num2Word_HE(Num2Word_Base):
             strings[4], strings[5] = strings[5], strings[4]
         # In Hebrew the separator is along with the following word
         return u'%s%s %s%s%s %s' % tuple(strings)
+
+
+use_rust(Num2Word_HE, "he", ["to_cardinal"],
+         variants=[((), {"gender": "f"}, 0), ((), {"gender": "m"}, 1),
+                   ((), {"gender": "f", "construct": False}, 0),
+                   ((), {"gender": "m", "construct": False}, 1)],
+         choose=lambda self: 0 if self.MAXVAL == MAXVAL else None)

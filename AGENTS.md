@@ -16,15 +16,17 @@ so behaviour must match the original exactly.
 ## Commands
 - Build:  maturin develop --release -m packages/<name>/Cargo.toml
 - Test:   cargo test --workspace && pytest packages/<name>/tests
-- Lint:   cargo clippy --workspace -- -D warnings && cargo fmt --check && ruff check .
+- Lint:   cargo clippy --workspace --all-targets --locked -- -D warnings && cargo fmt --check &&
+          ruff check . && ruff format --check .
 - Bench:  pytest packages/<name>/bench --benchmark-json=bench.json
 
 ## Rules
 - Match the original: same names, arguments, return types and exceptions.
 - Never change upstream tests to make them pass; record gaps in COMPAT.md.
-- Unported features fall back to the original library instead of raising.
+- Unported features fall back to the original's Python code, shipped inside
+  our package, instead of raising. Never import the original library.
 - No unwrap() or expect() in library code; map errors to the original's exceptions.
-- Release the GIL for heavy work (py.allow_threads).
+- Release the GIL for heavy work (py.detach).
 - Build abi3 wheels (abi3-py39).
 - Every speed claim needs a benchmark; report slower cases too.
 - Clean code, no inline comments; doc comments on public items only.

@@ -14,12 +14,14 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
-# Changed for Oxiport in 2026: imports come from this package.
+# Changed for Oxiport in 2026: imports come from this package, and Rust writes
+# whole numbers.
 
 from __future__ import unicode_literals
 
 from .base import Num2Word_Base
 from .currency import parse_currency_parts
+from .speller import use_rust
 from .utils import splitbyx
 
 
@@ -182,3 +184,9 @@ class Num2Word_TH(Num2Word_Base):
             result = self.negword + result
 
         return result
+
+
+use_rust(Num2Word_TH, "th", ["to_cardinal"],
+         helpers=["float2tuple", "left_num_to_text", "split_six", "splitnum",
+                  "add_text_million"],
+         precision=0)

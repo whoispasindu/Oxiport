@@ -14,10 +14,13 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers,
+# and floats that recurse forever raise RecursionError at once.
 
 from __future__ import division, print_function, unicode_literals
 
 from . import lang_EU
+from .speller import use_rust
 
 ZERO = 'nulla'
 
@@ -119,6 +122,8 @@ class Num2Word_HU(lang_EU.Num2Word_EU):
         digits = len(str(value))
         digits = digits if digits % 3 != 0 else digits - 2
         exp = 10 ** (digits // 3 * 3)
+        if exp > value:
+            raise RecursionError("maximum recursion depth exceeded")
         rest = self.to_cardinal(value % exp, '')
         return (self.to_cardinal(value // exp, '') + self.cards[exp]
                 + ('-' + rest if rest else ''))
@@ -163,3 +168,9 @@ class Num2Word_HU(lang_EU.Num2Word_EU):
                 + ' egész '
                 + self.to_cardinal(int(right))
                 + ' ' + self.partial_ords[self.cards[10 ** len(right)]])
+
+
+use_rust(Num2Word_HU, "hu", ["to_cardinal"],
+         helpers=["tens_to_cardinal", "hundreds_to_cardinal",
+                  "thousands_to_cardinal", "big_number_to_cardinal"],
+         has_cards=True)

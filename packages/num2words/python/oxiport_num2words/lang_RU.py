@@ -14,10 +14,12 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 from __future__ import unicode_literals
 
 from .base import Num2Word_Base
+from .speller import use_rust
 from .utils import get_digits, splitbyx
 
 GENDER_PLURAL_INDEXES = {
@@ -499,3 +501,12 @@ class Num2Word_RU(Num2Word_Base):
                 words.append(w_ones)
 
         return words
+
+
+use_rust(Num2Word_RU, "ru", ["_int2word"],
+         helpers=["pluralize", "_Num2Word_RU__chunk_cardianl"],
+         variants=[((), {"gender": "m"}, 0), ((), {"gender": "f"}, 1),
+                   ((), {"gender": "n"}, 2),
+                   ((), {"cardinal": True, "gender": "f"}, 1)])
+use_rust(Num2Word_RU, "ru", ["to_cardinal"],
+         helpers=["_int2word", "pluralize", "_Num2Word_RU__chunk_cardianl"])

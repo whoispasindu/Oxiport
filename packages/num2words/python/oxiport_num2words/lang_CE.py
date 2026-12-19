@@ -13,11 +13,13 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 from __future__ import unicode_literals
 
 from .currency import parse_currency_parts
 from .lang_EU import Num2Word_EU
+from .speller import use_rust
 
 # Chechen numbers inflect in case if without noun or
 # use a special oblique ending when followed by a counted noun
@@ -520,3 +522,7 @@ class Num2Word_CE(Num2Word_EU):
                     CARDINALS[number]["abs"].replace("д*", clazz)
                     + CARDINALS["casesuffix_cons"][case]
                 )
+
+
+use_rust(Num2Word_CE, "ce", ["to_cardinal"],
+         helpers=["makecase"])

@@ -13,10 +13,12 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 from __future__ import unicode_literals
 
 from .base import Num2Word_Base
+from .speller import use_rust
 from .utils import get_digits, splitbyx
 
 ZERO = ('nula',)
@@ -158,3 +160,7 @@ class Num2Word_SK(Num2Word_Base):
             words.append(''.join(word_chunk))
 
         return ' '.join(words[:-1]) + ''.join(words[-1:])
+
+
+use_rust(Num2Word_SK, "sk", ["_int2word", "to_cardinal"],
+         helpers=["pluralize"])
