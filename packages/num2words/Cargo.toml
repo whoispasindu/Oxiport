@@ -1,6 +1,6 @@
 [package]
 name = "oxiport-num2words"
-version = "0.1.0"
+version = "0.2.0"
 description = "Rust core of oxiport-num2words"
 license = "LGPL-2.1-or-later"
 publish = false

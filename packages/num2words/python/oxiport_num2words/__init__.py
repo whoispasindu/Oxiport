@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from importlib import import_module
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __upstream_version__ = "0.5.14"
 
 _LANGUAGES = {
