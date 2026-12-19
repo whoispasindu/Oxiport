@@ -14,10 +14,10 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: imports come from this package.
 
 
-from num2words.currency import parse_currency_parts
-
+from .currency import parse_currency_parts
 from .lang_EU import Num2Word_EU
 
 DOLLAR = ('dolar', 'dolar')
