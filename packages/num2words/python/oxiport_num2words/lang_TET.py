@@ -14,11 +14,13 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
-# Changed for Oxiport in 2026: imports come from this package.
+# Changed for Oxiport in 2026: imports come from this package, and Rust writes
+# whole numbers.
 
 
 from .currency import parse_currency_parts
 from .lang_EU import Num2Word_EU
+from .speller import use_rust
 
 DOLLAR = ('dolar', 'dolar')
 CENTS = ('sentavu', 'sentavu')
@@ -249,3 +251,9 @@ class Num2Word_TET(Num2Word_EU):
                 self.pluralize(right, cr2),
                 cents_str
             )
+
+
+use_rust(Num2Word_TET, "tet", ["to_cardinal"],
+         helpers=["splitnum", "merge", "clean", "title", "ho_result",
+                  "remove_ho"],
+         has_cards=True, choose=lambda self: 0 if getattr(self, "count", 0) >= 1 else 1)

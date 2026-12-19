@@ -14,10 +14,12 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 from __future__ import division, print_function, unicode_literals
 
 from . import lang_EU
+from .speller import use_rust
 
 
 class Num2Word_AM(lang_EU.Num2Word_EU):
@@ -127,3 +129,8 @@ class Num2Word_AM(lang_EU.Num2Word_EU):
         if not (val // 100) % 10:
             return self.to_cardinal(val)
         return self.to_splitnum(val, hightxt='መቶ', longval=longval)
+
+
+use_rust(Num2Word_AM, "am", ["to_cardinal"],
+         helpers=["splitnum", "merge", "clean", "title"],
+         has_cards=True)

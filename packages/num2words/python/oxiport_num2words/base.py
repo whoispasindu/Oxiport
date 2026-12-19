@@ -36,6 +36,7 @@ ENGINE_FIELDS = frozenset([
     "GIGA_SUFFIX_I",
     "MEGA_SUFFIX",
     "MEGA_SUFFIX_I",
+    "cards",
     "clean",
     "float2tuple",
     "genderize",
@@ -57,6 +58,7 @@ def _recompiling(name):
 
     @wraps(method)
     def wrapper(self, *args, **kwargs):
+        self.compiled = None
         try:
             return method(self, *args, **kwargs)
         finally:
@@ -66,7 +68,11 @@ def _recompiling(name):
 
 
 class Cards(OrderedDict):
-    """Number words by value. Any change makes the Rust engine start over."""
+    """Number words by value. Any change makes the Rust engine start over.
+
+    The engine is kept in compiled. It is False for words that nobody changed
+    and None after a change.
+    """
 
     compiled = None
 
@@ -82,6 +88,7 @@ for _name in ("__setitem__", "__delitem__", "__ior__", "clear", "move_to_end",
 class Num2Word_Base(object):
     CURRENCY_FORMS = {}
     CURRENCY_ADJECTIVES = {}
+    _joins_in_rust = True
 
     def __init__(self):
         self.is_title = False
@@ -102,6 +109,7 @@ class Num2Word_Base(object):
             self.cards = Cards()
             self.set_numwords()
             self.MAXVAL = 1000 * list(self.cards.keys())[0]
+            self.cards.compiled = False
 
     def __setattr__(self, name, value):
         super().__setattr__(name, value)
@@ -170,9 +178,10 @@ class Num2Word_Base(object):
         return Decimal(value)
 
     def to_cardinal(self, value):
-        words = cardinal(self, value)
-        if words is not NotImplemented:
-            return words
+        if self._joins_in_rust:
+            words = cardinal(self, value)
+            if words is not NotImplemented:
+                return words
 
         try:
             assert int(value) == value

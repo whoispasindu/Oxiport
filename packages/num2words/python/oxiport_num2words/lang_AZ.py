@@ -14,10 +14,12 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 from __future__ import unicode_literals
 
 from .base import Num2Word_Base
+from .speller import use_rust
 
 
 class Num2Word_AZ(Num2Word_Base):
@@ -202,3 +204,7 @@ class Num2Word_AZ(Num2Word_Base):
         for char in value[::-1]:
             if char in self.VOWELS:
                 return char
+
+
+use_rust(Num2Word_AZ, "az", ["to_cardinal"],
+         helpers=["int_to_word", "DIGITS", "DECIMALS", "POWERS_OF_TEN"])

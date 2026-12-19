@@ -14,9 +14,12 @@
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
 # Lesser General Public License for more details.
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 
-from decimal import Decimal
+from decimal import Decimal, getcontext
+
+from .speller import use_rust
 
 RANKING = ['', 'প্রথম', 'দ্বিতীয়', 'তৃতীয়', 'চতুর্থ', 'পঞ্চম', 'ষষ্ঠ',
            'সপ্তম', 'অষ্টম', 'নবম', 'দশম']  # pragma: no cover
@@ -201,3 +204,10 @@ class Num2Word_BN:
         """
         self._is_smaller_than_max_number(number)
         return self.to_cardinal(int(abs(number))) + ' সাল'
+
+
+use_rust(Num2Word_BN, "bn", ["to_cardinal"],
+         helpers=["str_to_number", "parse_number",
+                  "_is_smaller_than_max_number",
+                  "_number_to_bengali_word"],
+         choose=lambda self: 0 if getcontext().prec >= 28 else None)

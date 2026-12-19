@@ -16,14 +16,16 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 import decimal
 import math
 import re
-from decimal import Decimal
+from decimal import Decimal, getcontext
 from math import floor
 
 from .base import Num2Word_Base
+from .speller import use_rust
 
 CURRENCY_SR = [("ريال", "ريالان", "ريالات", "ريالاً"),
                ("هللة", "هللتان", "هللات", "هللة")]
@@ -412,4 +414,14 @@ class Num2Word_AR(Num2Word_Base):
         self.arabicPrefixText = ""
         self.arabicSuffixText = ""
         self.arabicOnes = ARABIC_ONES
-        return minus + self.convert(value=self.abs(number)).strip()
+        return minus + self._whole_words(self.abs(number))
+
+    def _whole_words(self, number):
+        return self.convert(value=number).strip()
+
+
+use_rust(Num2Word_AR, "ar", ["_whole_words"],
+         helpers=["convert", "to_str", "number_to_arabic", "convert_to_arabic",
+                  "extract_integer_and_decimal_parts", "process_arabic_group",
+                  "digit_feminine_status"],
+         choose=lambda self: 0 if getcontext().prec >= 28 else None)

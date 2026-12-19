@@ -6,6 +6,8 @@
 
 pub mod engine;
 pub mod rules;
+pub mod speller;
+pub mod words;
 
 use pyo3::intern;
 use pyo3::prelude::*;
@@ -352,7 +354,8 @@ fn cardinal<'py>(
     let Some(compiled) = cards.getattr_opt(intern!(py, "compiled"))? else {
         return Ok(unsupported());
     };
-    let compiled = if compiled.is_none() {
+    let is_untouched = compiled.is(PyBool::new(py, false));
+    let compiled = if is_untouched || compiled.is_none() {
         let compiled = Bound::new(py, Compiled::new(converter, &cards)?)?;
         cards.setattr(intern!(py, "compiled"), &compiled)?;
         compiled
@@ -374,5 +377,6 @@ fn cardinal<'py>(
 
 #[pymodule(gil_used = false)]
 fn _core(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add_class::<speller::Speller>()?;
     module.add_function(wrap_pyfunction!(cardinal, module)?)
 }

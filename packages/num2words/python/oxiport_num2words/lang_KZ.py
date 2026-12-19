@@ -14,10 +14,12 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 from __future__ import unicode_literals
 
 from .base import Num2Word_Base
+from .speller import use_rust
 from .utils import get_digits, splitbyx
 
 ZERO = 'нөл'
@@ -131,3 +133,10 @@ class Num2Word_KZ(Num2Word_Base):
     def to_ordinal(self, number):
         # TODO: Implement to_ordinal
         raise NotImplementedError()
+
+
+use_rust(Num2Word_KZ, "kz", ["_int2word"], helpers=["pluralize"],
+         variants=[((True,), {}, 1), ((False,), {}, 0), ((), {"feminine": True}, 1),
+                   ((), {"feminine": False}, 0)])
+use_rust(Num2Word_KZ, "kz", ["to_cardinal"],
+         helpers=["_int2word", "pluralize"])

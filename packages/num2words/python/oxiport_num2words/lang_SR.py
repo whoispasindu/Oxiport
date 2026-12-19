@@ -14,11 +14,13 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: Rust writes whole numbers.
 
 from __future__ import unicode_literals
 
 from .base import Num2Word_Base
 from .currency import parse_currency_parts, prefix_currency
+from .speller import use_rust
 from .utils import get_digits, splitbyx
 
 ZERO = ('nula',)
@@ -217,3 +219,9 @@ class Num2Word_SR(Num2Word_Base):
             cents_str,
             self.pluralize(right, cr2)
         )
+
+
+use_rust(Num2Word_SR, "sr", ["_int2word", "to_cardinal"],
+         helpers=["pluralize"],
+         variants=[((True,), {}, 1), ((False,), {}, 0), ((), {"feminine": True}, 1),
+                   ((), {"feminine": False}, 0)])

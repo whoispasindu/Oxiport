@@ -2,6 +2,8 @@ import copy
 import pickle
 import subprocess
 import sys
+from collections import UserString
+from decimal import localcontext
 from importlib.metadata import version
 
 import num2words as original
@@ -21,6 +23,11 @@ RUST_LANGUAGES = [
     "ca", "da", "de", "en", "eo", "es", "fr", "fr_BE", "fr_CH", "is", "kn",
     "ko", "nl", "no", "pt", "pt_BR", "ro", "sl", "sv", "te", "tg",
 ]  # fmt: skip
+SPELLED_LANGUAGES = [
+    "am", "ar", "az", "be", "bn", "ce", "cs", "cy", "fa", "fi", "he", "hu", "id", "it",
+    "ja", "kz", "lt", "lv", "pl", "ru", "sk", "sr", "tet", "th", "tr", "uk", "vi",
+]  # fmt: skip
+PYTHON_AROUND_RUST = {"write", "to_cardinal", "validate_number", "abs", "__setattr__", "<lambda>"}
 
 
 def both(action):
@@ -55,6 +62,174 @@ def test_unknown_name():
 def test_rust_writes_the_number(lang):
     theirs = OriginalBase.to_cardinal(original.CONVERTER_CLASSES[lang], 1234567)
     assert cardinal(port.CONVERTER_CLASSES[lang], 1234567) == theirs
+
+
+@pytest.mark.parametrize("lang", SPELLED_LANGUAGES)
+def test_no_python_code_spells_the_number(lang):
+    converter = type(port.CONVERTER_CLASSES[lang])()
+    converter.to_cardinal(1001)
+    called = set()
+    sys.setprofile(lambda frame, event, _: called.add(frame.f_code.co_name) if event == "call" else None)
+    try:
+        words = converter.to_cardinal(21000)
+    finally:
+        sys.setprofile(None)
+    assert called <= PYTHON_AROUND_RUST
+    assert words == original.num2words(21000, lang=lang)
+
+
+def test_every_language_is_written_by_rust():
+    tested = {type(port.CONVERTER_CLASSES[lang]) for lang in RUST_LANGUAGES + SPELLED_LANGUAGES}
+    untested = {lang for lang, converter in port.CONVERTER_CLASSES.items() if type(converter) not in tested}
+    assert untested == {"en_IN", "en_NG", "es_CO", "es_CR", "es_GT", "es_NI", "es_VE", "fr_DZ"}
+    for lang in untested:
+        assert cardinal(port.CONVERTER_CLASSES[lang], 1234567) is not NotImplemented
+
+
+def attempt(function, *args, **kwargs):
+    try:
+        return function(*args, **kwargs)
+    except Exception as error:
+        return type(error), str(error)
+
+
+def spelled(module, lang, change):
+    converter = type(module.CONVERTER_CLASSES[lang])()
+    converter.to_cardinal(1001)
+    change(converter)
+    return [attempt(converter.to_cardinal, number) for number in (0, 1, 21, 1002, 2_000_000)]
+
+
+@pytest.mark.parametrize(
+    ("lang", "change"),
+    [
+        ("ru", lambda c: setattr(c, "pluralize", lambda number, forms: "patched")),
+        ("ru", lambda c: setattr(c, "_int2word", lambda number, *args, **kwargs: "patched")),
+        ("hu", lambda c: setattr(c, "tens_to_cardinal", lambda number: "patched")),
+        ("ja", lambda c: c.cards.__setitem__(20, "patched")),
+        ("fi", lambda c: setattr(c, "is_title", True)),
+        ("tet", lambda c: setattr(c, "count", 0)),
+        ("tet", lambda c: setattr(c, "count", 7)),
+        ("tet", lambda c: delattr(c, "count")),
+        (
+            "ar",
+            lambda c: setattr(
+                c, "extract_integer_and_decimal_parts", lambda: vars(c).update(integer_value=7, _decimalValue=0)
+            ),
+        ),
+        ("az", lambda c: setattr(c, "DIGITS", {**c.DIGITS, 1: "patched", 2: "patched"})),
+        ("fi", lambda c: c.cards.__setitem__(1, ("muu", 38))),
+        ("he", lambda c: setattr(c, "MAXVAL", 1000)),
+        ("hu", lambda c: setattr(c, "cards", type(port.CONVERTER_CLASSES["am"])().cards)),
+        ("id", lambda c: setattr(c, "MAXVAL", 1000)),
+        ("lt", lambda c: setattr(c, "parse_minus", lambda number: ("patched ", number))),
+        ("lv", lambda c: setattr(c, "parse_minus", lambda number: ("patched ", number))),
+        ("ru", lambda c: setattr(c, "_Num2Word_RU__chunk_cardianl", lambda *args, **kwargs: ["patched"])),
+        ("tr", lambda c: setattr(c, "MAXVAL", 1000)),
+    ],
+)
+def test_changed_converter_of_a_spelled_language(lang, change):
+    assert spelled(port, lang, change) == spelled(original, lang, change)
+
+
+@pytest.mark.parametrize(("lang", "name"), [("pl", "pluralize"), ("th", "split_six"), ("ja", "merge")])
+def test_changed_class_of_a_spelled_language(monkeypatch, lang, name):
+    def words(module):
+        base = type(module.CONVERTER_CLASSES[lang])
+        method = getattr(base, name)
+        calls = []
+
+        def patched(self, *args):
+            calls.append(args)
+            return method(self, *args)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(base, name, patched)
+            return base().to_cardinal(2_345), calls
+
+    ours = words(port)
+    assert ours == words(original)
+    assert ours[1]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda c: c.ords.__setitem__(1, ("muu", 38)),
+        lambda c: setattr(c, "ords", {**c.ords, 1: ("muu", 38)}),
+        lambda c: setattr(c, "verify_ordinal", lambda number: 1 / 0),
+    ],
+)
+def test_changed_finnish_ordinals(change):
+    def words(module):
+        converter = type(module.CONVERTER_CLASSES["fi"])()
+        change(converter)
+        return [attempt(converter.to_ordinal, number) for number in (1, 21)]
+
+    assert words(port) == words(original)
+
+
+def test_removed_method_of_a_spelled_language(monkeypatch):
+    base = type(port.CONVERTER_CLASSES["hu"])
+    monkeypatch.delattr(base, "big_number_to_cardinal")
+    assert base().to_cardinal(5) == "öt"
+
+
+class Anything:
+    def __eq__(self, other):
+        raise RuntimeError
+
+
+@pytest.mark.parametrize(
+    ("lang", "args", "kwargs"),
+    [
+        ("uk", (False, 0.0), {}),
+        ("uk", (1,), {}),
+        ("ru", (), {"gender": UserString("f")}),
+        ("sr", (), {"feminine": Anything()}),
+        ("sr", (), {"feminine": 1}),
+        ("lt", (), {"unknown": True}),
+    ],
+)
+def test_unusual_arguments(lang, args, kwargs):
+    def words(module):
+        return attempt(module.CONVERTER_CLASSES[lang]._int2word, 1, *args, **kwargs)
+
+    assert words(port) == words(original)
+
+
+def test_persian_precision():
+    def precisions(module):
+        converter = type(module.CONVERTER_CLASSES["fa"])()
+        seen = []
+        for number in (0, 1.25, 0, 5):
+            converter.to_cardinal(number)
+            seen.append(getattr(converter, "precision", None))
+        return seen
+
+    assert precisions(port) == precisions(original)
+
+
+def test_subclass_of_a_spelled_language():
+    def words(module):
+        class Plain(type(module.CONVERTER_CLASSES["cs"])):
+            def pluralize(self, number, forms):
+                return forms[0].upper()
+
+        return Plain().to_cardinal(5_000)
+
+    assert words(port) == words(original) == "pět TISÍC"
+
+
+@pytest.mark.parametrize("lang", ["ar", "bn"])
+@pytest.mark.parametrize("precision", [3, 28, 40])
+def test_decimal_precision(lang, precision):
+    def words(module):
+        with localcontext() as context:
+            context.prec = precision
+            return [module.num2words(number, lang=lang) for number in (7, 12_345_678, 10**27 + 1, 10**30 + 1)]
+
+    assert words(port) == words(original)
 
 
 def test_every_language_works_without_the_original():

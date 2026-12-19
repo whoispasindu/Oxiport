@@ -13,7 +13,12 @@
 - **Version.** `__version__` describes the port. `__upstream_version__` is the version it matches.
 - **Changing a language's tables in place.** The port notices changed `cards`, replaced attributes and replaced methods.
   After the first number, it misses changes inside the lists and dictionaries named `hundreds`, `modifiers` and
-  `low_numwords`, and changes to the Romanian suffixes on the class.
+  `low_numwords`, and changes to the Romanian suffixes on the class. For the 27 languages that the
+  [README](README.md#which-languages-are-faster) lists last, it also misses changes to the word lists in their modules,
+  such as `lang_RU.THOUSANDS`, changes inside the word lists of a converter or class, and new word lists on an Arabic,
+  Thai or Turkish converter. A subclass with its own words works.
+- **Internal fields.** Turkish and Arabic converters keep notes about the last number in fields such as
+  `integers_to_read`. They keep their old values when Rust writes the number.
 
 ## Kept from the original
 
@@ -24,10 +29,12 @@ These look like mistakes in the original. The port does the same:
 
 ## Slower paths
 
-These give the same results using the original Python code, so they are not faster. The extra check can make
-them slightly slower, up to 15% in our benchmark:
+These give the same results using the original Python code, so they are not faster. The extra check costs up to about
+4 microseconds. The slowest case we found is 3.14 in Hungarian, at about half the original's speed:
 
-- languages that the [README](README.md#which-languages-are-faster) does not list as faster
-- numbers of about 10^38 and above
+- decimals in Portuguese, Tajik and the 27 languages that the [README](README.md#which-languages-are-faster) lists last
+- ordinals and prices in some of those 27 languages, such as Chechen
+- Finnish in other cases than the nominative, and Japanese with `prefer`
+- numbers of about 10^38 and above, and from 10^28 in Arabic and Bengali, and from 2^53 in Turkish
 - floats of 2^53 and above
 - subclasses that override how a number is split or joined, and converters with `is_title` set
