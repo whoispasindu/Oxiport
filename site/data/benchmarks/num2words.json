@@ -3,7 +3,7 @@
   "python": "CPython 3.12.15",
   "original": "num2words 0.5.14",
   "date": "2026-12-20",
-  "note": "Median times. Starting Python alone takes about 44 ms of the start measurement. Version 0.1.0 on PyPI still writes Finnish, Japanese, Arabic, Russian, Italian, Polish and Turkish at their original speed.",
+  "note": "Median times. Starting Python alone takes about 44 ms of the start measurement.",
   "results": [
     { "name": "1,234,567 in Finnish", "original_ms": 0.0939, "port_ms": 0.00118, "speedup": 79 },
     { "name": "1,234,567 in French", "original_ms": 0.152, "port_ms": 0.00276, "speedup": 54 },
