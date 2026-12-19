@@ -27,7 +27,7 @@ SPELLED_LANGUAGES = [
     "am", "ar", "az", "be", "bn", "ce", "cs", "cy", "fa", "fi", "he", "hu", "id", "it",
     "ja", "kz", "lt", "lv", "pl", "ru", "sk", "sr", "tet", "th", "tr", "uk", "vi",
 ]  # fmt: skip
-PYTHON_AROUND_RUST = {"write", "to_cardinal", "validate_number", "abs", "__setattr__", "<lambda>"}
+PYTHON_AROUND_RUST = {"write", "to_cardinal", "validate_number", "abs", "__setattr__", "<lambda>", "getcontext"}
 
 
 def both(action):
@@ -196,6 +196,20 @@ def test_unusual_arguments(lang, args, kwargs):
         return attempt(module.CONVERTER_CLASSES[lang]._int2word, 1, *args, **kwargs)
 
     assert words(port) == words(original)
+
+
+@pytest.mark.parametrize("number", [10_000_000.0, -12_300_000.0, 1e22])
+def test_endless_hungarian_numbers_stop_at_once(number):
+    calls = []
+    sys.setprofile(lambda frame, event, _: calls.append(frame) if event == "call" else None)
+    try:
+        with pytest.raises(RecursionError):
+            port.num2words(number, lang="hu")
+    finally:
+        sys.setprofile(None)
+    assert len(calls) < 100
+    with pytest.raises(RecursionError):
+        original.num2words(number, lang="hu")
 
 
 def test_persian_precision():

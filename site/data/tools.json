@@ -36,7 +36,7 @@
       "status": "built",
       "package": "oxiport-num2words",
       "published": true,
-      "pitch": "Writes numbers, ordinals, years and prices in words. The original checks around a hundred very large numbers at every step, even for small ones. 29 of the 56 languages now use Rust, and the rest run at their original speed.",
+      "pitch": "Writes numbers, ordinals, years and prices in words. The original checks around a hundred very large numbers at every step, even for small ones. Version 0.1.0 on PyPI has 29 of the 56 languages in Rust. The code on GitHub has all of them, and that is what we measured.",
       "swap": {
         "before": "from num2words import num2words",
         "after": "from oxiport_num2words import num2words"
@@ -45,7 +45,7 @@
       "output": "'twenty-first'",
       "upstreamTests": { "passed": 1434, "total": 1434 },
       "differences": [
-        "27 languages, such as Russian, Italian and Japanese, still use the original Python code and are not faster.",
+        "In 27 languages, such as Russian, Italian and Japanese, the original Python code still writes decimals and some ordinals and prices. In version 0.1.0 it writes their whole numbers too.",
         "For some numbers in Amharic the original never returns. The port raises NotImplementedError.",
         "Each language is loaded when you first use it, not all at import.",
         "The command is called oxiport-num2words and needs the cli extra.",

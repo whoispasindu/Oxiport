@@ -51,10 +51,15 @@ def separate_converters(monkeypatch):
 
 
 def outcome(module, *args, **kwargs):
-    """What a call gives, in a decimal context of its own because Arabic changes the precision."""
+    """What a call gives, in a decimal context of its own because Arabic changes the precision.
+
+    The message of a RecursionError depends on where Python stops, so it is left out.
+    """
     try:
         with localcontext():
             return repr(module.num2words(*args, **kwargs))
+    except RecursionError:
+        return "RecursionError"
     except Exception as error:
         return type(error).__name__, str(error)
 

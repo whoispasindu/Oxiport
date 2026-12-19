@@ -25,6 +25,7 @@
 These look like mistakes in the original. The port does the same:
 
 - A Portuguese currency call that fails, for example with an unknown currency, shortens the minus word for later calls.
+- Hungarian floats such as 10,000,000.0 raise `RecursionError`. The port raises it at once, without recursing.
 - Arabic can change the precision of Python's `decimal` module for the whole thread.
 
 ## Slower paths
