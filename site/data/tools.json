@@ -62,7 +62,7 @@
       "does": "Hyphenate words with 51 dictionaries",
       "status": "built",
       "package": "oxiport-pyphen",
-      "published": false,
+      "published": true,
       "pitch": "Finds where a word may be split at the end of a line. The original spends most of its time reading the dictionary, about 0.4 seconds for German. The port reads the same files in Rust.",
       "swap": {
         "before": "import pyphen",
