@@ -57,6 +57,14 @@ def test_rust_writes_the_number(lang):
     assert cardinal(port.CONVERTER_CLASSES[lang], 1234567) == theirs
 
 
+def test_every_language_works_without_the_original():
+    code = (
+        "import sys; sys.modules['num2words'] = None; import oxiport_num2words as n;"
+        "print(sum(bool(n.num2words(21, lang=lang)) for lang in n.CONVERTER_CLASSES))"
+    )
+    assert run(code) == [str(len(port.CONVERTER_CLASSES))]
+
+
 def test_import_loads_no_language():
     assert run("import sys, oxiport_num2words; print(*[m for m in sys.modules if '.lang_' in m])") == []
 

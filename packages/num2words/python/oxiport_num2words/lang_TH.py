@@ -14,12 +14,13 @@
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA 02110-1301 USA
+# Changed for Oxiport in 2026: imports come from this package.
 
 from __future__ import unicode_literals
 
-from num2words.base import Num2Word_Base
-from num2words.currency import parse_currency_parts
-from num2words.utils import splitbyx
+from .base import Num2Word_Base
+from .currency import parse_currency_parts
+from .utils import splitbyx
 
 
 class Num2Word_TH(Num2Word_Base):
