@@ -1,0 +1,232 @@
+import copy
+import pickle
+import subprocess
+import sys
+from importlib.metadata import version
+
+import num2words as original
+import pytest
+from num2words.base import Num2Word_Base as OriginalBase
+from num2words.lang_EN import Num2Word_EN as OriginalEN
+
+import oxiport_num2words as port
+from oxiport_num2words._core import cardinal
+from oxiport_num2words.base import Num2Word_Base
+from oxiport_num2words.lang_EN import Num2Word_EN as PortEN
+from oxiport_num2words.lang_IS import Num2Word_IS as PortIS
+from oxiport_num2words.lang_RO import Num2Word_RO as PortRO
+
+ENGLISH = [(OriginalEN, "original"), (PortEN, "port")]
+RUST_LANGUAGES = [
+    "ca", "da", "de", "en", "eo", "es", "fr", "fr_BE", "fr_CH", "is", "kn",
+    "ko", "nl", "no", "pt", "pt_BR", "ro", "sl", "sv", "te", "tg",
+]  # fmt: skip
+
+
+def both(action):
+    return [action(base) for base, _ in ENGLISH]
+
+
+def run(code):
+    command = [sys.executable, "-c", code]
+    return subprocess.run(command, capture_output=True, text=True, check=True).stdout.split()
+
+
+def test_versions():
+    assert port.__version__ == version("oxiport-num2words")
+    assert port.__upstream_version__ == version("num2words")
+
+
+def test_every_public_name_is_available():
+    public = {name for name in dir(original) if not name.startswith("_")} - {"unicode_literals"}
+    assert public <= set(dir(port))
+    for name in public:
+        getattr(port, name)
+    assert list(port.CONVERTER_CLASSES) == list(original.CONVERTER_CLASSES)
+    assert port.CONVERTES_TYPES == original.CONVERTES_TYPES
+
+
+def test_unknown_name():
+    with pytest.raises(AttributeError, match="has no attribute 'missing'"):
+        _ = port.missing
+
+
+@pytest.mark.parametrize("lang", RUST_LANGUAGES)
+def test_rust_writes_the_number(lang):
+    theirs = OriginalBase.to_cardinal(original.CONVERTER_CLASSES[lang], 1234567)
+    assert cardinal(port.CONVERTER_CLASSES[lang], 1234567) == theirs
+
+
+def test_import_loads_no_language():
+    assert run("import sys, oxiport_num2words; print(*[m for m in sys.modules if '.lang_' in m])") == []
+
+
+def test_first_use_loads_one_language():
+    code = (
+        "import sys, oxiport_num2words as n; n.num2words(5, lang='en');"
+        "print(*sorted(m for m in sys.modules if '.lang_' in m))"
+    )
+    assert run(code) == ["oxiport_num2words.lang_EN", "oxiport_num2words.lang_EU"]
+
+
+def test_replaced_converter_is_used(monkeypatch):
+    class Loud(PortEN):
+        def to_cardinal(self, value):
+            return super().to_cardinal(value).upper()
+
+    monkeypatch.setitem(port.CONVERTER_CLASSES, "en", Loud())
+    monkeypatch.setitem(port.CONVERTER_CLASSES, "shout", Loud())
+    assert port.num2words(21) == "TWENTY-ONE"
+    assert port.num2words(21, lang="shout") == "TWENTY-ONE"
+
+
+def test_subclass_with_its_own_merge():
+    def words(base):
+        class Plain(base):
+            def merge(self, lpair, rpair):
+                text, number = super().merge(lpair, rpair)
+                return text.replace(" and ", " "), number
+
+        return Plain().to_cardinal(1234), Plain().to_cardinal(1.5)
+
+    theirs, ours = both(words)
+    assert ours == theirs == ("one thousand, two hundred thirty-four", "one point five")
+
+
+def test_subclass_with_its_own_words():
+    def words(base):
+        class Old(base):
+            def setup(self):
+                super().setup()
+                self.negword = "negative "
+                self.pointword = "dot"
+                self.low_numwords = [*self.low_numwords[:-1], "nought"]
+
+        return [Old().to_cardinal(value) for value in (0, -20, 10.05, 1000)]
+
+    theirs, ours = both(words)
+    assert ours == theirs == ["nought", "negative twenty", "ten dot nought five", "one thousand"]
+
+
+@pytest.mark.parametrize("name", ["title", "splitnum", "clean", "merge", "float2tuple"])
+def test_patched_class(monkeypatch, name):
+    def words(base):
+        converter = base()
+        before = converter.to_cardinal(21.5)
+        method = getattr(base, name)
+        calls = []
+
+        def patched(self, *args):
+            calls.append(args)
+            return method(self, *args)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(base, name, patched)
+            during = converter.to_cardinal(21.5)
+        return before, during, calls, converter.to_cardinal(21.5)
+
+    theirs, ours = both(words)
+    assert ours == theirs
+    assert ours[2]
+
+
+@pytest.mark.parametrize("name", ["title", "splitnum", "clean", "merge", "float2tuple"])
+def test_patched_object(name):
+    def words(base):
+        converter = base()
+        converter.to_cardinal(21.5)
+        method = getattr(converter, name)
+        calls = []
+
+        def patched(*args):
+            calls.append(args)
+            return method(*args)
+
+        setattr(converter, name, patched)
+        during = converter.to_cardinal(21.5)
+        seen = list(calls)
+        delattr(converter, name)
+        return during, seen, converter.to_cardinal(21.5), len(calls) == len(seen)
+
+    theirs, ours = both(words)
+    assert ours == theirs
+    assert ours[1]
+
+
+@pytest.mark.parametrize(("base", "name"), [(PortIS, "pluralize"), (PortIS, "genderize"), (PortRO, "pluralize")])
+def test_patched_helper(monkeypatch, base, name):
+    converter = base()
+    assert cardinal(converter, 2_000_000) is not NotImplemented
+    monkeypatch.setattr(base, name, lambda self, *args: "patched")
+    assert cardinal(converter, 2_000_000) is NotImplemented
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda c: c.cards.__setitem__(20, "score"),
+        lambda c: c.cards.update({20: "score"}),
+        lambda c: c.cards.pop(20),
+        lambda c: c.cards.__delitem__(20),
+        lambda c: c.cards.move_to_end(1),
+        lambda c: setattr(c, "MAXVAL", 21),
+        lambda c: setattr(c, "negword", "below zero"),
+        lambda c: setattr(c, "pointword", "dot"),
+        lambda c: setattr(c, "is_title", True),
+        lambda c: setattr(c, "cards", type(c.cards)([(1, "I")])),
+        lambda c: setattr(c, "cards", dict(c.cards)),
+    ],
+)
+def test_changed_object(change):
+    def words(base):
+        converter = base()
+        converter.to_cardinal(21)
+        change(converter)
+        results = []
+        for value in (3, 20, 21, -5, 2.5):
+            try:
+                results.append(converter.to_cardinal(value))
+            except Exception as error:
+                results.append((type(error), str(error)))
+        return results
+
+    theirs, ours = both(words)
+    assert ours == theirs
+
+
+@pytest.mark.parametrize("duplicate", [copy.copy, copy.deepcopy, lambda c: pickle.loads(pickle.dumps(c))])
+def test_copies(duplicate):
+    converter = PortEN()
+    converter.to_cardinal(21)
+    twin = duplicate(converter)
+    assert twin.cards == converter.cards
+    assert twin.to_cardinal(1234) == converter.to_cardinal(1234)
+
+
+def test_changing_a_deep_copy_keeps_the_first():
+    converter = PortEN()
+    converter.to_cardinal(21)
+    twin = copy.deepcopy(converter)
+    twin.cards[20] = "score"
+    assert twin.to_cardinal(21) == "score-one"
+    assert converter.to_cardinal(21) == "twenty-one"
+
+
+def test_converter_without_cards():
+    class Bare(Num2Word_Base):
+        pass
+
+    assert cardinal(Bare(), 5) is NotImplemented
+    assert cardinal(object(), 5) is NotImplemented
+
+
+@pytest.mark.parametrize("number", [2**127, 2**128, 10**40, -(10**40), 10**305, 10**306, 10**400])
+@pytest.mark.parametrize("lang", ["en", "fr", "de"])
+def test_huge_numbers(lang, number):
+    def words(module):
+        try:
+            return module.num2words(number, lang=lang)
+        except OverflowError as error:
+            return str(error)
+
+    assert words(port) == words(original)
