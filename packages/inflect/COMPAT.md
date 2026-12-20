@@ -9,7 +9,9 @@ match `inflect` 7.6.0.
 ## Known differences
 
 - **Version.** `__version__` describes the port. `__upstream_version__` is `"7.6.0"`, the version it matches.
-- **Python.** The port runs on Python 3.9 and newer. `inflect` 7.6.0 requires Python 3.10.
+- **Python.** The port runs on Python 3.9 and newer. `inflect` 7.6.0 requires Python 3.10. On Python 3.9,
+  `typing.get_type_hints` cannot read the methods' `X | Y` annotations, so the upstream test
+  `test_word_annotation_keeps_runtime_validation` is skipped there.
 - **Dependencies.** `more_itertools` and `jaraco.functools` are not needed and not imported.
 - **Lazy `typeguard` import.** `import oxiport_inflect` and fast-path calls do not import `typeguard`. The first call
   that needs the original Python code loads `typeguard`, which takes about 0.3 s once (the original pays for this at
