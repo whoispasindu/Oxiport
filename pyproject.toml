@@ -7,12 +7,17 @@ line-length = 120
 target-version = "py39"
 extend-exclude = [
     "packages/*/tests/upstream",
+    "packages/exifread/python/oxiport_exifread/{core,tags}",
+    "packages/exifread/python/oxiport_exifread/{__main__,cli,exif_log,original,serialize,utils}.py",
     "packages/num2words/python/oxiport_num2words/{base,cli,compat,currency,utils}.py",
     "packages/num2words/python/oxiport_num2words/lang_*.py",
 ]
 
 [tool.ruff.lint]
 select = ["E", "F", "UP", "B", "SIM", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"packages/exifread/python/oxiport_exifread/__init__.py" = ["F401"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["oxiport_*"]

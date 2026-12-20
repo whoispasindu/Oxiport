@@ -41,6 +41,13 @@ so behaviour must match the original exactly.
 - If a port does not pass, do not list it; write our own instead.
 - Keep dependencies few, and check them for advisories in CI.
 
+## Helper models
+- Get help from Gemini models through the Antigravity CLI (agy) for most of the
+  writing, testing, fixing and security review of a port.
+- Give them a separate clean copy of the files they need: no docs/, no secrets.
+- Never run them with --dangerously-skip-permissions.
+- Review and test everything they produce before it goes into the repository.
+
 ## Git
 - Create a new branch for every new tool, named tool/<name> (e.g. tool/phonenumbers).
 - Never add Co-Authored-By or any other co-author line to commits or pull requests.

@@ -81,7 +81,33 @@
       "license": "GPL-2.0-or-later, LGPL-2.1-or-later or MPL-1.1",
       "credit": "The API, the dictionaries and the fallback code come from Pyphen by CourtBouillon and Kozea, based on python-hyphenator by Wilbert Berendsen. The dictionaries come from LibreOffice."
     },
-    { "id": "exifread", "replaces": "ExifRead", "original": "https://pypi.org/project/ExifRead/", "does": "Read EXIF metadata from photos", "status": "planned" },
+    {
+      "id": "exifread",
+      "replaces": "ExifRead",
+      "original": "https://github.com/ianare/exif-py",
+      "originalVersion": "3.5.1",
+      "does": "Read EXIF metadata from photos",
+      "status": "built",
+      "package": "oxiport-exifread",
+      "published": false,
+      "pitch": "Reads the camera, date, exposure and location stored in a photo. The original reads the camera maker's notes one byte at a time, which can take half a second for one photo. The port reads them in Rust.",
+      "swap": {
+        "before": "import exifread",
+        "after": "import oxiport_exifread as exifread"
+      },
+      "example": ["tags = exifread.process_file(open(\"photo.jpg\", \"rb\"))", "print(tags[\"EXIF DateTimeOriginal\"])"],
+      "output": "2008:05:30 15:56:01",
+      "upstreamTests": { "passed": 31, "total": 31 },
+      "differences": [
+        "Custom file classes, DEBUG logging and files that raise an error use the original Python code, so they are not faster.",
+        "Version fields describe the port. __upstream_version__ is the version it matches.",
+        "The command is oxiport-exifread instead of EXIF.py.",
+        "Changes to entries in the tag dictionaries are used. Replacing a whole dictionary or internal methods has no effect on what Rust handles.",
+        "A damaged HEIC file that makes the original loop forever raises an error."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API, the tag tables and the fallback code come from ExifRead by Gene Cash, Ianaré Sévi and contributors."
+    },
     { "id": "inflect", "replaces": "inflect", "original": "https://pypi.org/project/inflect/", "does": "Plurals, singulars, ordinals, and “a” or “an”", "status": "planned" },
     { "id": "icalendar", "replaces": "icalendar", "original": "https://pypi.org/project/icalendar/", "does": "Read and write .ics calendar files", "status": "planned" },
     { "id": "dateparser", "replaces": "dateparser", "original": "https://pypi.org/project/dateparser/", "does": "Parse dates such as “2 days ago” in 200+ locales", "status": "planned" },

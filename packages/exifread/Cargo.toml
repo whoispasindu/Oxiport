@@ -1,0 +1,19 @@
+[package]
+name = "oxiport-exifread"
+version = "0.1.0"
+description = "Rust core of oxiport-exifread"
+license = "BSD-3-Clause"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "oxiport_exifread_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3.workspace = true
+
+[lints]
+workspace = true
