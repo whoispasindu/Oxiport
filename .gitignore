@@ -1,4 +1,5 @@
 /target/
+/packages/exifread/tests/upstream/resources/
 .venv/
 __pycache__/
 *.py[cod]
