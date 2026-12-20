@@ -31,7 +31,8 @@ so behaviour must match the original exactly.
 - Every speed claim needs a benchmark; report slower cases too.
 - Clean code, no inline comments; doc comments on public items only.
 - Keep the original's license and credit it in the README.
-- Never publish to PyPI or push tags unless asked.
+- Merging a new version to main releases it (see RELEASING.md). Never publish to PyPI or push tags by hand
+  unless asked.
 
 ## Security
 - Never list, depend on or copy from a third-party port before a security check:
@@ -50,5 +51,7 @@ so behaviour must match the original exactly.
 
 ## Git
 - Create a new branch for every new tool, named tool/<name> (e.g. tool/phonenumbers).
+- For a new tool, commit, push its branch and open the pull request without asking once all checks pass.
+  Never merge it: the user merges.
 - Never add Co-Authored-By or any other co-author line to commits or pull requests.
 - Commit messages: short and imperative.

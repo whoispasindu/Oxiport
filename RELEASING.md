@@ -1,7 +1,7 @@
 # Releasing a package
 
-Pushing a tag such as `pyspellchecker-v0.1.0` builds, tests and publishes that package to PyPI. A version can never be
-uploaded twice, so run the build-only check first.
+Merging a pull request that sets a new version releases that package. Every pull request that changes a package first
+builds and tests all its wheels, so a release is only a merge away.
 
 ## Once per package
 
@@ -15,22 +15,21 @@ uploaded twice, so run the build-only check first.
    | Workflow name | `release.yml` |
    | Environment name | `pypi` |
 
-   This does not reserve the name. Only the first upload does.
+   Do this before merging the package's first pull request, because the merge releases it. This does not reserve the
+   name. Only the first upload does.
 
 2. On GitHub, under Settings → Environments, the `pypi` environment must exist with yourself as required reviewer. Every
    upload then waits for your approval. This is needed only once for the whole repository.
 
 ## Every release
 
-1. Set the same version in `pyproject.toml`, `Cargo.toml` and `info.py`, then run `cargo check` to update `Cargo.lock`.
-2. Merge to `main` and wait for CI.
-3. Run the **Release** workflow by hand on `main`. It builds and tests every file without publishing.
-4. Tag that commit and push the tag:
+1. Set the same version in `pyproject.toml` and `Cargo.toml` (and `info.py` where there is one), then run `cargo check`
+   to update `Cargo.lock`.
+2. Open a pull request. The **Release** workflow builds and tests every wheel without publishing.
+3. Merge it. The **Release** workflow on `main` finds the version that has no tag yet, builds and tests it again, and
+   waits for you.
+4. Approve the `pypi` deployment in that run. After the upload it tags the commit, for example `inflect-v0.1.0`, and
+   sets `published` to `true` in `site/data/tools.json`.
 
-   ```sh
-   git tag pyspellchecker-v0.1.0
-   git push origin pyspellchecker-v0.1.0
-   ```
-
-5. Approve the `pypi` deployment in the workflow run.
-6. After the first release, set `published` to `true` in `site/data/tools.json`.
+Pushing a tag by hand still works the same way. To build a package without publishing, run the **Release** workflow by
+hand and pick the package.
