@@ -17,7 +17,8 @@ Everything shown comes from `data/`.
 - A `built` tool also needs `data/benchmarks/<id>.json`, with the same numbers as the package README, and gets its own
   page.
 - Set `published` to `true` only once the package is on PyPI. Until then the site shows how to build from source.
-- Community ports must pass the security check in [AGENTS.md](../AGENTS.md) first.
+- Community ports are listed only after a security check of their source, build scripts, dependencies and known
+  advisories, and of whether the published package matches its public repository.
 
 ## Deploy
 

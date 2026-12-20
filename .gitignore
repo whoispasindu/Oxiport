@@ -15,3 +15,5 @@ wheels/
 .benchmarks/
 bench.json
 node_modules/
+/AGENTS.md
+/CLAUDE.md

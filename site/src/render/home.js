@@ -258,7 +258,7 @@ const contribute = html`<section id="contribute" class="band bg-panel">
       <p class="lead mt-4">Wrote a Rust port yourself? Submit it and we will review it for the directory.</p>
       <div class="mt-8 flex flex-wrap gap-3">
         <a class="button-solid" href="${REPO}/issues/new?template=submit-port.yml">Submit a port</a>
-        <a class="button-line" href="${REPO}/blob/main/AGENTS.md">Read AGENTS.md</a>
+        <a class="button-line" href="${REPO}#development">Read the setup guide</a>
         <a class="button-line" href="${REPO}/tree/main/packages/pyspellchecker/bench">Run the benchmarks</a>
       </div>
     </div>
