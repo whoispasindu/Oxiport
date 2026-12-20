@@ -2,7 +2,11 @@ name: Release
 
 on:
   push:
+    branches: [main]
+    paths: ["packages/*/pyproject.toml"]
     tags: ["*-v*"]
+  pull_request:
+    paths: ["packages/**", "Cargo.lock", ".github/workflows/release.yml", "scripts/release.py"]
   workflow_dispatch:
     inputs:
       package:
@@ -17,28 +21,27 @@ jobs:
   package:
     runs-on: ubuntu-latest
     outputs:
-      name: ${{ steps.package.outputs.name }}
+      packages: ${{ steps.plan.outputs.packages }}
+      publish: ${{ steps.plan.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - id: package
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
         env:
-          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-          INPUT: ${{ inputs.package }}
-        run: |
-          name="${INPUT:-${TAG%-v*}}"
-          [[ "$name" =~ ^[a-z0-9_-]+$ && -f "packages/$name/pyproject.toml" ]]
-          if [[ -n "$TAG" ]]; then
-            grep -qx "version = \"${TAG##*-v}\"" "packages/$name/pyproject.toml"
-            grep -qx "version = \"${TAG##*-v}\"" "packages/$name/Cargo.toml"
-          fi
-          echo "name=$name" >> "$GITHUB_OUTPUT"
+          INPUT_PACKAGE: ${{ inputs.package }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/release.py plan
 
   wheels:
     needs: package
-    runs-on: ${{ matrix.runner }}
+    if: needs.package.outputs.packages != '[]'
+    runs-on: ${{ matrix.platform.runner }}
     strategy:
       matrix:
-        include:
+        package: ${{ fromJSON(needs.package.outputs.packages) }}
+        platform:
           - { runner: ubuntu-latest, target: x86_64, manylinux: auto }
           - { runner: ubuntu-24.04-arm, target: aarch64, manylinux: auto }
           - { runner: ubuntu-latest, target: x86_64, manylinux: musllinux_1_2 }
@@ -51,30 +54,34 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.9"
-          architecture: ${{ matrix.target == 'aarch64' && 'arm64' || 'x64' }}
+          architecture: ${{ matrix.platform.target == 'aarch64' && 'arm64' || 'x64' }}
         if: runner.os != 'Linux'
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
-          target: ${{ matrix.target }}
-          manylinux: ${{ matrix.manylinux || 'auto' }}
-          args: --release --locked --out dist --manifest-path packages/${{ needs.package.outputs.name }}/Cargo.toml
+          target: ${{ matrix.platform.target }}
+          manylinux: ${{ matrix.platform.manylinux || 'auto' }}
+          args: --release --locked --out dist --manifest-path packages/${{ matrix.package }}/Cargo.toml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dist-${{ runner.os }}-${{ matrix.target }}-${{ matrix.manylinux || 'native' }}
+          name: dist-${{ matrix.package }}-${{ runner.os }}-${{ matrix.platform.target }}-${{ matrix.platform.manylinux || 'native' }}
           path: dist
 
   sdist:
     needs: package
+    if: needs.package.outputs.packages != '[]'
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package: ${{ fromJSON(needs.package.outputs.packages) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           command: sdist
-          args: --out dist --manifest-path packages/${{ needs.package.outputs.name }}/Cargo.toml
+          args: --out dist --manifest-path packages/${{ matrix.package }}/Cargo.toml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dist-sdist
+          name: dist-${{ matrix.package }}-sdist
           path: dist
 
   verify:
@@ -82,13 +89,14 @@ jobs:
     runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
+        package: ${{ fromJSON(needs.package.outputs.packages) }}
         runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-latest, windows-latest]
         python: ["3.9", "3.15"]
     defaults:
       run:
         shell: bash
     env:
-      PACKAGE: ${{ needs.package.outputs.name }}
+      PACKAGE: ${{ matrix.package }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -105,7 +113,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: dist-*
+          pattern: dist-${{ matrix.package }}-*
           merge-multiple: true
           path: dist
       - run: python -m pip install --upgrade pip
@@ -120,9 +128,10 @@ jobs:
     runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
+        package: ${{ fromJSON(needs.package.outputs.packages) }}
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     env:
-      PACKAGE: ${{ needs.package.outputs.name }}
+      PACKAGE: ${{ matrix.package }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -136,7 +145,7 @@ jobs:
         if: env.PACKAGE == 'exifread'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: dist-*
+          pattern: dist-${{ matrix.package }}-*
           merge-multiple: true
           path: dist
       - run: |
@@ -148,18 +157,38 @@ jobs:
           '
 
   publish:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && needs.package.outputs.publish == 'true'
     needs: [package, wheels, sdist, verify, verify-musl]
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package: ${{ fromJSON(needs.package.outputs.packages) }}
     environment:
       name: pypi
-      url: https://pypi.org/p/oxiport-${{ needs.package.outputs.name }}
+      url: https://pypi.org/p/oxiport-${{ matrix.package }}
     permissions:
       id-token: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: dist-*
+          pattern: dist-${{ matrix.package }}-*
           merge-multiple: true
           path: dist
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  finish:
+    needs: [package, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/release.py finish
+        env:
+          PACKAGES: ${{ needs.package.outputs.packages }}
