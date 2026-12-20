@@ -24,21 +24,21 @@ print(tags["EXIF DateTimeOriginal"])  # 2008:05:30 15:56:01
 
 | Operation | ExifRead | oxiport | Speedup |
 | --- | ---: | ---: | ---: |
-| Read a Sony A7 III raw photo, 157 tags | 93.9 ms | 0.243 ms | 386x |
-| Read a Sony α58 JPEG, 186 tags | 515 ms | 2.51 ms | 205x |
-| Read a Konica Minolta JPEG, 57 tags | 19.2 ms | 0.158 ms | 122x |
-| Read an iPhone 13 HEIC photo, 93 tags | 2.26 ms | 0.0918 ms | 25x |
-| Read a Canon 40D JPEG, 51 tags | 0.446 ms | 0.0467 ms | 9.5x |
-| Read a Pentax K10D JPEG, 42 tags | 0.23 ms | 0.0338 ms | 6.8x |
-| Read the Pentax photo with `builtin_types=True` | 0.246 ms | 0.0256 ms | 9.6x |
-| Read a Nikon D70 JPEG, 32 tags | 0.161 ms | 0.0283 ms | 5.7x |
+| Read a Sony A7 III raw photo, 157 tags | 89.5 ms | 0.235 ms | 381x |
+| Read a Sony α58 JPEG, 186 tags | 518 ms | 2.26 ms | 229x |
+| Read a Konica Minolta JPEG, 57 tags | 18.8 ms | 0.158 ms | 119x |
+| Read an iPhone 13 HEIC photo, 93 tags | 2.19 ms | 0.0882 ms | 25x |
+| Read a Canon 40D JPEG, 51 tags | 0.44 ms | 0.0469 ms | 9.4x |
+| Read a Pentax K10D JPEG, 42 tags | 0.223 ms | 0.0334 ms | 6.7x |
+| Read the Pentax photo with `builtin_types=True` | 0.238 ms | 0.0251 ms | 9.5x |
+| Read a Nikon D70 JPEG, 32 tags | 0.16 ms | 0.0282 ms | 5.7x |
 | Read a small JPEG with 5 tags | 0.0288 ms | 0.0076 ms | 3.8x |
-| Read a JPEG without EXIF | 0.0041 ms | 0.0037 ms | 1.1x |
-| Read the Pentax photo from a custom file class | 0.221 ms | 0.223 ms | 0.99x |
-| Read 113 sample photos from opened files | 4991 ms | 24.7 ms | 202x |
-| Read 113 sample photos from memory | 605 ms | 22.9 ms | 26x |
+| Read a JPEG without EXIF | 0.0043 ms | 0.004 ms | 1.1x |
+| Read the Pentax photo from a custom file class | 0.216 ms | 0.22 ms | 0.98x |
+| Read 113 sample photos from opened files | 5087 ms | 24.4 ms | 208x |
+| Read 113 sample photos from memory | 579 ms | 20.2 ms | 29x |
 
-Measured on an Intel Core i5-13420H, Windows 11, CPython 3.12.15, ExifRead 3.5.1, on Dec 20, 2026. Run
+Measured on an Intel Core i5-13420H, Windows 11, CPython 3.12.15, ExifRead 3.5.1, on Dec 21, 2026. Run
 `pytest bench` to measure it yourself. Both libraries ran on the same processor cores.
 
 The original reads the camera maker's private notes one byte at a time, so it is slowest on photos with large notes. It
