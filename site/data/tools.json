@@ -116,7 +116,7 @@
       "does": "Plurals, singulars, ordinals, and “a” or “an”",
       "status": "built",
       "package": "oxiport-inflect",
-      "published": false,
+      "published": true,
       "pitch": "Makes plurals and singulars, picks “a” or “an” and writes numbers in words. The original checks the type of every argument on every call and takes about 1.5 seconds to import. The port does the work in Rust and checks types only when it needs the original code.",
       "swap": {
         "before": "import inflect",
