@@ -4,6 +4,8 @@ A drop-in replacement for [num2words](https://github.com/savoirfairelinux/num2wo
 has the same functions, arguments and results. Rust writes whole numbers in all 56 languages. Numbers in the millions
 are written about 80 times faster in Finnish, 50 times faster in French and 20 times faster in English.
 
+The [website](https://oxiport.whoispasindu.workers.dev/tools/num2words/) shows every benchmark and the main differences.
+
 ```sh
 pip install oxiport-num2words
 ```

@@ -4,6 +4,8 @@ A drop-in replacement for [Pyphen](https://github.com/Kozea/Pyphen) with its cor
 functions, arguments and results, and the same 51 dictionaries. Dictionaries load about 20 times faster and new words
 are hyphenated about 7 times faster.
 
+The [website](https://oxiport.whoispasindu.workers.dev/tools/pyphen/) shows every benchmark and the main differences.
+
 ```sh
 pip install oxiport-pyphen
 ```

@@ -1,6 +1,9 @@
 import { html } from "./html.js";
 
 export const REPO = "https://github.com/whoispasindu/Oxiport";
+export const SITE = "https://oxiport.whoispasindu.workers.dev";
+
+const PREVIEW_ALT = "Oxiport. Same Python. Rust speed. Drop-in replacements for slow Python libraries.";
 
 const LINKS = [
   ["Tools", "/#tools"],
@@ -25,13 +28,23 @@ const themeToggle = html`<button type="button" class="theme-toggle" data-theme-t
   <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" /></svg>
 </button>`;
 
-/** Wraps page content in the shared header and footer. */
-export const page = ({ title, description, main }) => ({
+const addressTags = (path) => html`<link rel="canonical" href="${SITE}${path}" />
+    <meta property="og:url" content="${SITE}${path}" />
+    <meta property="og:site_name" content="Oxiport" />
+    <meta property="og:image" content="${SITE}/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${PREVIEW_ALT}" />
+    <meta name="twitter:card" content="summary_large_image" />`;
+
+/** Wraps page content in the shared header and footer. A page without a path is kept out of search results. */
+export const page = ({ path, title, description, main }) => ({
   head: html`<title>${title}</title>
     <meta name="description" content="${description}" />
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="${description}" />
-    <meta property="og:type" content="website" />`.toString(),
+    <meta property="og:type" content="website" />
+    ${path ? addressTags(path) : html`<meta name="robots" content="noindex" />`}`.toString(),
   body: html`<a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap flex flex-wrap items-center gap-x-2 py-2 md:gap-x-8">

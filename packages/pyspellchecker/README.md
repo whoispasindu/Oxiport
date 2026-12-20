@@ -3,6 +3,8 @@
 A drop-in replacement for [pyspellchecker](https://github.com/barrust/pyspellchecker) with its core written in Rust.
 It has the same classes, arguments and results, and corrects badly misspelled words about 100 times faster.
 
+The [website](https://oxiport.whoispasindu.workers.dev/tools/pyspellchecker/) shows every benchmark and the main differences.
+
 ```sh
 pip install oxiport-pyspellchecker
 ```

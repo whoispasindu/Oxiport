@@ -2,6 +2,8 @@
 
 Rust-powered drop-in replacements for slow Python libraries. Change one import, keep the same API.
 
+**[See the website](https://oxiport.whoispasindu.workers.dev)** for benchmarks, progress and the main differences.
+
 | Package | Replaces | Upstream tests | Speed |
 | --- | --- | --- | --- |
 | [oxiport-exifread](packages/exifread) | [ExifRead](https://github.com/ianare/exif-py) 3.5.1 | 31 of 31 pass | up to 381x |
@@ -9,7 +11,8 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-pyphen](packages/pyphen) | [Pyphen](https://github.com/Kozea/Pyphen) 0.19.0 | 17 of 17 pass | up to 22x |
 | [oxiport-pyspellchecker](packages/pyspellchecker) | [pyspellchecker](https://github.com/barrust/pyspellchecker) 0.9.1 | 59 of 59 pass | up to 104x |
 
-Each package has its own license, kept from the library it replaces.
+Each package has its own license, kept from the library it replaces. Everything outside `packages/` is under the
+[MIT license](LICENSE).
 
 Want another library in Rust? [Request it](https://github.com/whoispasindu/Oxiport/issues/new?template=request-tool.yml).
 

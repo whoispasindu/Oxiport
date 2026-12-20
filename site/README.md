@@ -30,6 +30,12 @@ Cloudflare Workers Builds, connected to this repository. The Worker name must ma
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` |
 
+## Address
+
+The site's address is in `SITE` in `src/render/layout.js`, in `public/robots.txt`, and in the READMEs and
+`pyproject.toml` files of the packages. Change them all if the site moves. `public/preview.png` is the image shown
+when someone shares a link.
+
 ## Fonts
 
 [Inter](https://github.com/rsms/inter) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the

@@ -4,6 +4,8 @@ A drop-in replacement for [ExifRead](https://github.com/ianare/exif-py) with its
 tags from the same photo formats (JPEG, TIFF, RAW, HEIC, AVIF, WebP, PNG and JPEG XL) and returns the same objects.
 A typical photo is read about 8 times faster, and photos with large camera notes over 100 times faster.
 
+The [website](https://oxiport.whoispasindu.workers.dev/tools/exifread/) shows every benchmark and the main differences.
+
 ```sh
 pip install oxiport-exifread
 ```

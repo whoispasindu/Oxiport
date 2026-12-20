@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://oxiport.whoispasindu.workers.dev/sitemap.xml

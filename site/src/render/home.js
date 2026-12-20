@@ -316,6 +316,7 @@ const closing = html`<section class="rust-band">
 
 export const homePage = (data, built) =>
   page({
+    path: "/",
     title: "Oxiport: Rust speed for slow Python libraries",
     description:
       "Drop-in replacements for slow Python libraries, rewritten in Rust. Change one import, see measured benchmarks, and request the next tool.",

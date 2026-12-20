@@ -21,6 +21,7 @@ export const toolPage = (tool) => {
   const best = bestResult(tool.bench);
   const { passed, total } = tool.upstreamTests;
   return page({
+    path: `/tools/${tool.id}/`,
     title: `${tool.package}: a faster ${tool.replaces}`,
     description: `${tool.does}, up to ${best.speedup}x faster than ${tool.replaces}. Passes ${passed} of ${total} of its tests.`,
     main: html`<section class="band metal">

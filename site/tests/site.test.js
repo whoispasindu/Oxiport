@@ -4,6 +4,9 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import { homePage } from "../src/render/home.js";
 import { html } from "../src/render/html.js";
+import { SITE } from "../src/render/layout.js";
+import { notFoundPage } from "../src/render/not-found.js";
+import { sitemap } from "../src/render/sitemap.js";
 import { toolPage } from "../src/render/tool.js";
 
 const root = resolve(import.meta.dirname, "..");
@@ -60,6 +63,32 @@ test("request form fields exist in the issue form", () => {
   for (const field of ["library", "reason"]) {
     assert.ok(form.includes(`id: ${field}`));
     assert.ok(body.includes(`name="${field}"`));
+  }
+});
+
+test("search engines and link previews get one address per page", () => {
+  const pages = [["/", homePage(data, built)], ...built.map((tool) => [`/tools/${tool.id}/`, toolPage(tool)])];
+  const listed = [...sitemap(built).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, address]) => address);
+  assert.deepEqual(listed, pages.map(([path]) => SITE + path));
+  for (const [path, { head }] of pages) {
+    assert.ok(head.includes(`<link rel="canonical" href="${SITE}${path}" />`), path);
+    assert.ok(head.includes(`content="${SITE}/preview.png"`), path);
+    assert.ok(!head.includes("noindex"), path);
+  }
+  assert.ok(notFoundPage().head.includes("noindex"));
+  assert.ok(read("public/robots.txt").includes(`Sitemap: ${SITE}/sitemap.xml`));
+});
+
+test("the preview image has the size its tags give", () => {
+  const image = readFileSync(resolve(root, "public/preview.png"));
+  assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [1200, 630]);
+});
+
+test("every package links to its page", () => {
+  for (const { id } of built) {
+    const address = `${SITE}/tools/${id}/`;
+    assert.ok(read(`../packages/${id}/README.md`).includes(address), id);
+    assert.ok(read(`../packages/${id}/pyproject.toml`).includes(`Homepage = "${address}"`), id);
   }
 });
 

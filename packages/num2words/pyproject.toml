@@ -29,6 +29,7 @@ cli = ["docopt>=0.6.2"]
 oxiport-num2words = "oxiport_num2words.cli:main"
 
 [project.urls]
+Homepage = "https://oxiport.whoispasindu.workers.dev/tools/num2words/"
 Repository = "https://github.com/whoispasindu/Oxiport"
 Issues = "https://github.com/whoispasindu/Oxiport/issues"
 

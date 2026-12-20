@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import { homePage } from "./src/render/home.js";
 import { notFoundPage } from "./src/render/not-found.js";
+import { sitemap } from "./src/render/sitemap.js";
 import { toolPage } from "./src/render/tool.js";
 
 const root = import.meta.dirname;
@@ -53,6 +54,7 @@ function pages() {
             source: fill(template, toolPage(tool)),
           });
         }
+        this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap(built) });
         delete bundle["tool.html"];
       },
     },
