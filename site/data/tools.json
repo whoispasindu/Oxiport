@@ -89,7 +89,7 @@
       "does": "Read EXIF metadata from photos",
       "status": "built",
       "package": "oxiport-exifread",
-      "published": false,
+      "published": true,
       "pitch": "Reads the camera, date, exposure and location stored in a photo. The original reads the camera maker's notes one byte at a time, which can take half a second for one photo. The port reads them in Rust.",
       "swap": {
         "before": "import exifread",
