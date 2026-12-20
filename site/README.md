@@ -36,6 +36,8 @@ The site's address is in `SITE` in `src/render/layout.js`, in `public/robots.txt
 `pyproject.toml` files of the packages. Change them all if the site moves. `public/preview.png` is the image shown
 when someone shares a link.
 
+`public/google*.html` proves to Google Search Console who owns the site. Keep it, or Google removes the access.
+
 ## Fonts
 
 [Inter](https://github.com/rsms/inter) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the
