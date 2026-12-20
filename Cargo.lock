@@ -82,6 +82,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxiport-inflect"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+]
+
+[[package]]
 name = "oxiport-num2words"
 version = "0.2.0"
 dependencies = [

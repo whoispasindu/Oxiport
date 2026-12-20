@@ -108,7 +108,34 @@
       "license": "BSD-3-Clause",
       "credit": "The API, the tag tables and the fallback code come from ExifRead by Gene Cash, Ianaré Sévi and contributors."
     },
-    { "id": "inflect", "replaces": "inflect", "original": "https://pypi.org/project/inflect/", "does": "Plurals, singulars, ordinals, and “a” or “an”", "status": "planned" },
+    {
+      "id": "inflect",
+      "replaces": "inflect",
+      "original": "https://github.com/jaraco/inflect",
+      "originalVersion": "7.6.0",
+      "does": "Plurals, singulars, ordinals, and “a” or “an”",
+      "status": "built",
+      "package": "oxiport-inflect",
+      "published": false,
+      "pitch": "Makes plurals and singulars, picks “a” or “an” and writes numbers in words. The original checks the type of every argument on every call and takes about 1.5 seconds to import. The port does the work in Rust and checks types only when it needs the original code.",
+      "swap": {
+        "before": "import inflect",
+        "after": "import oxiport_inflect as inflect"
+      },
+      "example": ["p = inflect.engine()", "p.plural(\"child\")"],
+      "output": "'children'",
+      "upstreamTests": { "passed": 273, "total": 273 },
+      "differences": [
+        "Words that are not plain ASCII, text longer than 200 characters, subclasses of engine and user rules with regular expressions use the original Python code, so they are not faster.",
+        "Version fields describe the port. __upstream_version__ is the version it matches.",
+        "The first call that needs the original code loads typeguard, which takes about 0.3 seconds once. The original pays for it at import.",
+        "Replacing a method on the engine class after import has no effect on what Rust handles. Make a subclass instead.",
+        "Reading one of the module's word tables switches the whole program to the original code, so changes to the tables work.",
+        "It also runs on Python 3.9. The original needs 3.10."
+      ],
+      "license": "MIT",
+      "credit": "The API, the word tables and the fallback code come from inflect by Paul Dyson, Jason R. Coombs and contributors."
+    },
     { "id": "icalendar", "replaces": "icalendar", "original": "https://pypi.org/project/icalendar/", "does": "Read and write .ics calendar files", "status": "planned" },
     { "id": "dateparser", "replaces": "dateparser", "original": "https://pypi.org/project/dateparser/", "does": "Parse dates such as “2 days ago” in 200+ locales", "status": "planned" },
     { "id": "pygments", "replaces": "Pygments", "original": "https://pypi.org/project/Pygments/", "does": "Syntax highlighting for 500+ languages", "status": "planned" },

@@ -1,0 +1,20 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "inflect 7.6.0",
+  "date": "2026-12-21",
+  "note": "Median times, the lower of two runs. Starting Python alone takes about 50 ms of the start measurement. Words with accents use the original Python code, so they are not faster.",
+  "results": [
+    { "name": "Plural of 100 nouns", "original_ms": 5.45, "port_ms": 0.172, "speedup": 32 },
+    { "name": "Singular of 100 plural nouns", "original_ms": 4.19, "port_ms": 0.209, "speedup": 20 },
+    { "name": "“A” or “an” for 100 nouns", "original_ms": 1.54, "port_ms": 0.0655, "speedup": 23 },
+    { "name": "Compare 20 pairs of words", "original_ms": 2.45, "port_ms": 0.0797, "speedup": 31 },
+    { "name": "Write 1,234,567 in words", "original_ms": 0.0422, "port_ms": 0.0019, "speedup": 22 },
+    { "name": "Ordinal of 42", "original_ms": 0.0048, "port_ms": 0.0005, "speedup": 9.6 },
+    { "name": "Present participle of 20 verbs", "original_ms": 0.506, "port_ms": 0.0235, "speedup": 22 },
+    { "name": "Join 3 words into a list", "original_ms": 0.0247, "port_ms": 0.0009, "speedup": 27 },
+    { "name": "Fill in a sentence with inflect()", "original_ms": 0.155, "port_ms": 0.0267, "speedup": 5.8 },
+    { "name": "Start Python and make one plural", "original_ms": 1610, "port_ms": 122, "speedup": 13 },
+    { "name": "Plural of 20 nouns with accents", "original_ms": 1.06, "port_ms": 1.15, "speedup": 0.92 }
+  ]
+}
