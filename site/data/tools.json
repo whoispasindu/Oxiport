@@ -191,13 +191,40 @@
       "license": "BSD-3-Clause",
       "credit": "The API, the language data and the Python code come from dateparser by Scrapinghub and the dateparser contributors."
     },
+    {
+      "id": "json5",
+      "replaces": "json5",
+      "original": "https://github.com/dpranke/pyjson5",
+      "originalVersion": "0.17.3",
+      "does": "Read and write JSON with comments and trailing commas",
+      "status": "built",
+      "package": "oxiport-json5",
+      "published": false,
+      "pitch": "Reads and writes the friendlier JSON used in config files, with comments, trailing commas and keys without quotes. The original checks every character with several Python function calls, so a 30 KB file takes about 0.4 seconds. The port reads it in Rust in half a millisecond.",
+      "swap": {
+        "before": "import json5",
+        "after": "import oxiport_json5 as json5"
+      },
+      "example": ["json5.loads(\"{port: 8080, /* local */ hosts: ['a', 'b',],}\")"],
+      "output": "{'port': 8080, 'hosts': ['a', 'b']}",
+      "upstreamTests": { "passed": 79, "total": 79 },
+      "differences": [
+        "Writing a single number or a very short string takes about one microsecond longer than before.",
+        "Dates, subclasses and other objects that need a default function go through the original Python code one by one, so they gain less.",
+        "Documents can be nested up to 200 deep. The original stops at about 60.",
+        "Subclasses of JSON5Encoder work, but use the original Python code.",
+        "Starting Python and importing the library takes as long as before.",
+        "Version fields describe the port. __upstream_version__ is the version it matches. The command line tool is called oxiport-json5."
+      ],
+      "license": "Apache-2.0",
+      "credit": "The API and the Python code come from json5 by Dirk Pranke and contributors."
+    },
     { "id": "pygments", "replaces": "Pygments", "original": "https://pypi.org/project/Pygments/", "does": "Syntax highlighting for 500+ languages", "status": "planned" },
     { "id": "phonenumbers", "replaces": "phonenumbers", "original": "https://pypi.org/project/phonenumbers/", "does": "Parse, validate and format phone numbers", "status": "planned" },
     { "id": "sqlparse", "replaces": "sqlparse", "original": "https://pypi.org/project/sqlparse/", "does": "Split, format and tokenize SQL", "status": "planned" },
     { "id": "tabulate", "replaces": "tabulate", "original": "https://pypi.org/project/tabulate/", "does": "Print rows of data as plain-text tables", "status": "planned" },
     { "id": "humanize", "replaces": "humanize", "original": "https://pypi.org/project/humanize/", "does": "Write numbers, dates and sizes the way people say them", "status": "planned" },
     { "id": "xmltodict", "replaces": "xmltodict", "original": "https://pypi.org/project/xmltodict/", "does": "Turn XML into dictionaries and back", "status": "planned" },
-    { "id": "json5", "replaces": "json5", "original": "https://pypi.org/project/json5/", "does": "Read and write JSON with comments and trailing commas", "status": "planned" },
     { "id": "tldextract", "replaces": "tldextract", "original": "https://pypi.org/project/tldextract/", "does": "Split a URL into subdomain, domain and suffix", "status": "planned" },
     { "id": "chardet", "replaces": "chardet", "original": "https://pypi.org/project/chardet/", "does": "Guess the text encoding of raw bytes", "status": "planned" },
     { "id": "ftfy", "replaces": "ftfy", "original": "https://pypi.org/project/ftfy/", "does": "Repair garbled Unicode text", "status": "planned" },

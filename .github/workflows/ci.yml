@@ -36,6 +36,7 @@ jobs:
       - run: python3 scripts/third_party_licenses.py exifread --check
       - run: python3 scripts/third_party_licenses.py icalendar --check
       - run: python3 scripts/third_party_licenses.py inflect --check
+      - run: python3 scripts/third_party_licenses.py json5 --check
       - run: python3 scripts/third_party_licenses.py num2words --check
       - run: python3 scripts/third_party_licenses.py pyphen --check
       - run: python3 scripts/third_party_licenses.py pyspellchecker --check
@@ -45,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [dateparser, exifread, icalendar, inflect, num2words, pyphen, pyspellchecker]
+        package: [dateparser, exifread, icalendar, inflect, json5, num2words, pyphen, pyspellchecker]
         os: [ubuntu-24.04, macos-latest, windows-latest]
         python: ["3.9", "3.10", "3.15"]
         exclude:
@@ -99,7 +100,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [dateparser, exifread, icalendar, inflect, num2words, pyphen, pyspellchecker]
+        package: [dateparser, exifread, icalendar, inflect, json5, num2words, pyphen, pyspellchecker]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
