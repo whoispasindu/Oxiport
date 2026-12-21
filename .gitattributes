@@ -3,3 +3,8 @@
 *.dic -text
 *.ics -text
 packages/icalendar/tests/upstream/fuzzed/** -text
+
+# Left out of the GitHub language bar: the original tests, and the Python
+# folders, which are mostly code from the original libraries.
+packages/*/tests/upstream/** linguist-vendored
+packages/*/python/** linguist-vendored
