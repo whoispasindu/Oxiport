@@ -16,6 +16,7 @@ extend-exclude = [
     "packages/json5/python/oxiport_json5",
     "packages/num2words/python/oxiport_num2words/{base,cli,compat,currency,utils}.py",
     "packages/num2words/python/oxiport_num2words/lang_*.py",
+    "packages/sqlparse/python/oxiport_sqlparse",
 ]
 
 [tool.ruff.lint]
