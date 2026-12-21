@@ -7,6 +7,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | Package | Replaces | Upstream tests | Speed |
 | --- | --- | --- | --- |
 | [oxiport-exifread](packages/exifread) | [ExifRead](https://github.com/ianare/exif-py) 3.5.1 | 31 of 31 pass | up to 381x |
+| [oxiport-icalendar](packages/icalendar) | [icalendar](https://github.com/collective/icalendar) 7.3.3 | 17,786 of 17,786 pass | up to 29x |
 | [oxiport-inflect](packages/inflect) | [inflect](https://github.com/jaraco/inflect) 7.6.0 | 273 of 273 pass | up to 32x |
 | [oxiport-num2words](packages/num2words) | [num2words](https://github.com/savoirfairelinux/num2words) 0.5.14 | 1,434 of 1,434 pass | up to 79x |
 | [oxiport-pyphen](packages/pyphen) | [Pyphen](https://github.com/Kozea/Pyphen) 0.19.0 | 17 of 17 pass | up to 22x |

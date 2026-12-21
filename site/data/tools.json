@@ -136,7 +136,33 @@
       "license": "MIT",
       "credit": "The API, the word tables and the fallback code come from inflect by Paul Dyson, Jason R. Coombs and contributors."
     },
-    { "id": "icalendar", "replaces": "icalendar", "original": "https://pypi.org/project/icalendar/", "does": "Read and write .ics calendar files", "status": "planned" },
+    {
+      "id": "icalendar",
+      "replaces": "icalendar",
+      "original": "https://github.com/collective/icalendar",
+      "originalVersion": "7.3.3",
+      "does": "Read and write .ics calendar files",
+      "status": "built",
+      "package": "oxiport-icalendar",
+      "published": false,
+      "pitch": "Reads and writes the .ics files that Google Calendar, Outlook and Apple Calendar share. The original goes through every line and every value in Python. The port does that work in Rust and gives you the same Python objects, so the rest of your code stays the same.",
+      "swap": {
+        "before": "import icalendar",
+        "after": "import oxiport_icalendar as icalendar"
+      },
+      "example": ["event = icalendar.Event.new(summary=\"Lunch\")", "str(event[\"SUMMARY\"])"],
+      "output": "'Lunch'",
+      "upstreamTests": { "passed": 17786, "total": 17786 },
+      "differences": [
+        "Making events in Python and reading their fields uses the original Python code, so only reading and writing files is faster.",
+        "Free/busy lines and unusual lines use the original Python code, so they are not faster.",
+        "Objects made by the original library are not the same classes. Use one of the two in a program, not both.",
+        "Replacing a method on a single object, instead of on its class, has no effect on what Rust handles.",
+        "__version__ stays 7.3.3, because the library writes it into calendars. The command line tool is called oxiport-icalendar."
+      ],
+      "license": "BSD-2-Clause",
+      "credit": "The API and the Python code come from icalendar by the Plone Foundation and the icalendar contributors."
+    },
     { "id": "dateparser", "replaces": "dateparser", "original": "https://pypi.org/project/dateparser/", "does": "Parse dates such as “2 days ago” in 200+ locales", "status": "planned" },
     { "id": "pygments", "replaces": "Pygments", "original": "https://pypi.org/project/Pygments/", "does": "Syntax highlighting for 500+ languages", "status": "planned" },
     { "id": "phonenumbers", "replaces": "phonenumbers", "original": "https://pypi.org/project/phonenumbers/", "does": "Parse, validate and format phone numbers", "status": "planned" },

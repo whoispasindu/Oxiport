@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.gz binary
 *.dic -text
+*.ics -text
+packages/icalendar/tests/upstream/fuzzed/** -text

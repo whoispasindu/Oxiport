@@ -1,0 +1,16 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "icalendar 7.3.3",
+  "date": "2026-12-21",
+  "note": "Median times, the lower of two runs. Making events in Python and reading their fields uses the original Python code, so those steps are not faster.",
+  "results": [
+    { "name": "Read 500 events", "original_ms": 106.4, "port_ms": 6.39, "speedup": 17 },
+    { "name": "Read 1 event", "original_ms": 0.274, "port_ms": 0.0314, "speedup": 8.7 },
+    { "name": "Write 500 events", "original_ms": 53.6, "port_ms": 1.84, "speedup": 29 },
+    { "name": "Write 1 event", "original_ms": 0.149, "port_ms": 0.0125, "speedup": 12 },
+    { "name": "Build 500 events in Python and write them", "original_ms": 75, "port_ms": 25.9, "speedup": 2.9 },
+    { "name": "Walk 500 events and read start and end", "original_ms": 1.81, "port_ms": 1.79, "speedup": 1 },
+    { "name": "Start Python and import the library", "original_ms": 294, "port_ms": 293, "speedup": 1 }
+  ]
+}
