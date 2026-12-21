@@ -13,6 +13,7 @@ extend-exclude = [
     "packages/exifread/python/oxiport_exifread/{__main__,cli,exif_log,original,serialize,utils}.py",
     "packages/icalendar/python/oxiport_icalendar",
     "packages/inflect/python/oxiport_inflect/{original,_types}.py",
+    "packages/json5/python/oxiport_json5",
     "packages/num2words/python/oxiport_num2words/{base,cli,compat,currency,utils}.py",
     "packages/num2words/python/oxiport_num2words/lang_*.py",
 ]

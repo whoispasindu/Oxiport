@@ -1,0 +1,21 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "json5 0.17.3",
+  "date": "2026-12-21",
+  "note": "Median times, the lower of two runs. Starting Python alone takes about 50 ms of the start measurement. Dates go through the original Python code one by one, so records with dates gain less.",
+  "results": [
+    { "name": "Read a 26-line config with comments", "original_ms": 3.32, "port_ms": 0.0048, "speedup": 692 },
+    { "name": "Read 30 KB of records", "original_ms": 393, "port_ms": 0.464, "speedup": 848 },
+    { "name": "Read 25 KB of long strings", "original_ms": 104, "port_ms": 0.0272, "speedup": 3822 },
+    { "name": "Read 1,000 numbers", "original_ms": 58.1, "port_ms": 0.109, "speedup": 534 },
+    { "name": "Find the error in a broken config", "original_ms": 3.02, "port_ms": 0.0039, "speedup": 775 },
+    { "name": "Write the config with indent=2", "original_ms": 0.0362, "port_ms": 0.0064, "speedup": 5.7 },
+    { "name": "Write 212 records", "original_ms": 3.51, "port_ms": 0.409, "speedup": 8.6 },
+    { "name": "Write 100 strings with PREFER_SINGLE", "original_ms": 0.418, "port_ms": 0.0141, "speedup": 30 },
+    { "name": "Write 100 records with dates and default=str", "original_ms": 0.778, "port_ms": 0.286, "speedup": 2.7 },
+    { "name": "Write 200 OrderedDicts", "original_ms": 0.985, "port_ms": 0.142, "speedup": 6.9 },
+    { "name": "Start Python and read the config", "original_ms": 88.6, "port_ms": 87, "speedup": 1 },
+    { "name": "Write one number", "original_ms": 0.001, "port_ms": 0.0014, "speedup": 0.71 }
+  ]
+}
