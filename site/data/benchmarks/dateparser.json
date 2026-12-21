@@ -1,0 +1,22 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "dateparser 1.5.1",
+  "date": "2026-12-21",
+  "note": "Median times, the lower of two runs. Unless marked “any language”, the language is given. Dates with date_formats use the original Python code, so they are not faster.",
+  "results": [
+    { "name": "“June 15, 2024”, any language", "original_ms": 0.69, "port_ms": 0.0185, "speedup": 37 },
+    { "name": "“15 June 2024 14:30:00 EST”", "original_ms": 1.7, "port_ms": 0.0439, "speedup": 38 },
+    { "name": "“2024年6月15日”, any language", "original_ms": 0.975, "port_ms": 0.0398, "speedup": 24 },
+    { "name": "“Wednesday, June 15, 2024 at 3:45:30 PM”", "original_ms": 0.997, "port_ms": 0.0412, "speedup": 24 },
+    { "name": "“2024-06-15”", "original_ms": 0.626, "port_ms": 0.0277, "speedup": 22 },
+    { "name": "“15 juin 2024 14:30”", "original_ms": 0.649, "port_ms": 0.0295, "speedup": 21 },
+    { "name": "“15 июня 2024 14:30”", "original_ms": 0.745, "port_ms": 0.0374, "speedup": 19 },
+    { "name": "“3 days ago”", "original_ms": 0.324, "port_ms": 0.0244, "speedup": 13 },
+    { "name": "Text that is not a date, any language", "original_ms": 7.85, "port_ms": 0.731, "speedup": 10 },
+    { "name": "Find four dates in a paragraph", "original_ms": 5.8, "port_ms": 1.12, "speedup": 5.1 },
+    { "name": "“1.5 hours ago”", "original_ms": 0.361, "port_ms": 0.19, "speedup": 1.9 },
+    { "name": "“15/06/2024” with date_formats", "original_ms": 0.0185, "port_ms": 0.0191, "speedup": 1 },
+    { "name": "Start Python and import the library", "original_ms": 249.0, "port_ms": 257.0, "speedup": 1 }
+  ]
+}

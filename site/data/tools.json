@@ -163,7 +163,34 @@
       "license": "BSD-2-Clause",
       "credit": "The API and the Python code come from icalendar by the Plone Foundation and the icalendar contributors."
     },
-    { "id": "dateparser", "replaces": "dateparser", "original": "https://pypi.org/project/dateparser/", "does": "Parse dates such as “2 days ago” in 200+ locales", "status": "planned" },
+    {
+      "id": "dateparser",
+      "replaces": "dateparser",
+      "original": "https://github.com/scrapinghub/dateparser",
+      "originalVersion": "1.5.1",
+      "does": "Parse dates such as “2 days ago” in 200+ locales",
+      "status": "built",
+      "package": "oxiport-dateparser",
+      "published": false,
+      "pitch": "Reads dates the way people write them, in 205 languages. The original tries each language in Python, rewriting the text dozens of times on the way. The port does that work in Rust and gives you the same dates, so you only change the import.",
+      "swap": {
+        "before": "import dateparser",
+        "after": "import oxiport_dateparser as dateparser"
+      },
+      "example": ["dateparser.parse(\"Friday, 5 March 2021 at 10:35 PM\")"],
+      "output": "datetime.datetime(2021, 3, 5, 22, 35)",
+      "upstreamTests": { "passed": 25691, "total": 25691 },
+      "differences": [
+        "Parsing with date_formats uses the original Python code, so it is not faster.",
+        "Amounts such as “1.5 hours ago”, texts over 400 characters and rarely used settings use the original Python code for most of the work, so they gain little.",
+        "Texts with the Turkish letter İ use the original Python code and take about 10% longer than before.",
+        "Importing the library takes as long as before.",
+        "Changing the language data after a language was first used has no effect on what Rust handles.",
+        "__version__ stays 1.5.1, the version it matches. The command line tool is called oxiport-dateparser-download."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API, the language data and the Python code come from dateparser by Scrapinghub and the dateparser contributors."
+    },
     { "id": "pygments", "replaces": "Pygments", "original": "https://pypi.org/project/Pygments/", "does": "Syntax highlighting for 500+ languages", "status": "planned" },
     { "id": "phonenumbers", "replaces": "phonenumbers", "original": "https://pypi.org/project/phonenumbers/", "does": "Parse, validate and format phone numbers", "status": "planned" },
     { "id": "sqlparse", "replaces": "sqlparse", "original": "https://pypi.org/project/sqlparse/", "does": "Split, format and tokenize SQL", "status": "planned" },
