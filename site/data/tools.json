@@ -227,7 +227,7 @@
       "does": "Split, format and parse SQL",
       "status": "built",
       "package": "oxiport-sqlparse",
-      "published": false,
+      "published": true,
       "pitch": "Splits scripts into statements, formats queries and turns SQL into a tree of tokens. Django and many database tools use it. The original tries dozens of patterns at every position, so formatting 100 queries takes over 0.1 seconds. The port reads the SQL in Rust and gives the same result.",
       "swap": {
         "before": "import sqlparse",
