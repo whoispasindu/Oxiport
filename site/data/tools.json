@@ -171,7 +171,7 @@
       "does": "Parse dates such as “2 days ago” in 200+ locales",
       "status": "built",
       "package": "oxiport-dateparser",
-      "published": false,
+      "published": true,
       "pitch": "Reads dates the way people write them, in 205 languages. The original tries each language in Python, rewriting the text dozens of times on the way. The port does that work in Rust and gives you the same dates, so you only change the import.",
       "swap": {
         "before": "import dateparser",
