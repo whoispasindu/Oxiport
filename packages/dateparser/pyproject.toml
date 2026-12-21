@@ -1,0 +1,57 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxiport-dateparser"
+version = "0.1.0"
+description = "Rust-powered drop-in replacement for dateparser"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE", "THIRD-PARTY-LICENSES.txt"]
+requires-python = ">=3.10"
+dependencies = [
+    "python-dateutil>=2.7.0",
+    "pytz>=2024.2",
+    "regex>=2024.9.11",
+    "tzlocal>=0.2",
+]
+keywords = ["date", "parser", "datetime", "nlp", "rust"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Text Processing :: Linguistic",
+]
+
+[project.optional-dependencies]
+calendars = ["convertdate>=2.2.1", "hijridate"]
+langdetect = ["langdetect>=1.0.0"]
+
+[project.scripts]
+oxiport-dateparser-download = "oxiport_dateparser.dateparser_cli.cli:entrance"
+
+[project.urls]
+Homepage = "https://oxiport.whoispasindu.workers.dev/tools/dateparser/"
+Repository = "https://github.com/whoispasindu/Oxiport"
+Issues = "https://github.com/whoispasindu/Oxiport/issues"
+
+[dependency-groups]
+dev = [
+    { include-group = "upstream" },
+    "dateparser==1.5.1",
+    "pytest-benchmark>=5",
+]
+upstream = [
+    "convertdate>=2.2.1",
+    "hijridate",
+    "langdetect>=1.0.0",
+    "parameterized",
+    "pytest>=9",
+]
+
+[tool.maturin]
+module-name = "oxiport_dateparser._core"
+python-source = "python"

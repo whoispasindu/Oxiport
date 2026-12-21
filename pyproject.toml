@@ -7,6 +7,8 @@ line-length = 120
 target-version = "py39"
 extend-exclude = [
     "packages/*/tests/upstream",
+    "packages/dateparser/python/oxiport_dateparser",
+    "packages/dateparser/tests/upstream_scripts",
     "packages/exifread/python/oxiport_exifread/{core,tags}",
     "packages/exifread/python/oxiport_exifread/{__main__,cli,exif_log,original,serialize,utils}.py",
     "packages/icalendar/python/oxiport_icalendar",
