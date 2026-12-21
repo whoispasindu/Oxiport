@@ -179,7 +179,7 @@
       },
       "example": ["dateparser.parse(\"Friday, 5 March 2021 at 10:35 PM\")"],
       "output": "datetime.datetime(2021, 3, 5, 22, 35)",
-      "upstreamTests": { "passed": 25691, "total": 25691 },
+      "upstreamTests": { "passed": 25680, "total": 25680 },
       "differences": [
         "Parsing with date_formats uses the original Python code, so it is not faster.",
         "Amounts such as “1.5 hours ago”, texts over 400 characters and rarely used settings use the original Python code for most of the work, so they gain little.",

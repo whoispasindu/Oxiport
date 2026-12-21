@@ -6,6 +6,7 @@ import contextlib
 import importlib
 import importlib.util
 import os
+import platform
 import sys
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager
@@ -21,6 +22,8 @@ import names  # noqa: E402
 
 UPSTREAM = HERE / "upstream"
 ORIGINAL: dict[str, ModuleType] = {}
+IS_MUSL = sys.platform == "linux" and platform.libc_ver()[0] != "glibc"
+IS_INTEL_MAC = sys.platform == "darwin" and platform.machine() == "x86_64"
 
 collect_ignore = ["upstream_scripts", "upstream/benchmarks"]
 if sys.platform == "win32":
@@ -62,10 +65,20 @@ def original() -> Callable[[], AbstractContextManager[ModuleType]]:
     return use_original
 
 
+def expected_failure(item: pytest.Item) -> pytest.MarkDecorator | None:
+    """Return the mark for an upstream test that this system fails with the original too."""
+    if sys.platform == "win32" and item.name.startswith("test_parse_negative_timestamp"):
+        return pytest.mark.xfail(reason="Windows has no local time for negative timestamps", strict=False)
+    if IS_MUSL and item.name == "test_parsing_date_should_fail_using_datetime_strptime_if_locale_is_non_english":
+        return pytest.mark.xfail(reason="musl has no translated month names", strict=False)
+    if IS_INTEL_MAC and hasattr(item.module, "assert_fast"):
+        return pytest.mark.xfail(
+            reason="Intel Macs in CI miss upstream's time limits", raises=AssertionError, strict=False
+        )
+    return None
+
+
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
-    if sys.platform != "win32":
-        return
-    reason = "Windows has no local time for negative timestamps, so this fails with dateparser too"
     for item in items:
-        if item.name.startswith("test_parse_negative_timestamp"):
-            item.add_marker(pytest.mark.xfail(reason=reason, strict=False))
+        if mark := expected_failure(item):
+            item.add_marker(mark)

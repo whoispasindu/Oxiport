@@ -18,7 +18,11 @@ that build the language data and needs `ruamel.yaml`.
 
 Windows cannot turn negative timestamps into local time, so the upstream tests for them fail there with both libraries.
 `tests/conftest.py` marks them as expected failures on Windows and leaves out `test_date.py`, which needs
-`time.tzset`.
+`time.tzset`. Two more groups are expected failures on one system each:
+
+- Alpine Linux: one test of Python's own `strptime`, because musl has no translated month names.
+- Intel Macs: the tests with a time limit, which the CI machines miss. The original Python code handles those very long
+  texts, so they take as long with `dateparser`. The limits are enforced on every other system.
 
 ## Monkeypatching
 

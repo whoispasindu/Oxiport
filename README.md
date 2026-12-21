@@ -6,7 +6,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 
 | Package | Replaces | Upstream tests | Speed |
 | --- | --- | --- | --- |
-| [oxiport-dateparser](packages/dateparser) | [dateparser](https://github.com/scrapinghub/dateparser) 1.5.1 | 25,691 of 25,691 pass | up to 38x |
+| [oxiport-dateparser](packages/dateparser) | [dateparser](https://github.com/scrapinghub/dateparser) 1.5.1 | 25,680 of 25,680 pass | up to 38x |
 | [oxiport-exifread](packages/exifread) | [ExifRead](https://github.com/ianare/exif-py) 3.5.1 | 31 of 31 pass | up to 381x |
 | [oxiport-icalendar](packages/icalendar) | [icalendar](https://github.com/collective/icalendar) 7.3.3 | 17,786 of 17,786 pass | up to 29x |
 | [oxiport-inflect](packages/inflect) | [inflect](https://github.com/jaraco/inflect) 7.6.0 | 273 of 273 pass | up to 32x |
