@@ -199,7 +199,7 @@
       "does": "Read and write JSON with comments and trailing commas",
       "status": "built",
       "package": "oxiport-json5",
-      "published": false,
+      "published": true,
       "pitch": "Reads and writes the friendlier JSON used in config files, with comments, trailing commas and keys without quotes. The original checks every character with several Python function calls, so a 30 KB file takes about 0.4 seconds. The port reads it in Rust in half a millisecond.",
       "swap": {
         "before": "import json5",
