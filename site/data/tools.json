@@ -219,9 +219,36 @@
       "license": "Apache-2.0",
       "credit": "The API and the Python code come from json5 by Dirk Pranke and contributors."
     },
+    {
+      "id": "sqlparse",
+      "replaces": "sqlparse",
+      "original": "https://github.com/andialbrecht/sqlparse",
+      "originalVersion": "0.6.1",
+      "does": "Split, format and parse SQL",
+      "status": "built",
+      "package": "oxiport-sqlparse",
+      "published": false,
+      "pitch": "Splits scripts into statements, formats queries and turns SQL into a tree of tokens. Django and many database tools use it. The original tries dozens of patterns at every position, so formatting 100 queries takes over 0.1 seconds. The port reads the SQL in Rust and gives the same result.",
+      "swap": {
+        "before": "import sqlparse",
+        "after": "import oxiport_sqlparse as sqlparse"
+      },
+      "example": ["sqlparse.split(\"select 'a;b'; select 2\")"],
+      "output": "[\"select 'a;b';\", 'select 2']",
+      "upstreamTests": { "passed": 538, "total": 538 },
+      "differences": [
+        "parse gains less than split and format, because it still builds a Python object for every token.",
+        "Lexers with your own rules, right_margin, and identifier_case with letters outside ASCII use the original Python code.",
+        "Replacing internal functions or classes of the library at run time is not noticed. Adding keywords is.",
+        "Starting Python and importing the library takes as long as before.",
+        "The original has ended maintenance. The port matches its last release, 0.6.1.",
+        "__version__ describes the port. __upstream_version__ is the version it matches. The command line tool is called oxiport-sqlformat."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API and the Python code come from sqlparse by Andi Albrecht and contributors."
+    },
     { "id": "pygments", "replaces": "Pygments", "original": "https://pypi.org/project/Pygments/", "does": "Syntax highlighting for 500+ languages", "status": "planned" },
     { "id": "phonenumbers", "replaces": "phonenumbers", "original": "https://pypi.org/project/phonenumbers/", "does": "Parse, validate and format phone numbers", "status": "planned" },
-    { "id": "sqlparse", "replaces": "sqlparse", "original": "https://pypi.org/project/sqlparse/", "does": "Split, format and tokenize SQL", "status": "planned" },
     { "id": "tabulate", "replaces": "tabulate", "original": "https://pypi.org/project/tabulate/", "does": "Print rows of data as plain-text tables", "status": "planned" },
     { "id": "humanize", "replaces": "humanize", "original": "https://pypi.org/project/humanize/", "does": "Write numbers, dates and sizes the way people say them", "status": "planned" },
     { "id": "xmltodict", "replaces": "xmltodict", "original": "https://pypi.org/project/xmltodict/", "does": "Turn XML into dictionaries and back", "status": "planned" },
