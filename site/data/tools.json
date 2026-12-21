@@ -144,7 +144,7 @@
       "does": "Read and write .ics calendar files",
       "status": "built",
       "package": "oxiport-icalendar",
-      "published": false,
+      "published": true,
       "pitch": "Reads and writes the .ics files that Google Calendar, Outlook and Apple Calendar share. The original goes through every line and every value in Python. The port does that work in Rust and gives you the same Python objects, so the rest of your code stays the same.",
       "swap": {
         "before": "import icalendar",
