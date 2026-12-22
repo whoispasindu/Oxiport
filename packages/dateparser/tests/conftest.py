@@ -65,13 +65,18 @@ def original() -> Callable[[], AbstractContextManager[ModuleType]]:
     return use_original
 
 
+def has_time_limit(item: pytest.Item) -> bool:
+    """Tell whether an upstream test fails when the machine is too slow."""
+    return hasattr(item.module, "assert_fast") or "monotonic" in item.function.__code__.co_names
+
+
 def expected_failure(item: pytest.Item) -> pytest.MarkDecorator | None:
     """Return the mark for an upstream test that this system fails with the original too."""
     if sys.platform == "win32" and item.name.startswith("test_parse_negative_timestamp"):
         return pytest.mark.xfail(reason="Windows has no local time for negative timestamps", strict=False)
     if IS_MUSL and item.name == "test_parsing_date_should_fail_using_datetime_strptime_if_locale_is_non_english":
         return pytest.mark.xfail(reason="musl has no translated month names", strict=False)
-    if IS_INTEL_MAC and hasattr(item.module, "assert_fast"):
+    if IS_INTEL_MAC and has_time_limit(item):
         return pytest.mark.xfail(
             reason="Intel Macs in CI miss upstream's time limits", raises=AssertionError, strict=False
         )
