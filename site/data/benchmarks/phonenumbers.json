@@ -1,0 +1,27 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "phonenumbers 9.0.46",
+  "date": "2026-12-22",
+  "note": "Median times, the lower of two runs. Starting Python alone takes about 50 ms of the start measurements.",
+  "results": [
+    { "name": "Parse an international number", "original_ms": 0.0099, "port_ms": 0.00105, "speedup": 9.4 },
+    { "name": "Parse a national number", "original_ms": 0.0116, "port_ms": 0.00123, "speedup": 9.4 },
+    { "name": "Check whether a number is valid", "original_ms": 0.0071, "port_ms": 0.00045, "speedup": 15 },
+    { "name": "Check whether a number is possible", "original_ms": 0.00071, "port_ms": 0.00024, "speedup": 2.9 },
+    { "name": "Find the type of a number", "original_ms": 0.0068, "port_ms": 0.00045, "speedup": 15 },
+    { "name": "Format as E164", "original_ms": 0.00028, "port_ms": 0.00027, "speedup": 1 },
+    { "name": "Format as international", "original_ms": 0.00325, "port_ms": 0.00099, "speedup": 3.2 },
+    { "name": "Format as national", "original_ms": 0.00395, "port_ms": 0.00108, "speedup": 3.6 },
+    { "name": "Compare two numbers written differently", "original_ms": 0.0253, "port_ms": 0.00179, "speedup": 14 },
+    { "name": "Find 200 numbers in a text", "original_ms": 7.13, "port_ms": 1.36, "speedup": 5.2 },
+    { "name": "Search 8,400 characters without numbers", "original_ms": 4.69, "port_ms": 0.435, "speedup": 10 },
+    { "name": "Format while typing 10 digits (Python code)", "original_ms": 0.0505, "port_ms": 0.0488, "speedup": 1 },
+    { "name": "Find the place of a number", "original_ms": 0.0113, "port_ms": 0.00152, "speedup": 7.4 },
+    { "name": "Find the carrier of a number", "original_ms": 0.0114, "port_ms": 0.00148, "speedup": 7.7 },
+    { "name": "Find the time zone of a number", "original_ms": 0.0079, "port_ms": 0.00121, "speedup": 6.5 },
+    { "name": "Start Python and import the library", "original_ms": 118, "port_ms": 111, "speedup": 1 },
+    { "name": "Start Python and import the geocoder", "original_ms": 2616, "port_ms": 118, "speedup": 22 },
+    { "name": "Start Python and import the carrier names", "original_ms": 314, "port_ms": 114, "speedup": 2.7 }
+  ]
+}

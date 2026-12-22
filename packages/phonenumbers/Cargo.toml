@@ -1,0 +1,19 @@
+[package]
+name = "oxiport-phonenumbers"
+version = "0.1.0"
+description = "Rust core of oxiport-phonenumbers"
+license = "Apache-2.0"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "oxiport_phonenumbers_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3.workspace = true
+
+[lints]
+workspace = true
