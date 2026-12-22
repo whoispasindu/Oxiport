@@ -18,6 +18,7 @@ print(e.plural("foo"), e.plural_verb("is"), e.plural_adj("my"), e.number_to_word
 """
 
 INTERPRETERS = """
+import os
 import sys
 try:
     import _interpreters as interpreters
@@ -33,12 +34,15 @@ def create(kind):
         return interpreters.create(isolated=False) if sys.version_info >= (3, 10) else interpreters.create()
 
 code, kind, order = sys.argv[1:]
+kept = []
 for place in order.split():
     if place == "main":
         exec(code, {"__name__": "__main__"})
     else:
-        interpreters.run_string(create(kind), code)
+        kept.append(create(kind))
+        interpreters.run_string(kept[-1], code)
     print("=====", flush=True)
+os._exit(0)
 """
 
 CHANGES = {
@@ -117,13 +121,14 @@ def test_versions():
         pytest.param(
             "isolated",
             marks=pytest.mark.skipif(
-                (3, 10) <= sys.version_info < (3, 13),
-                reason="Python's own `decimal` did not support isolated interpreters then",
+                sys.version_info[:2] == (3, 12),
+                reason="Python 3.12's own `decimal` does not support isolated interpreters",
             ),
         ),
     ],
 )
 def test_subinterpreters(kind: str, order: str):
+    """The interpreters stay until the end, because Python's own `decimal` crashed after one ended before 3.13."""
     code = WORK.replace("LIB", "oxiport_inflect") + "sys = __import__('sys'); sys.stdout.flush()"
     first, second, third, rest = run(INTERPRETERS, code, kind, order).split("=====\n")
     assert first.strip()
