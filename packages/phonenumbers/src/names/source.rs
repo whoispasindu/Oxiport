@@ -11,13 +11,26 @@ use super::table::{Entry, Names, Prefixes};
 use crate::number::integer;
 use crate::stop::{Step, Stop};
 
-static GEOCODER: LazyLock<Prefixes> =
-    LazyLock::new(|| Prefixes::new(include_bytes!("../tables/geocoder.bin")));
-static CARRIER: LazyLock<Prefixes> =
-    LazyLock::new(|| Prefixes::new(include_bytes!("../tables/carrier.bin")));
-static TIMEZONE: LazyLock<Prefixes> =
-    LazyLock::new(|| Prefixes::new(include_bytes!("../tables/timezone.bin")));
-static NAMES: LazyLock<Names> = LazyLock::new(|| Names::new(include_bytes!("../tables/names.bin")));
+static GEOCODER: LazyLock<Prefixes> = LazyLock::new(|| {
+    Prefixes::new(include_bytes!(
+        "../../python/oxiport_phonenumbers/tables/geocoder.bin"
+    ))
+});
+static CARRIER: LazyLock<Prefixes> = LazyLock::new(|| {
+    Prefixes::new(include_bytes!(
+        "../../python/oxiport_phonenumbers/tables/carrier.bin"
+    ))
+});
+static TIMEZONE: LazyLock<Prefixes> = LazyLock::new(|| {
+    Prefixes::new(include_bytes!(
+        "../../python/oxiport_phonenumbers/tables/timezone.bin"
+    ))
+});
+static NAMES: LazyLock<Names> = LazyLock::new(|| {
+    Names::new(include_bytes!(
+        "../../python/oxiport_phonenumbers/tables/names.bin"
+    ))
+});
 
 /// One kind of prefix data and the Python module that uses it.
 pub struct Data {

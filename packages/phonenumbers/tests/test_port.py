@@ -15,7 +15,7 @@ from importlib.metadata import version
 import pytest
 
 import oxiport_phonenumbers as phonenumbers
-from oxiport_phonenumbers import carrier, geocoder, timezone
+from oxiport_phonenumbers import _core, _plain, carrier, geocoder, timezone
 
 NUMBER = phonenumbers.PhoneNumber(country_code=1, national_number=6502530000)
 TEXT = "Call 650-253-0000 or +44 20 7031 3000 x12, not on 3/10/2011."
@@ -33,6 +33,37 @@ for name in p.__all__ + geocoder.__all__ + carrier.__all__ + timezone.__all__:
     if hasattr(_core, name):
         setattr(_core, name, only_rust(getattr(_core, name)))
 """
+
+SUBINTERPRETER = """
+import sys
+try:
+    import _interpreters as interpreters
+except ImportError:
+    import _xxsubinterpreters as interpreters
+
+code = '''if True:
+    import oxiport_phonenumbers as p
+    from oxiport_phonenumbers import carrier, geocoder, timezone
+    for text in ("+16502530000", "+442083661177", "+447912345678", "+41446681800"):
+        n = p.parse(text)
+        print(n, p.is_valid_number(n), p.number_type(n), p.format_number(n, p.PhoneNumberFormat.NATIONAL))
+        print(ascii(geocoder.description_for_number(n, "de")), carrier.name_for_number(n, "en"))
+        print(timezone.time_zones_for_number(n), p.is_number_match(n, text))
+    print([m.raw_string for m in p.PhoneNumberMatcher("Call 650-253-0000 or +44 20 7031 3000", "US")])
+    print(p.is_emergency_number("112", "DE"), p.__version__, p.__oxiport_version__, flush=True)
+'''
+STEPS
+"""
+CREATE = {
+    "isolated": "interpreters.run_string(interpreters.create(), code)",
+    "shared": """
+try:
+    other = interpreters.create("legacy")
+except TypeError:
+    other = interpreters.create(isolated=False) if sys.version_info >= (3, 10) else interpreters.create()
+interpreters.run_string(other, code)
+""",
+}
 
 
 def run(code: str) -> str:
@@ -176,6 +207,25 @@ def test_threads():
     for thread in threads:
         thread.join()
     assert not failures
+
+
+@pytest.mark.parametrize("name", ["geocode_data", "carrier_data", "timezone_data", "locale_data"])
+def test_plain_tables(name: str):
+    ours, expected = getattr(_plain, name)(), getattr(_core, name)()
+    assert ours == expected
+    assert list(ours) == list(expected)
+    assert {type(value) for value in ours.values()} == {type(value) for value in expected.values()}
+
+
+@pytest.mark.parametrize("kind", CREATE)
+@pytest.mark.parametrize("is_first", [True, False])
+def test_subinterpreters(kind: str, is_first: bool):
+    here, inside = "exec(code)", CREATE[kind]
+    steps = [inside, here, inside] if is_first else [here, inside, here]
+    output = run(SUBINTERPRETER.replace("STEPS", "\nprint('---', flush=True)\n".join(steps)))
+    first, second, third = output.split("---")
+    assert first.strip()
+    assert first.strip() == second.strip() == third.strip()
 
 
 @pytest.mark.parametrize("name", ["", ".util", ".re_util", ".unicode_util", ".geocoder", ".carrier", ".timezone"])

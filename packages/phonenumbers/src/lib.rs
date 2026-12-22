@@ -6,6 +6,7 @@ mod check;
 mod compare;
 mod find;
 mod format;
+mod home;
 mod metadata;
 mod names;
 mod number;
@@ -49,6 +50,8 @@ mod _core {
     };
     #[pymodule_export]
     use crate::find::Finder;
+    #[pymodule_export]
+    use crate::home::is_home;
     #[pymodule_export]
     use crate::metadata::forget;
     #[pymodule_export]

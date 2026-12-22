@@ -25,4 +25,6 @@ These give the same results using the original Python code, so they run at about
 - numbers whose fields have unusual values, such as a missing country code or a national number over 2^64
 - formatting a number whose national number is 0
 - text that starts with a plus sign but has no known country code
+- everything in all interpreters but the first that uses the library, in programs with subinterpreters such as
+  `mod_wsgi`, because they cannot share the compiled part
 - everything, for as long as a program has a function, constant or method of the library replaced

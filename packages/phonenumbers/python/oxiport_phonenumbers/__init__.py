@@ -73,8 +73,16 @@ PhoneNumberMatch [51,62) 703-4800500
 # I'll use regular expressions."  Now they have two problems.'
 #                                                   -- jwz 1997-08-12
 
+try:
+    from . import _core
+    if not _core.is_home():
+        from . import _plain as _core
+except ImportError as error:
+    if "subinterpreter" not in str(error):
+        raise
+    from . import _plain as _core
+
 # Data class definitions
-from ._core import __version__ as __oxiport_version__
 from .phonenumber import PhoneNumber, CountryCodeSource, FrozenPhoneNumber
 from .phonemetadata import REGION_CODE_FOR_NON_GEO_ENTITY, NumberFormat, PhoneNumberDesc, PhoneMetadata
 # Functionality
@@ -149,6 +157,7 @@ from .re_util import enable_pattern_cache
 # Version number is taken from the upstream libphonenumber version
 # together with an indication of the version of the Python-specific code.
 __version__ = "9.0.46"
+__oxiport_version__ = _core.__version__
 
 __all__ = ['PhoneNumber', 'CountryCodeSource', 'FrozenPhoneNumber',
            'REGION_CODE_FOR_NON_GEO_ENTITY', 'NumberFormat', 'PhoneNumberDesc', 'PhoneMetadata',

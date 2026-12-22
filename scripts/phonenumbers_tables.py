@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 PACKAGE = Path(__file__).parent.parent / "packages/phonenumbers"
-OUTPUT = PACKAGE / "src/tables"
+OUTPUT = PACKAGE / "python/oxiport_phonenumbers/tables"
 NO_LANGUAGE = 0xFF
 
 
