@@ -287,7 +287,7 @@
       "does": "Parse, validate and format phone numbers",
       "status": "built",
       "package": "oxiport-phonenumbers",
-      "published": false,
+      "published": true,
       "pitch": "Reads phone numbers from every country, checks them, formats them and finds them in texts. It is the Python version of Google's libphonenumber. The original checks each number with many patterns in Python, and loading its place names takes 2.5 seconds. The port does this in Rust, with the same data.",
       "swap": {
         "before": "import phonenumbers",
