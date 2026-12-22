@@ -362,10 +362,35 @@
       "license": "MIT",
       "credit": "The API and the Python code come from xmltodict by Martin Blech and contributors."
     },
+    {
+      "id": "ftfy",
+      "replaces": "ftfy",
+      "original": "https://github.com/rspeer/python-ftfy",
+      "originalVersion": "6.3.1",
+      "does": "Repair garbled Unicode text",
+      "status": "built",
+      "package": "oxiport-ftfy",
+      "published": false,
+      "pitch": "Repairs text that was decoded with the wrong encoding, such as schÃ¶n instead of schön, and cleans up HTML entities, curly quotes and odd characters. The original checks every line with large regular expressions. The port looks at each character once in Rust and gives exactly the same text and explanations.",
+      "swap": {
+        "before": "import ftfy",
+        "after": "import oxiport_ftfy as ftfy"
+      },
+      "example": ["ftfy.fix_text(\"âœ” No problems, l’humanitÃ©\")"],
+      "output": "\"✔ No problems, l'humanité\"",
+      "upstreamTests": { "passed": 336, "total": 336 },
+      "differences": [
+        "Text with half of a surrogate pair is fixed by the original Python code, at about its speed or a little slower.",
+        "The command is called oxiport-ftfy, so that both packages can be installed.",
+        "Programs that replace functions or change tables of the library get the original's results, at the original's speed.",
+        "__oxiport_version__ is the version of the port. __version__ stays the original's."
+      ],
+      "license": "Apache-2.0",
+      "credit": "ftfy is the work of Robyn Speer. The API, the Python code and the rules that recognise garbled text come from it."
+    },
     { "id": "humanize", "replaces": "humanize", "original": "https://pypi.org/project/humanize/", "does": "Write numbers, dates and sizes the way people say them", "status": "planned" },
     { "id": "tldextract", "replaces": "tldextract", "original": "https://pypi.org/project/tldextract/", "does": "Split a URL into subdomain, domain and suffix", "status": "planned" },
     { "id": "chardet", "replaces": "chardet", "original": "https://pypi.org/project/chardet/", "does": "Guess the text encoding of raw bytes", "status": "planned" },
-    { "id": "ftfy", "replaces": "ftfy", "original": "https://pypi.org/project/ftfy/", "does": "Repair garbled Unicode text", "status": "planned" },
     { "id": "trafilatura", "replaces": "trafilatura", "original": "https://pypi.org/project/trafilatura/", "does": "Extract the main text from web pages", "status": "planned" },
     { "id": "faker", "replaces": "Faker", "original": "https://pypi.org/project/Faker/", "does": "Generate realistic fake data for tests", "status": "planned" }
   ],

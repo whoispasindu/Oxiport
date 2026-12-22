@@ -1,0 +1,21 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "ftfy 6.3.1",
+  "date": "2026-12-23",
+  "note": "Median times, the lower of two runs. Lines have 20 to 75 characters. Starting Python alone takes about 47 ms of the start measurement.",
+  "results": [
+    { "name": "Fix two English words", "original_ms": 0.0098, "port_ms": 0.00127, "speedup": 7 },
+    { "name": "Fix one garbled word", "original_ms": 0.0206, "port_ms": 0.00182, "speedup": 11 },
+    { "name": "Fix 100 lines of English", "original_ms": 1.36, "port_ms": 0.0064, "speedup": 212 },
+    { "name": "Fix 100 lines of French", "original_ms": 3.06, "port_ms": 0.0564, "speedup": 54 },
+    { "name": "Fix 100 lines of Japanese", "original_ms": 1.52, "port_ms": 0.0397, "speedup": 38 },
+    { "name": "Fix 100 garbled lines", "original_ms": 9.13, "port_ms": 0.349, "speedup": 26 },
+    { "name": "Fix 100 lines with HTML entities", "original_ms": 3.31, "port_ms": 0.284, "speedup": 11 },
+    { "name": "Fix 100 lines of fullwidth letters", "original_ms": 1.81, "port_ms": 0.0333, "speedup": 54 },
+    { "name": "Fix and explain a short text", "original_ms": 0.0268, "port_ms": 0.0033, "speedup": 8 },
+    { "name": "Check 100 lines of French with is_bad", "original_ms": 0.996, "port_ms": 0.0245, "speedup": 40 },
+    { "name": "Fix 100 lines that all have half of a surrogate pair", "original_ms": 2.81, "port_ms": 3.69, "speedup": 0.7 },
+    { "name": "Start Python and import the library", "original_ms": 254, "port_ms": 257, "speedup": 1 }
+  ]
+}
