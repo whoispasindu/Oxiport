@@ -2,9 +2,11 @@
 
 mod api;
 mod chars;
+mod contents;
 mod filters;
 mod format;
 mod group;
+mod home;
 mod kind;
 mod lex;
 mod lexicon;
@@ -24,6 +26,10 @@ mod _core {
 
     #[pymodule_export]
     use crate::api::{format_text, split_text, statements, tokenize};
+    #[pymodule_export]
+    use crate::contents::Contents;
+    #[pymodule_export]
+    use crate::home::is_home;
     #[pymodule_export]
     use crate::lexicon::Lexicon;
 

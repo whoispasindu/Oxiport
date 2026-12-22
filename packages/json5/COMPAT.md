@@ -7,16 +7,17 @@ at the port. Public functions, classes, signatures, exceptions, error messages, 
 
 ## Known differences
 
-- **Version.** `__version__` and `VERSION` describe the port. `__upstream_version__` is `"0.17.3"`, the version it
-  matches.
+- **Version.** `__version__` and `VERSION` are `"0.17.3"`, as in the original. `__oxiport_version__` is the version of
+  the port.
 - **Nesting depth.** Documents nested up to 200 deep can be read by the port, while the original stops with
   `RecursionError` at about 60. Deeper documents run the original Python code and stop the same way.
-- **Monkeypatching.** Replacing a method of `JSON5Encoder` is noticed by the next `dumps`, but not by one that is
-  already running. Replacing `json5.lib.Parser`, other names in `json5.lib`, or Python's own `int`, `float`, `sorted`
-  and `unicodedata.category` is not noticed.
-- **Truth of options.** The truth of `strict`, `skipkeys`, the hooks and the other options is checked once when a call
-  starts. The original checks it whenever it needs it. This matters only for objects with an unusual `__bool__`.
+- **Replaced methods.** The library notices when a program replaces its functions, classes or methods, and then does
+  what the original does. It does not notice a method that is replaced while `dumps` or `loads` is running, for example
+  by a `default` function, or replaced functions of other modules, such as `unicodedata.category`.
 - **Command.** The command-line tool is `oxiport-json5` or `python -m oxiport_json5`.
+
+`tests/test_programs.py` runs programs that change the library with the original and with the port, and compares what
+they print.
 
 ## Slower paths
 
@@ -27,5 +28,9 @@ These give the same results using the original Python code, so they run at about
 - `JSON5Encoder` subclasses, and calling `JSON5Encoder.encode` directly
 - text with lone surrogates, and values nested more than 200 deep
 - `indent` above 1000, and `indent`, `separators` or `quote_style` of unusual types
+- options with an unusual `__bool__`, which the original asks again each time
+- everything while a program has a function, class or method of `json5.lib` or `json5.parser` replaced
+- everything in all interpreters but the first that uses the library, in programs with subinterpreters such as
+  `mod_wsgi`, because they cannot share the compiled part
 
 Writing a single number or a very short string takes about one microsecond longer than the original.

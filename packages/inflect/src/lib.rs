@@ -5,6 +5,7 @@ pub mod article;
 pub mod comparison;
 pub mod compound;
 pub mod engine;
+mod home;
 pub mod numbers;
 pub mod ordinals;
 pub mod plurals;
@@ -16,12 +17,13 @@ pub mod tables;
 pub mod verb;
 pub mod word;
 
+use pyo3::intern;
 use pyo3::prelude::*;
 use pyo3::types::{PyBool, PyList, PyString, PyType};
 
 use crate::comparison::Kind;
 use crate::engine::{Answer, Count, Engine};
-use crate::state::{Need, NumberArgs, ParsedCount};
+use crate::state::{Calls, Need, NumberArgs, ParsedCount};
 
 fn or_false(py: Python<'_>, answer: Answer<Option<impl AsRef<str>>>) -> Option<Py<PyAny>> {
     Some(match answer.ok()? {
@@ -60,8 +62,8 @@ fn run_compare(
 }
 
 #[pyfunction]
-fn register(class: &Bound<'_, PyType>) {
-    state::register(class);
+fn register(class: &Bound<'_, PyType>) -> PyResult<()> {
+    state::register(class)
 }
 
 #[pyfunction]
@@ -204,7 +206,7 @@ fn present_participle(engine: &Bound<'_, PyAny>, word: &Bound<'_, PyAny>) -> Opt
 
 #[pyfunction]
 fn ordinal(engine: &Bound<'_, PyAny>, num: &Bound<'_, PyAny>) -> Option<String> {
-    state::engine_dict(engine.py(), engine)?;
+    state::engine_dict(engine, Calls::Nothing)?;
     let (shown, whole) = state::ordinal_text(num)?;
     ordinals::ordinal(&shown, whole).ok()
 }
@@ -224,16 +226,19 @@ fn number_to_words(
     threshold: &Bound<'_, PyAny>,
 ) -> Option<Py<PyAny>> {
     let py = engine.py();
-    state::engine_dict(py, engine)?;
+    let dict = state::engine_dict(engine, Calls::Nothing)?;
     let args = NumberArgs::parse(
         num, wantlist, group, comma, andword, zero, one, decimal, threshold,
     )?;
     if args.over_threshold {
+        state::remember_number(&dict, andword, zero, one, None).ok()?;
         let formatted = numbers::threshold(&args.shown, &args.comma);
         return Some(PyString::new(py, &formatted).into_any().unbind());
     }
     let style = args.style();
     let parts = numbers::number_to_words(&args.shown, &style).ok()?;
+    let mill_count = numbers::mill_count(&args.shown, &style);
+    state::remember_number(&dict, andword, zero, one, mill_count).ok()?;
     if args.wantlist {
         Some(PyList::new(py, parts).ok()?.into_any().unbind())
     } else {
@@ -251,18 +256,31 @@ fn number_to_currency(
     num: &Bound<'_, PyAny>,
     andword: &Bound<'_, PyAny>,
 ) -> Option<String> {
-    state::engine_dict(engine.py(), engine)?;
+    let dict = state::engine_dict(engine, Calls::Numbers)?;
     let (shown, _) = state::number_text(num)?;
-    let andword = state::plain_str(andword)?;
-    numbers::currency(&shown, &andword).ok()
+    let word = state::plain_str(andword)?;
+    let (text, mill_count) = numbers::currency(&shown, &word).ok()?;
+    let py = engine.py();
+    let (zero, one) = (intern!(py, "zero"), intern!(py, "one"));
+    state::remember_number(&dict, andword, zero, one, mill_count).ok()?;
+    Some(text)
 }
 
 #[pymodule]
 mod _core {
+    use pyo3::prelude::*;
+
+    #[pymodule_export]
+    use super::home::is_home;
     #[pymodule_export]
     use super::{
         a, compare, compare_adjs, compare_nouns, compare_verbs, no, number_to_currency,
         number_to_words, ordinal, plural, plural_adj, plural_noun, plural_verb, present_participle,
         register, singular_noun, use_original,
     };
+
+    #[pymodule_init]
+    fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {
+        module.add("__version__", env!("CARGO_PKG_VERSION"))
+    }
 }

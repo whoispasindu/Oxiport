@@ -1,4 +1,16 @@
-__version__ = "1.5.1"
+__version__ = __upstream_version__ = "1.5.1"
+
+try:
+    from oxiport_dateparser import _core
+
+    if not _core.is_home():
+        from oxiport_dateparser import _plain as _core
+except ImportError as error:
+    if "subinterpreter" not in str(error):
+        raise
+    from oxiport_dateparser import _plain as _core
+
+__oxiport_version__ = _core.__version__
 
 from collections.abc import Callable, Iterable
 from datetime import datetime
@@ -91,7 +103,5 @@ def parse(
     date_obj: datetime | None = data["date_obj"]
     return date_obj
 
-
-from oxiport_dateparser import _core
 
 _core.prepare()

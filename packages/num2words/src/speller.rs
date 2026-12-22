@@ -3,26 +3,49 @@
 use pyo3::exceptions::PyKeyError;
 use pyo3::intern;
 use pyo3::prelude::*;
-use pyo3::types::{PyBool, PyDict, PyInt, PyString, PyType};
+use pyo3::types::{PyBool, PyDict, PyInt, PySet, PyString, PyType};
 
 use crate::words::{self, Words};
 
 /// Writes whole numbers for the converters of one class.
 ///
-/// It refuses converters of other classes, and converters whose methods were replaced.
+/// It refuses converters of other classes, and converters whose methods or words were changed.
 #[pyclass(frozen, module = "oxiport_num2words._core")]
 pub struct Speller {
     words: Words,
     class: Py<PyType>,
     methods: Vec<(Py<PyString>, Py<PyAny>)>,
     has_cards: bool,
+    changes: Py<PySet>,
+    fields: Vec<(Py<PyString>, Option<Py<PyAny>>)>,
+    tables: (Py<PyType>, Py<PyType>),
 }
 
 impl Speller {
+    fn has_own_words(&self, attributes: &Bound<'_, PyDict>) -> PyResult<bool> {
+        let py = attributes.py();
+        for (name, expected) in &self.fields {
+            let Some(value) = attributes.get_item(name)? else {
+                return Ok(false);
+            };
+            let is_own = expected.as_ref().map_or_else(
+                || {
+                    let kind = value.get_type();
+                    kind.is(&self.tables.0) || kind.is(&self.tables.1)
+                },
+                |expected| value.is(expected.bind(py)),
+            );
+            if !is_own {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
     fn is_unchanged(&self, converter: &Bound<'_, PyAny>) -> PyResult<bool> {
         let py = converter.py();
         let class = converter.get_type();
-        if !self.class.is(&class) {
+        if !self.class.is(&class) || !self.changes.bind(py).is_empty() {
             return Ok(false);
         }
         let attributes = converter.getattr(intern!(py, "__dict__"))?;
@@ -33,6 +56,9 @@ impl Speller {
             if attributes.contains(name)? || !is_original {
                 return Ok(false);
             }
+        }
+        if !self.has_own_words(attributes)? {
+            return Ok(false);
         }
         if !self.has_cards {
             return Ok(true);
@@ -62,12 +88,17 @@ impl Speller {
     /// `methods` are the names of the methods whose result the language's function copies.
     ///
     /// With `has_cards`, the number words in the `cards` of a converter must be untouched too.
+    /// `changes` must stay empty, and the `fields` of a converter must keep the given value, or
+    /// one of the types in `tables` if that is None.
     #[new]
     fn new(
         language: &str,
         class: &Bound<'_, PyType>,
         methods: Vec<Bound<'_, PyString>>,
         has_cards: bool,
+        changes: &Bound<'_, PySet>,
+        fields: &Bound<'_, PyDict>,
+        tables: (Bound<'_, PyType>, Bound<'_, PyType>),
     ) -> PyResult<Self> {
         let words =
             words::find(language).ok_or_else(|| PyKeyError::new_err(language.to_owned()))?;
@@ -83,6 +114,12 @@ impl Speller {
             class: class.clone().unbind(),
             methods,
             has_cards,
+            changes: changes.clone().unbind(),
+            fields: fields
+                .iter()
+                .map(|(name, value)| Ok((name.extract()?, value.extract()?)))
+                .collect::<PyResult<_>>()?,
+            tables: (tables.0.unbind(), tables.1.unbind()),
         })
     }
 

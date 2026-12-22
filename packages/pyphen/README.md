@@ -25,16 +25,16 @@ dic.wrap("hyphenation", 8)  # ('hyphen-', 'ation')
 
 | Operation | Pyphen | oxiport | Speedup |
 | --- | ---: | ---: | ---: |
-| Load the German dictionary | 380 ms | 16.9 ms | 22x |
-| Load the Hungarian dictionary | 371 ms | 21.3 ms | 17x |
-| Load the English dictionary | 37.9 ms | 2.1 ms | 18x |
-| Load the French dictionary | 8.96 ms | 0.411 ms | 21x |
-| Hyphenate 55 new German words | 0.829 ms | 0.0978 ms | 8.5x |
-| Hyphenate 71 new English words | 0.757 ms | 0.109 ms | 6.9x |
-| Start Python and hyphenate one word in German | 551 ms | 112 ms | 4.9x |
-| Start Python and hyphenate one word in English | 198 ms | 105 ms | 1.9x |
-| Hyphenate 71 repeated words | 0.0426 ms | 0.0415 ms | 1.03x |
-| Wrap 71 repeated words | 0.0557 ms | 0.0558 ms | 1x |
+| Load the German dictionary | 356 ms | 15.1 ms | 24x |
+| Load the Hungarian dictionary | 343 ms | 19.4 ms | 18x |
+| Load the English dictionary | 34.1 ms | 1.82 ms | 19x |
+| Load the French dictionary | 8.1 ms | 0.434 ms | 19x |
+| Hyphenate 55 new German words | 0.811 ms | 0.109 ms | 7.4x |
+| Hyphenate 71 new English words | 0.745 ms | 0.121 ms | 6.2x |
+| Start Python and hyphenate one word in German | 483 ms | 109 ms | 4.4x |
+| Start Python and hyphenate one word in English | 156 ms | 110 ms | 1.4x |
+| Hyphenate 71 repeated words | 0.0423 ms | 0.0459 ms | 0.92x |
+| Wrap 71 repeated words | 0.0551 ms | 0.0586 ms | 0.94x |
 
 Measured on an Intel Core i5-13420H, Windows 11, CPython 3.12.15, Pyphen 0.19.0, on Dec 20, 2026. Run `pytest bench`
 to measure it yourself. Both libraries ran on the same processor cores. Starting Python alone takes about 46 ms.

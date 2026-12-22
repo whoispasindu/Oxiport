@@ -9,6 +9,7 @@ pub mod directive;
 pub mod engine;
 pub mod finder;
 pub mod guard;
+mod home;
 pub mod locale;
 pub mod matcher;
 pub mod moment;
@@ -160,6 +161,15 @@ fn run_sanitize(py: Python<'_>, text: &Bound<'_, PyAny>) -> Step<String> {
 
 #[pymodule]
 mod _core {
+    use pyo3::prelude::*;
+
+    #[pymodule_export]
+    use super::home::is_home;
     #[pymodule_export]
     use super::{find_zone, get_date_data, is_applicable, prepare, sanitize, translate};
+
+    #[pymodule_init]
+    fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {
+        module.add("__version__", env!("CARGO_PKG_VERSION"))
+    }
 }

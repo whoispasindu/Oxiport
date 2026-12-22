@@ -16,6 +16,7 @@ from importlib.metadata import version
 import pytest
 
 import oxiport_exifread as port
+from oxiport_exifread import _live
 from oxiport_exifread.core.heic import BadSize
 from oxiport_exifread.tags import exif as exif_tags_module
 from oxiport_exifread.utils import Ratio, get_gps_coords
@@ -36,9 +37,8 @@ class _DebugCapture(logging.Handler):
 
 
 def test_version():
-    assert isinstance(port.__version__, str)
-    assert port.__version__ in {version("oxiport-exifread"), "3.5.1"}
-    assert getattr(port, "__upstream_version__", port.__version__) == "3.5.1"
+    assert port.__version__ == port.__upstream_version__ == "3.5.1"
+    assert port.__oxiport_version__ == version("oxiport-exifread")
 
 
 def test_works_without_original():
@@ -449,3 +449,9 @@ def test_fallback_for_custom_raw_file():
     fh = io.BufferedReader(CustomRaw())
     assert port._read_in_rust(fh, port.DEFAULT_STOP_TAG, True, False, True, True, True, False) is None
     assert "Image Make" in port.process_file(fh)
+
+
+def test_copies_do_not_look_like_changes_to_the_library():
+    tags = port.process_file(io.BytesIO(SAMPLES["tiff_le"]))
+    copy.copy(next(iter(tags.values())))
+    assert not _live.is_changed()

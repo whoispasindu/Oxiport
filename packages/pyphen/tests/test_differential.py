@@ -48,7 +48,7 @@ def every_result(hyphenator, word, width, hyphen):
 
 
 def test_version():
-    assert port.__upstream_version__ == original.__version__
+    assert port.__version__ == port.__upstream_version__ == original.__version__
 
 
 def test_public_names():
@@ -86,7 +86,7 @@ def test_words(language):
         assert every_result(ours, word, width, hyphen) == every_result(theirs, word, width, hyphen)
 
     compare()
-    assert ours.hd._engine is not None
+    assert ours.hd._find_engine() is not None
 
 
 @settings(deadline=None, max_examples=1000)

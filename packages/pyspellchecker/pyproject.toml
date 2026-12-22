@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "oxiport-pyspellchecker"
-version = "0.1.0"
+version = "0.1.1"
 description = "Rust-powered drop-in replacement for pyspellchecker"
 readme = "README.md"
 license = "MIT"

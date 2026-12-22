@@ -5,7 +5,8 @@ from __future__ import annotations
 from functools import wraps
 from typing import TYPE_CHECKING, Any
 
-from ._core import Speller
+from ._fast import Speller
+from ._live import Dict, List, watch_fields, watch_language
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -23,12 +24,28 @@ def _signature(positional: tuple, named: dict[str, Any]) -> tuple | None:
     return (*named, values, types) if PLAIN_TYPES.issuperset(types) else None
 
 
+def _watch_new_converters(converter: type, names: tuple[str, ...]) -> dict[str, Any]:
+    """Return the words that converters start with, or None for a list or a dictionary."""
+    init = converter.__init__
+
+    @wraps(init)
+    def __init__(self: Any, *args: Any, **kwargs: Any) -> None:
+        init(self, *args, **kwargs)
+        if type(self) is converter:
+            watch_fields(self, names)
+
+    converter.__init__ = __init__
+    fields = vars(converter())
+    return {name: None if isinstance(fields[name], (List, Dict)) else fields[name] for name in names}
+
+
 def use_rust(
     converter: type,
     language: str,
     methods: Iterable[str],
     *,
     helpers: Iterable[str] = (),
+    fields: tuple[str, ...] = (),
     variants: Iterable[Variant] = (),
     has_cards: bool = False,
     choose: Callable[[Any], int | None] | None = None,
@@ -40,6 +57,7 @@ def use_rust(
     :param language: name of the Rust function
     :param methods: names of methods that give the same words for a whole number
     :param helpers: names of other methods and class attributes that the original code uses for it
+    :param fields: names of the words on each converter that the original code uses for it
     :param variants: other arguments that Rust supports, as positional, named and variant number
     :param has_cards: whether the words come from the `cards` of the converter
     :param choose: gives the variant of a call without other arguments, or None to use the original code
@@ -72,4 +90,6 @@ def use_rust(
     if not has_cards:
         converter.__setattr__ = object.__setattr__
         converter.__delattr__ = object.__delattr__
-    spell = Speller(language, converter, [*methods, *helpers], has_cards)
+    changes = watch_language(converter)
+    expected = _watch_new_converters(converter, fields) if fields else {}
+    spell = Speller(language, converter, [*methods, *helpers], has_cards, changes, expected, (List, Dict))

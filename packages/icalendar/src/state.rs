@@ -3,7 +3,7 @@
 use pyo3::intern;
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
-use pyo3::types::{PyModule, PyString, PyType};
+use pyo3::types::{PyDict, PyModule, PySet, PyString, PyType};
 
 static STATE: PyOnceLock<State> = PyOnceLock::new();
 
@@ -141,6 +141,10 @@ pub struct State {
     pub methods: Methods,
     /// Watched classes and their recorded attributes.
     pub watched: Vec<Watched>,
+    /// The names that a program replaced in the package's modules.
+    replaced: Py<PySet>,
+    /// `vRecur.types` and its recorded entries.
+    rule_types: (Py<PyDict>, Py<PyDict>),
 }
 
 impl State {
@@ -195,8 +199,9 @@ impl State {
 }
 
 /// Builds and stores the global `State` once.
-pub fn prepare(py: Python<'_>) -> PyResult<()> {
-    STATE.get_or_try_init(py, || build(py))?;
+pub fn prepare(replaced: &Bound<'_, PySet>) -> PyResult<()> {
+    let py = replaced.py();
+    STATE.get_or_try_init(py, || build(replaced))?;
     Ok(())
 }
 
@@ -206,7 +211,8 @@ pub fn get(py: Python<'_>) -> Option<&'static State> {
     unchanged(py, state).then_some(state)
 }
 
-fn build(py: Python<'_>) -> PyResult<State> {
+fn build(replaced: &Bound<'_, PySet>) -> PyResult<State> {
+    let py = replaced.py();
     let types = load_types(py)?;
     let builtins = py.import("builtins")?;
     let collections = py.import("collections")?;
@@ -221,6 +227,12 @@ fn build(py: Python<'_>) -> PyResult<State> {
     let quote_also = parameters.getattr("quote_also")?.unbind();
     let methods = load_methods(component)?;
     let watched = load_watched(py, &types, &tzp.get_type())?;
+    let rule_types = types.recur.bind(py).getattr("types")?;
+    let rule_types = rule_types.cast_into::<PyDict>()?;
+    let recorded = PyDict::new(py);
+    for (name, class) in &rule_types {
+        recorded.set_item(name, class)?;
+    }
     Ok(State {
         new_object: builtins.getattr("object")?.getattr("__new__")?.unbind(),
         new_str: builtins.getattr("str")?.getattr("__new__")?.unbind(),
@@ -235,6 +247,8 @@ fn build(py: Python<'_>) -> PyResult<State> {
         types,
         methods,
         watched,
+        replaced: replaced.clone().unbind(),
+        rule_types: (rule_types.unbind(), recorded.unbind()),
     })
 }
 
@@ -344,7 +358,29 @@ fn watch_class(py: Python<'_>, class: &Bound<'_, PyAny>) -> PyResult<Watched> {
 }
 
 fn unchanged(py: Python<'_>, state: &State) -> bool {
-    state.watched.iter().all(|w| class_unchanged(py, w))
+    state.replaced.bind(py).is_empty()
+        && state.watched.iter().all(|w| class_unchanged(py, w))
+        && same_entries(state.rule_types.0.bind(py), state.rule_types.1.bind(py))
+}
+
+fn same_entries(dict: &Bound<'_, PyDict>, recorded: &Bound<'_, PyDict>) -> bool {
+    dict.len() == recorded.len()
+        && recorded
+            .iter()
+            .all(|(key, value)| matches!(dict.get_item(key), Ok(Some(found)) if found.is(&value)))
+}
+
+/// Tells whether an object has an attribute of its own with one of these names.
+pub fn has_own(object: &Bound<'_, PyAny>, names: &[&Bound<'_, PyString>]) -> PyResult<bool> {
+    let Ok(attributes) = object.getattr(intern!(object.py(), "__dict__")) else {
+        return Ok(false);
+    };
+    for name in names {
+        if attributes.contains(name)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn class_unchanged(py: Python<'_>, entry: &Watched) -> bool {

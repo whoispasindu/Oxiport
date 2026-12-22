@@ -8,7 +8,17 @@ import sys as _sys
 from types import ModuleType as _ModuleType
 from typing import TYPE_CHECKING
 
-from . import _core, original
+try:
+    from . import _core
+
+    if not _core.is_home():
+        from . import _plain as _core
+except ImportError as error:
+    if "subinterpreter" not in str(error):
+        raise
+    from . import _plain as _core
+
+from . import original
 from ._types import Word as Word
 from .original import BadChunkingOptionError as BadChunkingOptionError
 from .original import BadGenderError as BadGenderError
@@ -25,8 +35,8 @@ if TYPE_CHECKING:
 
     from .original import Falsish
 
-__version__ = "0.1.0"
-__upstream_version__ = "7.6.0"
+__version__ = __upstream_version__ = "7.6.0"
+__oxiport_version__ = _core.__version__
 
 
 class engine(original.engine):
@@ -175,6 +185,7 @@ class engine(original.engine):
         return original.engine.join(self, words, sep, sep_spaced, final_sep, conj, conj_spaced)
 
 
+getattr(engine, "__annotations__", None)
 _core.register(engine)
 
 

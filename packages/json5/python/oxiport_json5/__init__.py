@@ -16,8 +16,21 @@
 
 """A Rust-powered drop-in replacement for json5."""
 
+try:
+    from oxiport_json5 import _core
+
+    if not _core.is_home():
+        from oxiport_json5 import _plain as _core
+except ImportError as error:
+    if 'subinterpreter' not in str(error):
+        raise
+    from oxiport_json5 import _plain as _core
+
 from oxiport_json5.lib import JSON5Encoder, QuoteStyle, dump, dumps, load, loads, parse
-from oxiport_json5.version import VERSION, __upstream_version__, __version__
+from oxiport_json5.version import VERSION, __version__
+
+__oxiport_version__ = _core.__version__
+__upstream_version__ = __version__
 
 __all__ = [
     'VERSION',

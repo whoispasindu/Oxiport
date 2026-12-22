@@ -76,42 +76,42 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "oxiport-dateparser"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
 ]
 
 [[package]]
 name = "oxiport-exifread"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
 ]
 
 [[package]]
 name = "oxiport-icalendar"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
 ]
 
 [[package]]
 name = "oxiport-inflect"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
 ]
 
 [[package]]
 name = "oxiport-json5"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
 ]
 
 [[package]]
 name = "oxiport-num2words"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "pyo3",
 ]
@@ -132,14 +132,14 @@ dependencies = [
 
 [[package]]
 name = "oxiport-pyphen"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
 ]
 
 [[package]]
 name = "oxiport-pyspellchecker"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "flate2",
  "pyo3",
@@ -149,7 +149,7 @@ dependencies = [
 
 [[package]]
 name = "oxiport-sqlparse"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
 ]

@@ -26,8 +26,8 @@ builds and tests all its wheels, so a release is only a merge away.
 
 ## Every release
 
-1. Set the same version in `pyproject.toml` and `Cargo.toml` (and `info.py` where there is one), then run `cargo check`
-   to update `Cargo.lock`.
+1. Set the same version in `pyproject.toml` and `Cargo.toml` (and as `__oxiport_version__` in num2words' `__init__.py`),
+   then run `cargo check` to update `Cargo.lock`. `__version__` is always the version of the original.
 2. Open a pull request. The **Release** workflow builds and tests every wheel without publishing.
 3. Merge it. The **Release** workflow on `main` finds the version that has no tag yet, builds and tests it again, and
    waits for you.

@@ -11,8 +11,7 @@ that build the language data and needs `ruamel.yaml`.
   `oxiport_dateparser`. `isinstance` checks against classes from the real `dateparser` package do not match.
 - **Data packages.** `dateparser_data` and `dateparser_cli` are inside the package, as
   `oxiport_dateparser.dateparser_data` and `oxiport_dateparser.dateparser_cli`.
-- **Version.** `__version__` stays `"1.5.1"`, the version of `dateparser` that this package matches. The
-  `oxiport-dateparser` package version from `importlib.metadata` is `"0.1.0"`.
+- **Version.** `__version__` is `"1.5.1"`, as in the original. `__oxiport_version__` is the version of the port.
 - **Command line tool.** The installed script is `oxiport-dateparser-download`.
 - **Loggers.** They keep the original's names, such as `dateparser`.
 
@@ -26,13 +25,15 @@ Windows cannot turn negative timestamps into local time, so the upstream tests f
 
 ## Monkeypatching
 
-Before using the Rust core, the port checks that the functions, methods and patterns it stands in for are unchanged. If
-you replace one, or override one in a subclass of `DateDataParser`, the port uses the original Python code, which is
-slower but gives the same result. Three kinds of change are not noticed:
+The library notices when a program replaces its functions, methods or patterns, on a class or on a single object, or
+changes public lists such as `languages.dictionary.ALWAYS_KEEP_TOKENS` and the order of the languages. It then uses the
+original Python code, which is slower but gives the same result. Two kinds of change are not noticed:
 
-- a method replaced on a single object instead of on its class
-- entries changed inside a list or dictionary of the library, such as `languages.dictionary.ALWAYS_KEEP_TOKENS`
-- the data of a language, or the order of the languages, changed after it was first used
+- entries changed inside private tables, whose names start with `_`
+- the data of a language changed after it was first used
+
+`tests/test_programs.py` runs programs that change the library with the original and with the port, and compares what
+they print.
 
 ## Slower paths
 
@@ -47,3 +48,5 @@ These give the same results using the original Python code:
 - values of an unusual type, such as subclasses of `str` or `Settings`
 - `calendars`, and the searching part of `search_dates`
 - replaced functions, methods or patterns (see Monkeypatching)
+- everything in all interpreters but the first that uses the library, in programs with subinterpreters such as
+  `mod_wsgi`, because they cannot share the compiled part

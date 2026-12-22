@@ -40,8 +40,8 @@ def run(code):
 
 
 def test_versions():
-    assert port.__version__ == version("oxiport-num2words")
-    assert port.__upstream_version__ == version("num2words")
+    assert port.__oxiport_version__ == version("oxiport-num2words")
+    assert port.__version__ == port.__upstream_version__ == version("num2words")
 
 
 def test_every_public_name_is_available():

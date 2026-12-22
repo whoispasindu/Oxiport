@@ -42,15 +42,15 @@ if TYPE_CHECKING:
 _D = TypeVar("_D", bound=date)
 
 APOSTROPHE_LOOK_ALIKE_CHARS = [
-    "\N{RIGHT SINGLE QUOTATION MARK}",  # '\u2019'
-    "\N{MODIFIER LETTER APOSTROPHE}",  # '\u02bc'
-    "\N{MODIFIER LETTER TURNED COMMA}",  # '\u02bb'
-    "\N{ARMENIAN APOSTROPHE}",  # '\u055a'
-    "\N{LATIN SMALL LETTER SALTILLO}",  # '\ua78c'
-    "\N{PRIME}",  # '\u2032'
-    "\N{REVERSED PRIME}",  # '\u2035'
-    "\N{MODIFIER LETTER PRIME}",  # '\u02b9'
-    "\N{FULLWIDTH APOSTROPHE}",  # '\uff07'
+    "\u2019",  # RIGHT SINGLE QUOTATION MARK
+    "\u02bc",  # MODIFIER LETTER APOSTROPHE
+    "\u02bb",  # MODIFIER LETTER TURNED COMMA
+    "\u055a",  # ARMENIAN APOSTROPHE
+    "\ua78c",  # LATIN SMALL LETTER SALTILLO
+    "\u2032",  # PRIME
+    "\u2035",  # REVERSED PRIME
+    "\u02b9",  # MODIFIER LETTER PRIME
+    "\uff07",  # FULLWIDTH APOSTROPHE
 ]
 
 # Unicode Dash Characters, per the "Dash" property table in the Unicode Standard

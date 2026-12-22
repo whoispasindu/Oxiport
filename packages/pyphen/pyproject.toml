@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "oxiport-pyphen"
-version = "0.1.0"
+version = "0.1.1"
 description = "Rust-powered drop-in replacement for Pyphen"
 readme = "README.md"
 license = "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1"

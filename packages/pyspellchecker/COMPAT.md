@@ -6,22 +6,26 @@
 
 ## Known differences
 
-- **Ties in `correction`.** When several candidates have the same frequency, the original returns whichever comes first
-  in a set. That order changes between runs unless `PYTHONHASHSEED` is fixed. The port may pick a different one of the
-  tied words.
-- **Order of `edit_distance_2`.** The list has the same strings the same number of times, in another order. The
-  original's order also changes between runs.
-- **Version and author.** `__version__`, `__author__`, `__maintainer__`, `__url__` and `__bugtrack_url__` describe the
-  port. `__upstream_version__` is the version it matches. `__email__` does not exist.
-- **Editing `word_frequency.dictionary` directly.** The port notices such edits by the dictionary's size and last key.
-  It misses new words only if you replace words one for one and then delete and re-add the same last word, with no
-  lookup in between. Methods such as `add` and `remove` are always noticed.
+- **Order.** When several candidates have the same frequency, the original returns whichever comes first in a set. That
+  order changes between runs, and so does the port's. With a fixed `PYTHONHASHSEED` both have the same order.
+- **Version.** `__version__` is `"0.9.1"`, as in the original. `__oxiport_version__` is the version of the port.
 - **Memory.** Hard corrections use a search index, roughly 10 MB for English.
+
+`tests/test_programs.py` runs programs that change the library with the original and with the port, and compares what
+they print.
 
 ## Slower paths
 
 These give the same results using the original Python algorithm, so they are not faster:
 
 - subclasses that override `known`, `edit_distance_1` or `_check_if_should_check`
+- everything while a program has `SpellChecker` methods or functions of `oxiport_pyspellchecker.spellchecker` replaced
+- `edit_distance_1` and `edit_distance_2` with a fixed `PYTHONHASHSEED`, which most programs do not set. `correction`
+  and `candidates` take somewhat longer than without it, to keep the original's order.
 - words or dictionaries with lone surrogates
 - case-insensitive dictionaries that contain uppercase letters, which only direct edits or escaped JSON can cause
+- everything in all interpreters but the first that uses the library, in programs with subinterpreters such as
+  `mod_wsgi`, because they cannot share the compiled part
+
+After a program reads `word_frequency.dictionary`, hard corrections first compare all words with the last known ones,
+because the program could have changed them. With the English dictionary that takes about a millisecond.

@@ -5,6 +5,7 @@
 //! original code.
 
 pub mod engine;
+mod home;
 pub mod rules;
 pub mod speller;
 pub mod words;
@@ -22,14 +23,41 @@ const PACKAGE: &str = "oxiport_num2words";
 const SHARED: [&str; 4] = ["merge", "splitnum", "clean", "title"];
 const DECIMALS: [&str; 3] = ["to_cardinal", "to_cardinal_float", "float2tuple"];
 const HELPERS: [&str; 3] = ["pluralize", "genderize", "inflect"];
+const SUFFIXES: [&str; 3] = ["MEGA_SUFFIX", "MEGA_SUFFIX_I", "GIGA_SUFFIX_I"];
 
 static DECIMAL: PyOnceLock<(Py<PyType>, Py<PyAny>)> = PyOnceLock::new();
+
+/// A list or dictionary of a converter that the engine copied.
+struct Table {
+    name: &'static str,
+    table: Py<PyAny>,
+    copy: Py<PyAny>,
+}
+
+impl Table {
+    fn read(converter: &Bound<'_, PyAny>, name: &'static str) -> Option<Self> {
+        let table = converter.getattr(name).ok()?;
+        let copy = table.call_method0("copy").ok()?;
+        Some(Self {
+            name,
+            table: table.unbind(),
+            copy: copy.unbind(),
+        })
+    }
+
+    fn is_unchanged(&self, converter: &Bound<'_, PyAny>) -> bool {
+        converter
+            .getattr(self.name)
+            .is_ok_and(|now| now.is(&self.table) && now.eq(&self.copy).unwrap_or(false))
+    }
+}
 
 /// The Rust side of one converter object, kept on its `cards`.
 #[pyclass(frozen, module = "oxiport_num2words._core")]
 struct Compiled {
     class: Py<PyType>,
     methods: Vec<(Py<PyString>, Py<PyAny>)>,
+    table: Option<Table>,
     engine: Option<Engine>,
     writes_decimals: bool,
 }
@@ -49,6 +77,14 @@ impl Compiled {
             .iter()
             .filter(|name| uses_helpers && class.hasattr(**name).unwrap_or(false));
         let watched = SHARED.iter().chain(&DECIMALS).chain(helpers);
+        let suffixes = SUFFIXES
+            .iter()
+            .filter(|name| uses_helpers && class.hasattr(**name).unwrap_or(false));
+        let watched = watched.chain(suffixes);
+        let table = engine
+            .as_ref()
+            .and_then(Engine::copied_table)
+            .and_then(|name| Table::read(converter, name));
         let methods = watched
             .map(|name| {
                 let name = PyString::intern(class.py(), name);
@@ -59,20 +95,28 @@ impl Compiled {
         Ok(Self {
             class: class.unbind(),
             methods,
+            table,
             engine,
             writes_decimals,
         })
     }
 
-    fn engine_for(&self, class: &Bound<'_, PyType>) -> Option<&Engine> {
+    fn engine_for(&self, converter: &Bound<'_, PyAny>) -> Option<&Engine> {
         let engine = self.engine.as_ref()?;
+        let class = &converter.get_type();
         let py = class.py();
         let unchanged = |(name, method): &(Py<PyString>, Py<PyAny>)| {
             class
                 .getattr(name.bind(py))
                 .is_ok_and(|now| method.is(&now))
         };
-        (self.class.is(class) && self.methods.iter().all(unchanged)).then_some(engine)
+        let is_unchanged = self.class.is(class)
+            && self.methods.iter().all(unchanged)
+            && self
+                .table
+                .as_ref()
+                .is_none_or(|table| table.is_unchanged(converter));
+        is_unchanged.then_some(engine)
     }
 }
 
@@ -363,7 +407,7 @@ fn cardinal<'py>(
         compiled.cast_into::<Compiled>()?
     };
     let compiled = compiled.get();
-    let Some(engine) = compiled.engine_for(&converter.get_type()) else {
+    let Some(engine) = compiled.engine_for(converter) else {
         return Ok(unsupported());
     };
     let Some(number) = read_number(value)? else {
@@ -378,5 +422,6 @@ fn cardinal<'py>(
 #[pymodule(gil_used = false)]
 fn _core(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<speller::Speller>()?;
-    module.add_function(wrap_pyfunction!(cardinal, module)?)
+    module.add_function(wrap_pyfunction!(cardinal, module)?)?;
+    module.add_function(wrap_pyfunction!(home::is_home, module)?)
 }

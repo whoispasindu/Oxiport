@@ -11,10 +11,20 @@
 from collections.abc import Generator
 from typing import IO, Any
 
-from oxiport_sqlparse import _core, cli, engine, fast, filters, formatter, lexer, sql, tokens
-from oxiport_sqlparse._core import __version__
+try:
+    from oxiport_sqlparse import _core
 
-__upstream_version__ = "0.6.1"
+    if not _core.is_home():
+        from oxiport_sqlparse import _plain as _core
+except ImportError as error:
+    if "subinterpreter" not in str(error):
+        raise
+    from oxiport_sqlparse import _plain as _core
+
+from oxiport_sqlparse import cli, engine, fast, filters, formatter, lexer, sql, tokens
+
+__version__ = __upstream_version__ = "0.6.1"
+__oxiport_version__ = _core.__version__
 __all__ = ["cli", "engine", "filters", "formatter", "sql", "tokens"]
 
 
@@ -77,7 +87,7 @@ def split(
         (default: False).
     :returns: A list of strings.
     """
-    lexicon = fast.lexicon()
+    lexicon = fast.lexicon(is_splitting=True)
     if lexicon is not None:
         sql, encoding = lexer.read_text(sql, encoding), None
         statements = _core.split_text(sql, lexicon, bool(strip_semicolon))
@@ -85,3 +95,6 @@ def split(
             return statements
     stack = engine.FilterStack(strip_semicolon=strip_semicolon)
     return [str(stmt).strip() for stmt in stack.run(sql, encoding)]
+
+
+fast.watch()

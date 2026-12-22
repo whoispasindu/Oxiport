@@ -57,5 +57,5 @@ def test_threads_agree():
 
 
 def test_versions():
-    assert oxiport_pyspellchecker.__version__ == version("oxiport-pyspellchecker")
-    assert oxiport_pyspellchecker.__upstream_version__ == "0.9.1"
+    assert oxiport_pyspellchecker.__oxiport_version__ == version("oxiport-pyspellchecker")
+    assert oxiport_pyspellchecker.__version__ == oxiport_pyspellchecker.__upstream_version__ == "0.9.1"

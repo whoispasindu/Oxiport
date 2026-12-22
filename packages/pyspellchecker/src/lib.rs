@@ -5,12 +5,13 @@
 
 mod check;
 pub mod edits;
+mod home;
 pub mod index;
 mod resource;
 
 use std::borrow::Cow;
 use std::collections::HashSet;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use pyo3::intern;
@@ -56,6 +57,8 @@ struct Snapshot {
     words: Option<Arc<WordIndex>>,
     len: usize,
     last_key: Option<Object>,
+    /// All words, if a program may have kept the dictionary to change it.
+    keys: Option<Py<PyList>>,
 }
 
 fn last_key(dictionary: &Bound<'_, PyDict>) -> PyResult<Option<Object>> {
@@ -67,8 +70,9 @@ fn last_key(dictionary: &Bound<'_, PyDict>) -> PyResult<Option<Object>> {
 }
 
 impl Snapshot {
-    fn build(dictionary: &Bound<'_, PyDict>) -> PyResult<Self> {
+    fn build(dictionary: &Bound<'_, PyDict>, is_exposed: bool) -> PyResult<Self> {
         let len = dictionary.len();
+        let keys = is_exposed.then(|| dictionary.keys().unbind());
         let words = read_keys(dictionary)?;
         let words = dictionary
             .py()
@@ -78,12 +82,19 @@ impl Snapshot {
             words,
             len,
             last_key: last_key(dictionary)?,
+            keys,
         })
     }
 
-    fn is_current(&self, dictionary: &Bound<'_, PyDict>) -> PyResult<bool> {
+    fn is_current(&self, dictionary: &Bound<'_, PyDict>, is_exposed: bool) -> PyResult<bool> {
         if self.len != dictionary.len() {
             return Ok(false);
+        }
+        if is_exposed {
+            return match &self.keys {
+                Some(keys) => dictionary.keys().eq(keys),
+                None => Ok(false),
+            };
         }
         Ok(match (&self.last_key, last_key(dictionary)?) {
             (Some(known), Some(key)) => known.is(&key),
@@ -99,6 +110,7 @@ impl Snapshot {
 struct Index {
     snapshot: Mutex<Option<Arc<Snapshot>>>,
     direct_lookups: AtomicU32,
+    is_exposed: AtomicBool,
 }
 
 impl Index {
@@ -115,15 +127,17 @@ impl Index {
     }
 
     fn fresh(&self, dictionary: &Bound<'_, PyDict>) -> PyResult<Option<Arc<Snapshot>>> {
+        let is_exposed = self.is_exposed.load(Ordering::Relaxed);
         match self.current() {
-            Some(snapshot) if snapshot.is_current(dictionary)? => Ok(Some(snapshot)),
+            Some(snapshot) if snapshot.is_current(dictionary, is_exposed)? => Ok(Some(snapshot)),
             _ => Ok(None),
         }
     }
 
     fn should_probe_directly(&self, dictionary: &Bound<'_, PyDict>) -> PyResult<bool> {
-        Ok(self.fresh(dictionary)?.is_none()
-            && self.direct_lookups.fetch_add(1, Ordering::Relaxed) < MAX_DIRECT_LOOKUPS)
+        Ok(self.is_exposed.load(Ordering::Relaxed)
+            || self.fresh(dictionary)?.is_none()
+                && self.direct_lookups.fetch_add(1, Ordering::Relaxed) < MAX_DIRECT_LOOKUPS)
     }
 
     fn words(&self, dictionary: &Bound<'_, PyDict>) -> PyResult<Option<Arc<WordIndex>>> {
@@ -131,7 +145,10 @@ impl Index {
             return Ok(snapshot.words.clone());
         }
         self.direct_lookups.store(0, Ordering::Relaxed);
-        let snapshot = Arc::new(Snapshot::build(dictionary)?);
+        let snapshot = Arc::new(Snapshot::build(
+            dictionary,
+            self.is_exposed.load(Ordering::Relaxed),
+        )?);
         self.swap(Some(Arc::clone(&snapshot)));
         Ok(snapshot.words.clone())
     }
@@ -152,6 +169,11 @@ impl Index {
     fn invalidate(&self) {
         self.swap(None);
         self.direct_lookups.store(0, Ordering::Relaxed);
+    }
+
+    /// Compares every word from now on, because a program got the dictionary and may change it.
+    fn expose(&self) {
+        self.is_exposed.store(true, Ordering::Relaxed);
     }
 
     /// Returns the corrections of an unknown word, `None` when there are none.
@@ -342,6 +364,19 @@ fn edit_distance_1(
     Ok(py.get_type::<PySet>().call1((edits,))?.unbind())
 }
 
+/// Whether at least one of `others` is at most one edit away from `word`.
+#[pyfunction]
+fn is_near(word: &str, others: &Bound<'_, PySet>) -> PyResult<bool> {
+    let word: Vec<char> = word.chars().collect();
+    for other in others {
+        let other: Vec<char> = other.extract::<Cow<'_, str>>()?.chars().collect();
+        if edits::are_near(&word, &other) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 /// Returns the list of all strings reached by two successive edits of `word`.
 #[pyfunction]
 fn edit_distance_2(
@@ -471,8 +506,18 @@ fn distinct_chars(py: Python<'_>, joined: &Bound<'_, PyAny>) -> Object {
 
 #[pymodule]
 mod _core {
+    use pyo3::prelude::*;
+
+    #[pymodule_export]
+    use super::home::is_home;
     #[pymodule_export]
     use super::{
-        Index, distinct_chars, edit_distance_1, edit_distance_2, known, parse_resource, unknown,
+        Index, distinct_chars, edit_distance_1, edit_distance_2, is_near, known, parse_resource,
+        unknown,
     };
+
+    #[pymodule_init]
+    fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {
+        module.add("__version__", env!("CARGO_PKG_VERSION"))
+    }
 }

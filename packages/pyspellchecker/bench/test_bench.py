@@ -31,8 +31,8 @@ def misspell(word, rng):
 
 
 @pytest.fixture(scope="module")
-def text_words(speller):
-    common = [word for word, _ in speller.word_frequency.dictionary.most_common(20000) if len(word) > 4]
+def text_words(library):
+    common = [word for word, _ in library.SpellChecker().word_frequency.dictionary.most_common(20000) if len(word) > 4]
     rng = random.Random(7)
     return [misspell(w, rng) if i % 10 == 0 else w for i, w in enumerate(rng.sample(common, 10000))]
 

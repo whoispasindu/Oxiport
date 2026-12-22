@@ -20,7 +20,7 @@
 from __future__ import division, print_function, unicode_literals
 
 from . import lang_EU
-from ._core import cardinal
+from ._fast import cardinal
 
 GENERIC_DOLLARS = ("доллар", "доллар")
 GENERIC_CENTS = ("сент", "сент")

@@ -189,4 +189,5 @@ class Num2Word_TH(Num2Word_Base):
 use_rust(Num2Word_TH, "th", ["to_cardinal"],
          helpers=["float2tuple", "left_num_to_text", "split_six", "splitnum",
                   "add_text_million"],
+         fields=("mid_numwords", "low_numwords"),
          precision=0)

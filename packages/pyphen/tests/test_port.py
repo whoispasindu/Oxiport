@@ -18,7 +18,7 @@ def write(tmp_path, *patterns, encoding="UTF-8"):
 
 
 def uses_rust(hyphenation):
-    return hyphenation._engine is not None
+    return hyphenation._find_engine() is not None
 
 
 def describe(points):
@@ -26,7 +26,8 @@ def describe(points):
 
 
 def test_version():
-    assert port.__version__ == port.VERSION == version("oxiport-pyphen")
+    assert port.__version__ == port.VERSION == "0.19.0"
+    assert port.__oxiport_version__ == version("oxiport-pyphen")
 
 
 def test_works_without_the_original():
@@ -99,7 +100,7 @@ def test_copies(tmp_path, clone):
     for _ in range(2):
         assert clone(original).inserted("abcd") == original.inserted("abcd") == "a-bx-y"
         assert describe(clone(original.hd).positions("abcd")) == describe(original.hd.positions("abcd"))
-    assert uses_rust(original.hd)
+    assert uses_rust(original.hd) == (clone is not copy.copy)
 
 
 def test_subclass_with_its_own_positions():

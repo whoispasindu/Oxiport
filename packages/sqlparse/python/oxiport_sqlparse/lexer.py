@@ -17,7 +17,7 @@ import weakref
 from io import TextIOBase
 from threading import Lock
 
-from oxiport_sqlparse import _core, keywords, tokens
+from oxiport_sqlparse import _core, _live, keywords, tokens
 from oxiport_sqlparse.utils import consume
 
 
@@ -60,7 +60,8 @@ def _are_standard(rules):
 def known_lexicon(lexer):
     """Return the keywords of a lexer for the Rust code, or None if it has
     rules, keywords or methods that only the Python code supports."""
-    if type(lexer) is not Lexer or _methods(lexer) != _STANDARD_METHODS:
+    if (_live.replaced or type(lexer) is not Lexer
+            or _methods(lexer) != _STANDARD_METHODS):
         return None
     rules = getattr(lexer, '_SQL_REGEX', None)
     tables = getattr(lexer, '_keywords', None)

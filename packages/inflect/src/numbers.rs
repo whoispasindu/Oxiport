@@ -316,6 +316,19 @@ pub fn number_to_words(number: &str, style: &Style) -> Answer<Vec<String>> {
     Ok(out)
 }
 
+/// How many groups of three digits the original replaces, if it counts them for this number.
+pub fn mill_count(number: &str, style: &Style) -> Option<usize> {
+    if style.group != 0 {
+        return None;
+    }
+    let (num, _) = strip_ord_suffix(number, style.zero);
+    let (chunks, _) = split_chunks(num, style);
+    let mut digits = chunks.first()?.bytes().filter(u8::is_ascii_digit);
+    let first = digits.find(|&digit| digit != b'0')?;
+    let length = 1 + digits.count();
+    (length > 1 || first != b'1').then_some(length / 3)
+}
+
 /// Join the word list from `number_to_words` into the `wantlist=False` string.
 pub fn join_words(parts: &[String], style: &Style) -> String {
     let (sign, rest) = match parts.first().map(String::as_str) {
@@ -412,7 +425,9 @@ fn parse_currency(number: &str) -> Answer<(bool, u64, u8)> {
 }
 
 /// Convert a decimal amount string into check-style words with cents as `XX/100`.
-pub fn currency(number: &str, andword: &str) -> Answer<String> {
+///
+/// The second value is the [`mill_count`] of the whole amount.
+pub fn currency(number: &str, andword: &str) -> Answer<(String, Option<usize>)> {
     let style = Style {
         group: 0,
         comma: ",",
@@ -431,5 +446,6 @@ pub fn currency(number: &str, andword: &str) -> Answer<String> {
         whole.to_string()
     };
     let words = join_words(&number_to_words(&whole_str, &style)?, &style);
-    Ok(format!("{words} and {cents:02}/100"))
+    let text = format!("{words} and {cents:02}/100");
+    Ok((text, mill_count(&whole_str, &style)))
 }

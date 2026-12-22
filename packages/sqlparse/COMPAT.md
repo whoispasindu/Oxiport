@@ -7,11 +7,10 @@ messages, token trees and outputs match `sqlparse` 0.6.1.
 
 ## Known differences
 
-- **Version.** `__version__` describes the port. `__upstream_version__` is `"0.6.1"`, the version it matches.
-- **Monkeypatching.** `Lexer.add_keywords`, `Lexer.set_SQL_REGEX`, `Lexer.clear`, changes to the dictionaries in
-  `keywords`, another default lexer, replaced `Lexer` methods, `MAX_GROUPING_DEPTH` and `MAX_GROUPING_TOKENS` work as
-  before. Replacing other parts of the library, such as `engine.grouping.group_where`, `engine.StatementSplitter`, a
-  filter class in `filters`, or a class in `sql`, is not noticed by `split`, `format` and `parse`.
+- **Version.** `__version__` is `"0.6.1"`, as in the original. `__oxiport_version__` is the version of the port.
+- **Monkeypatching.** The library notices when a program replaces its functions, classes, methods or settings, and then
+  does what the original does. It does not notice changes that go around normal assignment, such as
+  `vars(module)["name"] = value`, or that are made while you loop over the results of `parsestream`.
 - **Keyword dictionaries.** The dictionaries in `keywords` are of a subclass of `dict` that notices changes. A change
   made with `dict.__setitem__(keywords.KEYWORDS, ...)` is not noticed.
 - **Recursion.** A call from code that is already close to Python's recursion limit works here, where the original
@@ -20,6 +19,9 @@ messages, token trees and outputs match `sqlparse` 0.6.1.
   Keywords added while you loop over the results count from the next call on. The original notices them in the same
   loop.
 - **Command.** The command-line tool is `oxiport-sqlformat` or `python -m oxiport_sqlparse`.
+
+`tests/test_programs.py` runs programs that change the library with the original and with the port, and compares what
+they print.
 
 ## Slower paths
 
@@ -36,3 +38,6 @@ These give the same results using the original Python code, so they run at about
   from Rust.
 - `parse` with `MAX_GROUPING_DEPTH` above 100 or `None`, for statements nested more than 100 deep
 - Python with a recursion limit below 1000
+- everything while a program has a function, class or method of the library replaced
+- everything in all interpreters but the first that uses the library, in programs with subinterpreters such as
+  `mod_wsgi`, because they cannot share the compiled part

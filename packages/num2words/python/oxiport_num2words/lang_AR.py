@@ -424,4 +424,7 @@ use_rust(Num2Word_AR, "ar", ["_whole_words"],
          helpers=["convert", "to_str", "number_to_arabic", "convert_to_arabic",
                   "extract_integer_and_decimal_parts", "process_arabic_group",
                   "digit_feminine_status"],
+         fields=("arabicOnes", "arabicFeminineOnes", "arabicTens",
+                 "arabicHundreds", "arabicAppendedTwos", "arabicTwos",
+                 "arabicGroup", "arabicAppendedGroup", "arabicPluralGroups"),
          choose=lambda self: 0 if getcontext().prec >= 28 else None)

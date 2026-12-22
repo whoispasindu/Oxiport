@@ -10,7 +10,7 @@ use pyo3::types::{PyDict, PyList, PyString, PyType};
 
 use crate::line::{self, Line, ParamValue};
 use crate::params;
-use crate::state::{self, State};
+use crate::state::{self, State, has_own};
 use crate::text;
 use crate::values::{self, Kind, Zones};
 
@@ -182,7 +182,7 @@ impl<'py> Reader<'py> {
             component.setattr(intern!(py, "name"), cname.as_ref())?;
         }
         self.stack.append(&component)?;
-        let flags = self.flags_for(py, &component.get_type());
+        let flags = self.flags_for(&component)?;
         self.current = Some(Current { component, flags });
         Ok(true)
     }
@@ -200,7 +200,7 @@ impl<'py> Reader<'py> {
             self.components.append(&component)?;
             return Ok(true);
         }
-        let parent = self.load_top(py)?;
+        let parent = self.load_top()?;
         let subs = if parent.flags.fast_sub {
             let attr = parent.component.getattr(intern!(py, "subcomponents"))?;
             attr.cast_into_exact::<PyList>().ok()
@@ -224,7 +224,7 @@ impl<'py> Reader<'py> {
         if uname.as_ref() == "FREEBUSY" {
             return Ok(false);
         }
-        let Some(component) = self.current_fast_component(py)? else {
+        let Some(component) = self.current_fast_component()? else {
             return Ok(false);
         };
         let Some(value_param) = extract_value_param(&parsed.params) else {
@@ -263,12 +263,12 @@ impl<'py> Reader<'py> {
         values::build(py, self.state, kind, parsed.value, tzid, &mut self.zones)
     }
 
-    fn current_fast_component(&mut self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
+    fn current_fast_component(&mut self) -> PyResult<Option<Bound<'py, PyAny>>> {
         if self.current.is_none() {
             if self.stack.is_empty() {
                 return Ok(None);
             }
-            self.current = Some(self.load_top(py)?);
+            self.current = Some(self.load_top()?);
         }
         match &self.current {
             Some(cur) if cur.flags.fast_props => Ok(Some(cur.component.clone())),
@@ -276,21 +276,32 @@ impl<'py> Reader<'py> {
         }
     }
 
-    fn load_top(&mut self, py: Python<'py>) -> PyResult<Current<'py>> {
+    fn load_top(&mut self) -> PyResult<Current<'py>> {
         let last = self.stack.len().saturating_sub(1);
         let component = self.stack.get_item(last)?;
-        let flags = self.flags_for(py, &component.get_type());
+        let flags = self.flags_for(&component)?;
         Ok(Current { component, flags })
     }
 
-    fn flags_for(&mut self, py: Python<'py>, ty: &Bound<'py, PyType>) -> TypeFlags {
+    fn flags_for(&mut self, component: &Bound<'py, PyAny>) -> PyResult<TypeFlags> {
+        let py = component.py();
+        if has_own(
+            component,
+            &[intern!(py, "add"), intern!(py, "add_component")],
+        )? {
+            return Ok(TypeFlags {
+                fast_props: false,
+                fast_sub: false,
+            });
+        }
+        let ty = component.get_type();
         let key = ty.as_ptr().addr();
         if let Some((_, flags)) = self.type_flags.get(&key) {
-            return *flags;
+            return Ok(*flags);
         }
-        let flags = check_type(py, self.state, ty);
-        self.type_flags.insert(key, (ty.clone(), flags));
-        flags
+        let flags = check_type(py, self.state, &ty);
+        self.type_flags.insert(key, (ty, flags));
+        Ok(flags)
     }
 
     fn resolve_target(

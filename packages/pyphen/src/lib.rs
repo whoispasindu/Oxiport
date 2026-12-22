@@ -3,6 +3,7 @@
 //! Functions return `NotImplemented` for input they cannot reproduce exactly, and the Python
 //! shim then runs the original algorithm.
 
+mod home;
 pub mod patterns;
 
 use std::borrow::Cow;
@@ -128,6 +129,15 @@ fn parse(py: Python<'_>, content: &Bound<'_, PyAny>) -> PyResult<Object> {
 
 #[pymodule]
 mod _core {
+    use pyo3::prelude::*;
+
+    #[pymodule_export]
+    use super::home::is_home;
     #[pymodule_export]
     use super::{Engine, parse};
+
+    #[pymodule_init]
+    fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {
+        module.add("__version__", env!("CARGO_PKG_VERSION"))
+    }
 }

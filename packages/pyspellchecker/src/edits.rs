@@ -18,6 +18,22 @@ pub fn hash_word(word: &[char]) -> u64 {
     word.iter().fold(0, |hash, &c| push(hash, code(c)))
 }
 
+/// Whether at most one deletion, insertion, replacement or swap of neighbours turns one word into the other.
+pub fn are_near(first: &[char], second: &[char]) -> bool {
+    let same = first.iter().zip(second).take_while(|(a, b)| a == b).count();
+    let (first, second) = (&first[same..], &second[same..]);
+    match (first, second) {
+        ([], rest) | (rest, []) => rest.len() <= 1,
+        ([a, first @ ..], [b, second @ ..]) => {
+            let is_swap = || matches!((first, second), ([c, x @ ..], [d, y @ ..]) if a == d && b == c && x == y);
+            first == second
+                || first.first() == Some(b) && first[1..] == *second
+                || second.first() == Some(a) && second[1..] == *first
+                || is_swap()
+        }
+    }
+}
+
 /// A single edit of a word.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Edit {
@@ -176,6 +192,21 @@ mod tests {
             }
         }
         all
+    }
+
+    #[test]
+    fn near_words() {
+        let all = words(&['a', 'b', 'c'], 4);
+        for word in &all {
+            let edits = reference(word, &['a', 'b', 'c']);
+            for other in &all {
+                assert_eq!(
+                    are_near(word, other),
+                    word == other || edits.contains(other),
+                    "{word:?} {other:?}"
+                );
+            }
+        }
     }
 
     fn words(letters: &[char], max_len: usize) -> Vec<Vec<char>> {
