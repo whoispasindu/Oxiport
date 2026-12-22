@@ -30,7 +30,7 @@ function pages() {
         const tool = built.find(({ id }) => path === `/tools/${id}/`);
         if (!tool) return next();
         const template = readFileSync(resolve(root, "tool.html"), "utf8");
-        const html = await server.transformIndexHtml(path, fill(template, toolPage(tool)));
+        const html = await server.transformIndexHtml(path, fill(template, toolPage(tool, built)));
         response.setHeader("Content-Type", "text/html");
         response.end(html);
       });
@@ -51,7 +51,7 @@ function pages() {
           this.emitFile({
             type: "asset",
             fileName: `tools/${tool.id}/index.html`,
-            source: fill(template, toolPage(tool)),
+            source: fill(template, toolPage(tool, built)),
           });
         }
         this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap(built) });

@@ -6,10 +6,8 @@ export const SITE = "https://oxiport.whoispasindu.workers.dev";
 const PREVIEW_ALT = "Oxiport. Same Python. Rust speed. Drop-in replacements for slow Python libraries.";
 
 const LINKS = [
-  ["Tools", "/#tools"],
   ["Benchmarks", "/#benchmarks"],
-  ["Progress", "/#progress"],
-  ["Directory", "/#directory"],
+  ["Find a library", "/#directory"],
   ["Contribute", "/#contribute"],
   ["GitHub", REPO],
 ];
@@ -47,9 +45,9 @@ export const page = ({ path, title, description, main }) => ({
     ${path ? addressTags(path) : html`<meta name="robots" content="noindex" />`}`.toString(),
   body: html`<a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
-      <div class="wrap flex flex-wrap items-center gap-x-2 py-2 md:gap-x-8">
+      <div class="wrap flex flex-wrap items-center gap-x-2 py-2 md:gap-x-4 lg:gap-x-8">
         ${logo}
-        <nav class="order-last -mx-3 flex w-[calc(100%+1.5rem)] overflow-x-auto md:order-none md:mx-0 md:w-auto" aria-label="Main">
+        <nav class="order-last -mx-2.5 flex w-[calc(100%+1.25rem)] overflow-x-auto md:order-none md:mx-0 md:w-auto" aria-label="Main">
           ${navigation}
         </nav>
         <div class="ml-auto flex items-center gap-1 sm:gap-2">

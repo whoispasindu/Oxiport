@@ -1,0 +1,121 @@
+@layer components {
+  .bench {
+    display: grid;
+    overflow: hidden;
+    background: var(--well);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+  }
+
+  .bench-side {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bench-caption {
+    padding: 0.25rem 0.75rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+
+  .bench-options {
+    display: flex;
+    gap: 0.25rem;
+    padding-right: 3rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to left, transparent, #000 3.5rem);
+  }
+
+  .bench-option {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 0.25rem;
+    font: 0.875rem var(--font-mono);
+  }
+
+  .bench-option:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .bench-option span {
+    color: var(--quiet);
+  }
+
+  .bench-option:hover {
+    color: var(--accent-text);
+  }
+
+  .bench-option[aria-selected="true"] {
+    background: #c43d27;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .bench-option[aria-selected="true"] span {
+    color: inherit;
+  }
+
+  .bench-panel {
+    display: grid;
+    gap: 2.25rem 3rem;
+    padding: 1.5rem;
+  }
+
+  .bench-panel[data-off] {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .bench {
+      grid-template-columns: 14.5rem minmax(0, 1fr);
+    }
+
+    .bench-side {
+      border-right: 1px solid var(--line);
+      border-bottom: 0;
+    }
+
+    .bench-options {
+      flex-direction: column;
+      gap: 0;
+      padding-right: 0;
+      mask-image: none;
+    }
+
+    .bench-option {
+      min-height: 2.5rem;
+    }
+
+    .bench-panels {
+      display: grid;
+    }
+
+    .bench-panel {
+      grid-area: 1 / 1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 2rem;
+    }
+
+    .bench-panel[data-off] {
+      display: grid;
+      visibility: hidden;
+    }
+
+    .bench .bar-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.25rem 0.75rem;
+    }
+
+    .bench .bar-track {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+}

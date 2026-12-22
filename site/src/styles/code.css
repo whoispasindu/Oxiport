@@ -1,0 +1,76 @@
+@layer components {
+  .code-box {
+    padding: 1.5rem;
+    background: var(--well);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+  }
+
+  .code,
+  .diff {
+    overflow-x: auto;
+    font: 0.875rem/1.75 var(--font-mono);
+    font-variant-ligatures: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--steel) transparent;
+  }
+
+  .diff span {
+    display: inline-block;
+    min-width: 100%;
+    padding-inline: 0.6rem;
+  }
+
+  .diff-old {
+    color: var(--quiet);
+  }
+
+  .diff-new {
+    background: color-mix(in srgb, var(--second) 18%, transparent);
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr) 5.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    font: 0.875rem var(--font-mono);
+  }
+
+  .bar-track {
+    display: block;
+    height: 1rem;
+  }
+
+  .bar {
+    display: block;
+    height: 100%;
+    min-width: 3px;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .bar-original {
+    background: var(--steel);
+  }
+
+  .bar-port {
+    background: var(--rust);
+  }
+
+  .bar-value {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 40rem) {
+    .bar-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.2rem 0.75rem;
+    }
+
+    .bar-track {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+}
