@@ -316,7 +316,7 @@
       "does": "Print rows of data as plain-text tables",
       "status": "built",
       "package": "oxiport-tabulate",
-      "published": false,
+      "published": true,
       "pitch": "Turns rows of data into neat tables for terminals, Markdown, HTML, LaTeX and more than 30 other styles. The original checks every cell with several patterns to find the numbers and measure the texts. The port does this in Rust and draws exactly the same tables.",
       "swap": {
         "before": "from tabulate import tabulate",
@@ -343,7 +343,7 @@
       "does": "Turn XML into dictionaries and back",
       "status": "built",
       "package": "oxiport-xmltodict",
-      "published": false,
+      "published": true,
       "pitch": "Reads XML into plain Python dictionaries and writes dictionaries as XML. The original calls Python code for every tag and every piece of text. The port does this work in Rust and gives exactly the same dictionaries, documents and error messages.",
       "swap": {
         "before": "import xmltodict",
