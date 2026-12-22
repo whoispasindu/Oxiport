@@ -248,7 +248,37 @@
       "credit": "The API and the Python code come from sqlparse by Andi Albrecht and contributors."
     },
     { "id": "pygments", "replaces": "Pygments", "original": "https://pypi.org/project/Pygments/", "does": "Syntax highlighting for 500+ languages", "status": "planned" },
-    { "id": "phonenumbers", "replaces": "phonenumbers", "original": "https://pypi.org/project/phonenumbers/", "does": "Parse, validate and format phone numbers", "status": "planned" },
+    {
+      "id": "phonenumbers",
+      "replaces": "phonenumbers",
+      "original": "https://github.com/daviddrysdale/python-phonenumbers",
+      "originalVersion": "9.0.46",
+      "does": "Parse, validate and format phone numbers",
+      "status": "built",
+      "package": "oxiport-phonenumbers",
+      "published": false,
+      "pitch": "Reads phone numbers from every country, checks them, formats them and finds them in texts. It is the Python version of Google's libphonenumber. The original checks each number with many patterns in Python, and loading its place names takes 2.5 seconds. The port does this in Rust, with the same data.",
+      "swap": {
+        "before": "import phonenumbers",
+        "after": "import oxiport_phonenumbers as phonenumbers"
+      },
+      "example": [
+        "number = phonenumbers.parse(\"020 8366 1177\", \"GB\")",
+        "phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.E164)"
+      ],
+      "output": "'+442083661177'",
+      "upstreamTests": { "passed": 329, "total": 329 },
+      "differences": [
+        "Formatting a number while someone types it uses the original Python code, so it is not faster.",
+        "Writing a number in the E164 style gains little, because the original is already quick at it.",
+        "Importing the library itself takes about as long as before. Importing the place names is 23 times faster.",
+        "Changes that a program makes inside the metadata of a country are only noticed after a refresh. Other metadata and descriptions can be registered as before.",
+        "Functions such as parse are compiled, so they cannot be assigned to a class as methods.",
+        "__version__ describes the port. __upstream_version__ is the version it matches."
+      ],
+      "license": "Apache-2.0",
+      "credit": "The API, the phone number data and the Python code come from phonenumbers by David Drysdale and contributors, a port of Google's libphonenumber."
+    },
     { "id": "tabulate", "replaces": "tabulate", "original": "https://pypi.org/project/tabulate/", "does": "Print rows of data as plain-text tables", "status": "planned" },
     { "id": "humanize", "replaces": "humanize", "original": "https://pypi.org/project/humanize/", "does": "Write numbers, dates and sizes the way people say them", "status": "planned" },
     { "id": "xmltodict", "replaces": "xmltodict", "original": "https://pypi.org/project/xmltodict/", "does": "Turn XML into dictionaries and back", "status": "planned" },
