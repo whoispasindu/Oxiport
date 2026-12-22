@@ -255,7 +255,7 @@
       "does": "Syntax highlighting for 500+ languages",
       "status": "built",
       "package": "oxiport-pygments",
-      "published": false,
+      "published": true,
       "pitch": "Colors code in over 500 languages for web pages and terminals. Documentation tools and notebooks use it for every code block. The original tries its patterns one after another at every position, so a 20 KB Python file takes over 30 milliseconds. The port runs the same patterns in Rust and gives the same result.",
       "swap": {
         "before": "from pygments import highlight",
