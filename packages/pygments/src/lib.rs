@@ -1,6 +1,7 @@
 //! Rust core of `oxiport-pygments`.
 
 mod format;
+mod home;
 mod kind;
 mod lex;
 mod position;
@@ -15,6 +16,8 @@ mod _core {
 
     #[pymodule_export]
     use crate::format::{Breaks, HtmlLines, write_terminal};
+    #[pymodule_export]
+    use crate::home::is_home;
     #[pymodule_export]
     use crate::lex::{Rule, Table, Tokens, context_tokens, json_tokens, prepare, tokens};
 

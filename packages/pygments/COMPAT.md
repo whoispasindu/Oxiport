@@ -36,7 +36,8 @@ These give the same results using the original Python code, so they run at about
 - patterns with conditional groups `(?(1)a|b)`, lone surrogates, very large counts or deep nesting, and texts with lone
   surrogates. 12 of the 41,046 rules of the built-in lexers are such patterns.
 - a `LexerContext` that you pass in and keep, because it has to be up to date after every token
-- subinterpreters, which cannot load the compiled part, so the original code does everything there
+- all interpreters but the first that uses the library, in programs with subinterpreters such as `mod_wsgi`, because they
+  cannot share the compiled part
 - on Python 3.9 to 3.11, patterns with a group inside of `(?!...)` or `(?<!...)`
 - a match that needs more than about a million steps back
 - functions in rules that call their lexer again more than 16 levels deep

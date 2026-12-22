@@ -5,6 +5,8 @@ from types import GeneratorType, MethodType
 
 try:
     from oxiport_pygments import _core as core
+    if not core.is_home():
+        from oxiport_pygments import _plain as core
 except ImportError as error:
     if 'subinterpreter' not in str(error):
         raise

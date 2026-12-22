@@ -78,8 +78,8 @@ def test_nothing_falls_back_to_the_original_loops(monkeypatch: pytest.MonkeyPatc
     assert list(getattr(pygments.lexers, name)().get_tokens(text))
 
 
-def test_subinterpreters() -> None:
-    script = """
+SUBINTERPRETER = """
+import sys
 try:
     import _interpreters as interpreters
 except ImportError:
@@ -92,13 +92,29 @@ code = '''if True:
         for make in (formatters.HtmlFormatter, formatters.TerminalFormatter, formatters.Terminal256Formatter):
             print(repr(highlight(text, lexers.get_lexer_by_name(name), make())), flush=True)
 '''
-exec(code)
-print("---", flush=True)
-interpreters.run_string(interpreters.create(), code)
+STEPS
 """
-    result = run_python(script)
-    here, _, inside = result.stdout.partition("---\n")
-    assert here and here == inside, result.stderr
+CREATE = {
+    "isolated": "interpreters.run_string(interpreters.create(), code)",
+    "shared": """
+try:
+    other = interpreters.create("legacy")
+except TypeError:
+    other = interpreters.create(isolated=False) if sys.version_info >= (3, 10) else interpreters.create()
+interpreters.run_string(other, code)
+""",
+}
+
+
+@pytest.mark.parametrize("kind", CREATE)
+@pytest.mark.parametrize("is_first", [True, False])
+def test_subinterpreters(kind: str, is_first: bool) -> None:
+    here, inside = "exec(code)", CREATE[kind]
+    steps = [inside, here, inside] if is_first else [here, inside, here]
+    result = run_python(SUBINTERPRETER.replace("STEPS", "\nprint('---', flush=True)\n".join(steps)))
+    first, second, third = result.stdout.split("---")
+    assert first.strip(), result.stderr
+    assert first.strip() == second.strip() == third.strip(), result.stderr
 
 
 def test_nearly_every_lexer_uses_rust() -> None:
