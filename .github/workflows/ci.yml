@@ -38,6 +38,7 @@ jobs:
       - run: python3 scripts/third_party_licenses.py inflect --check
       - run: python3 scripts/third_party_licenses.py json5 --check
       - run: python3 scripts/third_party_licenses.py num2words --check
+      - run: python3 scripts/third_party_licenses.py pygments --check
       - run: python3 scripts/third_party_licenses.py pyphen --check
       - run: python3 scripts/third_party_licenses.py pyspellchecker --check
       - run: python3 scripts/third_party_licenses.py sqlparse --check
@@ -47,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [dateparser, exifread, icalendar, inflect, json5, num2words, pyphen, pyspellchecker, sqlparse]
+        package: [dateparser, exifread, icalendar, inflect, json5, num2words, pygments, pyphen, pyspellchecker, sqlparse]
         os: [ubuntu-24.04, macos-latest, windows-latest]
         python: ["3.9", "3.10", "3.15"]
         exclude:
@@ -75,6 +76,15 @@ jobs:
           persist-credentials: false
       - run: mv exif-py/tests/resources packages/exifread/tests/upstream/resources
         if: matrix.package == 'exifread'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.package == 'pygments'
+        with:
+          repository: pygments/pygments
+          ref: a43b45dcf081b6010c6ab4428f149f7f6d2499c4
+          path: pygments-source
+          persist-credentials: false
+      - run: mv pygments-source/tests/examplefiles packages/pygments/tests/upstream/examplefiles
+        if: matrix.package == 'pygments'
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
@@ -103,7 +113,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [dateparser, exifread, icalendar, inflect, json5, num2words, pyphen, pyspellchecker, sqlparse]
+        package: [dateparser, exifread, icalendar, inflect, json5, num2words, pygments, pyphen, pyspellchecker, sqlparse]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
