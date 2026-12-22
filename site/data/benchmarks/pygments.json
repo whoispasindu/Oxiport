@@ -1,0 +1,26 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "Pygments 2.21.0",
+  "date": "2026-12-22",
+  "note": "Median times, the lower of two runs. The files have between 15 and 24 KB. Starting Python alone takes about 50 ms of the start measurement.",
+  "results": [
+    { "name": "Python file to HTML", "original_ms": 32.7, "port_ms": 1.39, "speedup": 24 },
+    { "name": "JavaScript file to HTML", "original_ms": 21.3, "port_ms": 1.45, "speedup": 15 },
+    { "name": "C file to HTML", "original_ms": 35.4, "port_ms": 7.16, "speedup": 4.9 },
+    { "name": "JSON file to HTML", "original_ms": 4.61, "port_ms": 0.415, "speedup": 11 },
+    { "name": "YAML file to HTML", "original_ms": 10.6, "port_ms": 1.09, "speedup": 9.8 },
+    { "name": "HTML file to HTML", "original_ms": 7.05, "port_ms": 1.03, "speedup": 6.8 },
+    { "name": "Shell session to HTML", "original_ms": 13.8, "port_ms": 4.58, "speedup": 3 },
+    { "name": "Python file to a terminal, 16 colors", "original_ms": 33.9, "port_ms": 1.12, "speedup": 30 },
+    { "name": "Python file to a terminal, 256 colors", "original_ms": 34.6, "port_ms": 1.15, "speedup": 30 },
+    { "name": "Python file to LaTeX", "original_ms": 47.4, "port_ms": 16.1, "speedup": 2.9 },
+    { "name": "List the tokens of a Python file", "original_ms": 30.1, "port_ms": 1.6, "speedup": 19 },
+    { "name": "Python snippet of 11 lines to HTML", "original_ms": 0.546, "port_ms": 0.0386, "speedup": 14 },
+    { "name": "One line of Python to HTML", "original_ms": 0.0146, "port_ms": 0.008, "speedup": 1.8 },
+    { "name": "Tiny HTTP request to HTML", "original_ms": 0.013, "port_ms": 0.0188, "speedup": 0.69 },
+    { "name": "List the tokens of a Delphi file (Python code)", "original_ms": 9.06, "port_ms": 9.22, "speedup": 1 },
+    { "name": "Guess the language (Python code)", "original_ms": 0.779, "port_ms": 0.789, "speedup": 1 },
+    { "name": "Start Python and highlight one line", "original_ms": 114, "port_ms": 132, "speedup": 0.86 }
+  ]
+}
