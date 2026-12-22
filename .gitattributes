@@ -1,8 +1,10 @@
 * text=auto eol=lf
 *.gz binary
 *.dic -text
+packages/phonenumbers/python/oxiport_phonenumbers/tables/*.bin binary
 *.ics -text
 packages/icalendar/tests/upstream/fuzzed/** -text
+packages/pygments/tests/upstream/** -text
 
 # Left out of the GitHub language bar: the original tests, and the Python
 # folders, which are mostly code from the original libraries.

@@ -246,8 +246,68 @@
       "license": "BSD-3-Clause",
       "credit": "The API and the Python code come from sqlparse by Andi Albrecht and contributors."
     },
-    { "id": "pygments", "replaces": "Pygments", "original": "https://pypi.org/project/Pygments/", "does": "Syntax highlighting for 500+ languages", "status": "planned" },
-    { "id": "phonenumbers", "replaces": "phonenumbers", "original": "https://pypi.org/project/phonenumbers/", "does": "Parse, validate and format phone numbers", "status": "planned" },
+    {
+      "id": "pygments",
+      "replaces": "Pygments",
+      "original": "https://github.com/pygments/pygments",
+      "originalVersion": "2.21.0",
+      "does": "Syntax highlighting for 500+ languages",
+      "status": "built",
+      "package": "oxiport-pygments",
+      "published": true,
+      "pitch": "Colors code in over 500 languages for web pages and terminals. Documentation tools and notebooks use it for every code block. The original tries its patterns one after another at every position, so a 20 KB Python file takes over 30 milliseconds. The port runs the same patterns in Rust and gives the same result.",
+      "swap": {
+        "before": "from pygments import highlight",
+        "after": "from oxiport_pygments import highlight"
+      },
+      "example": [
+        "from oxiport_pygments.lexers import PythonLexer",
+        "from oxiport_pygments.formatters import HtmlFormatter",
+        "highlight(\"x = 1\", PythonLexer(), HtmlFormatter(nowrap=True))"
+      ],
+      "output": "'<span class=\"n\">x</span> <span class=\"o\">=</span> <span class=\"mi\">1</span>\\n'",
+      "upstreamTests": { "passed": 5329, "total": 5329 },
+      "differences": [
+        "Lexers that contain Python functions, such as C and shell sessions, gain less. The few without rules, such as Delphi, run at the original's speed.",
+        "Very short texts in a few languages, and starting Python, take slightly longer than before.",
+        "Formatters other than HTML and terminal, and guessing the language, use the original Python code.",
+        "Sphinx, Rich and IPython import pygments themselves and keep using the original. Token types of the two packages do not mix.",
+        "Your own lexers, filters, subclasses and replaced functions work as before.",
+        "The command line tool is called oxiport-pygmentize. __version__ stays 2.21.0, the version it matches."
+      ],
+      "license": "BSD-2-Clause",
+      "credit": "The API, the lexers, the styles and the Python code come from Pygments by Georg Brandl, Matthäus Chajdas and contributors."
+    },
+    {
+      "id": "phonenumbers",
+      "replaces": "phonenumbers",
+      "original": "https://github.com/daviddrysdale/python-phonenumbers",
+      "originalVersion": "9.0.46",
+      "does": "Parse, validate and format phone numbers",
+      "status": "built",
+      "package": "oxiport-phonenumbers",
+      "published": true,
+      "pitch": "Reads phone numbers from every country, checks them, formats them and finds them in texts. It is the Python version of Google's libphonenumber. The original checks each number with many patterns in Python, and loading its place names takes 2.5 seconds. The port does this in Rust, with the same data.",
+      "swap": {
+        "before": "import phonenumbers",
+        "after": "import oxiport_phonenumbers as phonenumbers"
+      },
+      "example": [
+        "number = phonenumbers.parse(\"020 8366 1177\", \"GB\")",
+        "phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.E164)"
+      ],
+      "output": "'+442083661177'",
+      "upstreamTests": { "passed": 329, "total": 329 },
+      "differences": [
+        "Formatting a number while someone types it uses the original Python code, so it is not faster.",
+        "Writing a number in the E164 style takes about as long as before, because the original is already quick at it.",
+        "Importing the library itself takes about as long as before. Importing the place names is 22 times faster.",
+        "Programs that replace functions or data inside the library get the original's results, at the original's speed for replaced functions.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "Apache-2.0",
+      "credit": "The API, the phone number data and the Python code come from phonenumbers by David Drysdale and contributors, a port of Google's libphonenumber."
+    },
     { "id": "tabulate", "replaces": "tabulate", "original": "https://pypi.org/project/tabulate/", "does": "Print rows of data as plain-text tables", "status": "planned" },
     { "id": "humanize", "replaces": "humanize", "original": "https://pypi.org/project/humanize/", "does": "Write numbers, dates and sizes the way people say them", "status": "planned" },
     { "id": "xmltodict", "replaces": "xmltodict", "original": "https://pypi.org/project/xmltodict/", "does": "Turn XML into dictionaries and back", "status": "planned" },
