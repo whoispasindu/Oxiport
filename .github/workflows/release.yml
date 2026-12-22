@@ -179,6 +179,7 @@ jobs:
     needs: [package, wheels, sdist, verify, verify-musl]
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         package: ${{ fromJSON(needs.package.outputs.packages) }}
     environment:
