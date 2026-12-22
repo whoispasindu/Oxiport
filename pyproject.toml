@@ -17,6 +17,7 @@ extend-exclude = [
     "packages/num2words/python/oxiport_num2words/{base,cli,compat,currency,utils}.py",
     "packages/num2words/python/oxiport_num2words/lang_*.py",
     "packages/phonenumbers/python/oxiport_phonenumbers",
+    "packages/pygments/python/oxiport_pygments",
     "packages/sqlparse/python/oxiport_sqlparse",
 ]
 

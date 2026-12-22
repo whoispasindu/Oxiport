@@ -18,6 +18,9 @@ builds and tests all its wheels, so a release is only a merge away.
    Do this before merging the package's first pull request, because the merge releases it. This does not reserve the
    name. Only the first upload does.
 
+   PyPI accepts only one pending publisher at a time for this repository, because all packages share the workflow and the
+   environment. Release one new package before adding the publisher of the next one.
+
 2. On GitHub, under Settings → Environments, the `pypi` environment must exist with yourself as required reviewer. Every
    upload then waits for your approval. This is needed only once for the whole repository.
 
