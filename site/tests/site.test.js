@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
+import { parseRequirements } from "../src/client/requirements.js";
 import { homePage } from "../src/render/home.js";
 import { html } from "../src/render/html.js";
 import { SITE } from "../src/render/layout.js";
 import { notFoundPage } from "../src/render/not-found.js";
 import { sitemap } from "../src/render/sitemap.js";
+import { position } from "../src/render/speed-chart.js";
 import { toolPage } from "../src/render/tool.js";
+import { raceNote } from "../src/render/workbench.js";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (path) => readFileSync(resolve(root, path), "utf8");
@@ -94,4 +97,39 @@ test("every package links to its page", () => {
 
 test("values are escaped", () => {
   assert.equal(String(html`<p>${"<script>"}${[html`<b>${"&"}</b>`]}</p>`), "<p>&lt;script&gt;<b>&amp;</b></p>");
+});
+
+test("a requirements file is read the way pip reads it", () => {
+  const file = [
+    "# web",
+    "-r base.txt",
+    "Pygments==2.21.0  # colors",
+    "python_dateutil >= 2.8 ; python_version > '3.9'",
+    "icalendar[test]~=6.0",
+    "pkg @ https://example.com/pkg.zip#egg=other",
+    '  "sqlparse>=0.5",',
+    "json5",
+    "pygments",
+    "https://example.com/some.whl",
+  ].join("\n");
+  assert.deepEqual(parseRequirements(file), ["pygments", "python-dateutil", "icalendar", "pkg", "sqlparse", "json5"]);
+  assert.deepEqual(parseRequirements("sqlparse>=0.5"), ["sqlparse"]);
+  assert.equal(parseRequirements("sql"), null);
+  assert.equal(parseRequirements("python-dateutil"), null);
+});
+
+test("the race says how its time compares with reality", () => {
+  assert.equal(raceNote(0.0939), "Slowed down 15,000 times so you can see it");
+  assert.equal(raceNote(1400), "Shown in real time");
+  assert.equal(raceNote(2800), "Sped up 2 times");
+});
+
+test("the home page shows every tool and every measurement", () => {
+  const { body } = homePage(data, built);
+  for (const { id } of built) assert.ok(body.includes(`id="bench-${id}"`), id);
+  const measurements = built.reduce((sum, { bench }) => sum + bench.results.length, 0);
+  assert.equal(body.split("data-speedup=").length - 1, measurements);
+  for (const { bench } of built) {
+    for (const { speedup } of bench.results) assert.ok(position(speedup) > 0 && position(speedup) < 100, speedup);
+  }
 });

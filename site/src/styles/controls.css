@@ -1,0 +1,159 @@
+@layer components {
+  .button-solid,
+  .button-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding-inline: 1.35rem;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    font-weight: 600;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+
+  .button-solid {
+    background: #c43d27;
+    color: #fff;
+  }
+
+  .button-solid:hover {
+    background: #a8321e;
+  }
+
+  .button-line {
+    border-color: var(--steel);
+  }
+
+  .button-line:hover {
+    border-color: var(--accent-text);
+    color: var(--accent-text);
+  }
+
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.375rem;
+  }
+
+  .theme-toggle:hover {
+    color: var(--accent-text);
+  }
+
+  .theme-toggle svg {
+    width: 1.35rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .theme-toggle[data-next="light"] .moon,
+  .theme-toggle[data-next="dark"] .sun {
+    display: none;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    font-weight: 600;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.65rem 0.9rem;
+    background: var(--ground);
+    border: 1px solid var(--steel);
+    border-radius: 0.375rem;
+    font-weight: 400;
+    font-variant-ligatures: none;
+  }
+
+  .field ::placeholder {
+    color: var(--quiet);
+    opacity: 1;
+  }
+
+  .filter {
+    min-height: 2.75rem;
+    padding-inline: 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .filter span {
+    font-weight: 400;
+    color: var(--quiet);
+  }
+
+  .filter:hover {
+    border-color: var(--steel);
+  }
+
+  .filter[aria-pressed="true"] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--ground);
+  }
+
+  .filter[aria-pressed="true"] span {
+    color: inherit;
+  }
+
+  .badge {
+    flex: none;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--steel);
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .badge-ours {
+    background: #c43d27;
+    border-color: #c43d27;
+    color: #fff;
+  }
+
+  .badge-planned {
+    border-style: dashed;
+    color: var(--quiet);
+  }
+
+  .copy-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 0.9rem;
+    background: var(--ground);
+    border: 1px solid var(--line);
+    border-radius: 0.375rem;
+  }
+
+  .copy-line code {
+    flex: 1;
+    overflow-x: auto;
+    white-space: nowrap;
+    font: 0.8125rem/2.4 var(--font-mono);
+    font-variant-ligatures: none;
+    scrollbar-width: none;
+  }
+
+  .copy {
+    flex: none;
+    min-height: 2.75rem;
+    padding-inline: 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent-text);
+  }
+}

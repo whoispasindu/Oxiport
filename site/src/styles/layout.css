@@ -1,0 +1,124 @@
+@layer components {
+  .wrap {
+    max-width: 77.5rem;
+    margin-inline: auto;
+  }
+
+  .band,
+  .rust-band,
+  .site-header {
+    padding-inline: max(5vw, 1rem);
+  }
+
+  .rust-band {
+    background: #a8321e;
+    color: #fff;
+  }
+
+  .gears {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .gears::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--accent-text);
+    mask: url("../assets/gears.svg") center top / 15rem;
+    opacity: 0.05;
+    pointer-events: none;
+  }
+
+  .rust-band.gears::before {
+    background: #fff;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--ground);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .site-header nav {
+    scrollbar-width: none;
+  }
+
+  .nav-link {
+    flex: none;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.6rem;
+    font-size: 0.9375rem;
+  }
+
+  .nav-link:hover {
+    color: var(--accent-text);
+  }
+
+  .skip {
+    position: absolute;
+    left: -999rem;
+    z-index: 20;
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+  }
+
+  .skip:focus {
+    left: 0;
+  }
+
+  .port {
+    display: grid;
+    gap: 0.9rem 2rem;
+    padding-block: 1.35rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .port h3 a {
+    overflow-wrap: anywhere;
+  }
+
+  .port h3 a:hover,
+  .more-tool:hover {
+    color: var(--accent-text);
+  }
+
+  .more-tool {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+
+  .more-tool span {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--quiet);
+  }
+
+  .faq {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .faq summary {
+    padding-block: 1.1rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  @media (min-width: 48rem) {
+    .port {
+      grid-template-columns: minmax(0, 1fr) 23rem;
+      align-items: center;
+    }
+  }
+}
