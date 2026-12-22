@@ -19,9 +19,9 @@
 import re
 
 # Extra regexp function; see README
-from . import _core, data
-from .re_util import fullmatch, re_compile, LazyPattern
-from .util import UnicodeMixin, u, unicod
+from . import _core, _live
+from .re_util import fullmatch, re_compile
+from .util import UnicodeMixin, u, unicod, prnt
 from .util import U_EMPTY_STRING, U_DASH, U_SEMICOLON, U_SLASH, U_X_LOWER, U_X_UPPER, U_PERCENT
 from .unicode_util import Category, Block, is_letter
 from .phonenumberutil import _MAX_LENGTH_FOR_NSN, _MAX_LENGTH_COUNTRY_CODE
@@ -102,10 +102,19 @@ _LEAD_PATTERN = re.compile(_LEAD_CLASS)
 # - No whitespace is allowed at the start or end.
 # - No alpha digits (vanity numbers such as 1-800-SIX-FLAGS) are currently
 #   supported.
-_PATTERN = LazyPattern(u("(?:") + _LEAD_CLASS + _PUNCTUATION + u(")") + _LEAD_LIMIT +
-                      _DIGIT_SEQUENCE + u("(?:") + _PUNCTUATION + _DIGIT_SEQUENCE + u(")") + _BLOCK_LIMIT +
-                      u("(?:") + _EXTN_PATTERNS_FOR_MATCHING + u(")?"),
-                      _REGEX_FLAGS)
+def _alternate_formats():
+    from .data import _ALT_NUMBER_FORMATS
+    return _ALT_NUMBER_FORMATS
+
+
+_this = _live.make_lazy(
+    __name__,
+    _ALT_NUMBER_FORMATS=_alternate_formats,
+    _PATTERN=lambda: re.compile(u("(?:") + _LEAD_CLASS + _PUNCTUATION + u(")") + _LEAD_LIMIT +
+                                _DIGIT_SEQUENCE + u("(?:") + _PUNCTUATION + _DIGIT_SEQUENCE + u(")") + _BLOCK_LIMIT +
+                                u("(?:") + _EXTN_PATTERNS_FOR_MATCHING + u(")?"),
+                                _REGEX_FLAGS),
+)
 
 # Matches strings that look like publication pages. Example: "Computing
 # Complete Answers to Queries in the Presence of Limited Access Patterns.
@@ -497,6 +506,11 @@ class PhoneNumberMatcher(object):
         """Leave out the prepared text, which is made again when it is needed."""
         return dict(self.__dict__, _finder=None)
 
+    def _is_original(self):
+        """Whether no method that Rust works like is replaced."""
+        return (type(self) is PhoneNumberMatcher and _methods(PhoneNumberMatcher) == _METHODS and
+                self.__dict__.keys().isdisjoint(_NAMES))
+
     def _find(self, index):
         """Attempts to find the next subsequence in the searched sequence on or after index
         that represents a phone number. Returns the next match, None if none was found.
@@ -505,7 +519,7 @@ class PhoneNumberMatcher(object):
         index -- The search index to start searching at.
         Returns the phone number match found, None if none can be found.
         """
-        if type(self) is PhoneNumberMatcher:
+        if self._is_original():
             if self._finder is None or not self._finder.is_for(self.text):
                 self._finder = _core.Finder.new(self.text)
             found = self._finder and self._finder.find(index, self.preferred_region, self.leniency,
@@ -514,7 +528,7 @@ class PhoneNumberMatcher(object):
                 self._max_tries, start, raw_string, numobj = found
                 return None if start is None else PhoneNumberMatch(start, raw_string, numobj)
 
-        match = _PATTERN.search(self.text, index)
+        match = _this._PATTERN.search(self.text, index)
         while self._max_tries > 0 and match is not None:
             start = match.start()
             candidate = self.text[start:match.end()]
@@ -537,7 +551,7 @@ class PhoneNumberMatcher(object):
 
             # Move along
             index = start + candidate_len
-            match = _PATTERN.search(self.text, index)
+            match = _this._PATTERN.search(self.text, index)
         return None
 
     def _trim_after_first_match(self, pattern, candidate):
@@ -690,7 +704,7 @@ class PhoneNumberMatcher(object):
         if checker(numobj, normalized_candidate, formatted_number_groups):
             return True
         # If this didn't pass, see if there are any alternate formats that match, and try them instead.
-        alternate_formats = data._ALT_NUMBER_FORMATS.get(numobj.country_code, None)
+        alternate_formats = _this._ALT_NUMBER_FORMATS.get(numobj.country_code, None)
         nsn = national_significant_number(numobj)
         if alternate_formats is not None:
             for alternate_format in alternate_formats:
@@ -792,3 +806,9 @@ class PhoneNumberMatch(UnicodeMixin):
 
     def __unicode__(self):
         return unicod("PhoneNumberMatch [%s,%s) %s") % (self.start, self.end, self.raw_string)
+
+
+_NAMES = ("_extract_match", "_extract_inner_match", "_parse_and_verify", "_trim_after_first_match")
+_methods = _live.attrgetter(*_NAMES)
+_METHODS = _methods(PhoneNumberMatcher)
+_live.watch(__name__)

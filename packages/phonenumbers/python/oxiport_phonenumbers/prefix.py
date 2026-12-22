@@ -1,5 +1,6 @@
 """Utilities for handling prefix dictionaries"""
 
+from . import _live
 from .util import U_EMPTY_STRING, U_PLUS
 from .phonenumberutil import format_number, PhoneNumberFormat
 
@@ -87,3 +88,6 @@ def _prefix_description_for_number(data, longest_prefix, numobj, lang, script=No
                 return name
             # Language not available for this prefix; try a less-specific (shorter) prefix.
     return U_EMPTY_STRING
+
+
+_live.watch(__name__)

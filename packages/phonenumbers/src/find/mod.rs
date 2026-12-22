@@ -11,7 +11,7 @@ use pyo3::types::PyString;
 use crate::chars;
 use crate::metadata::State;
 use crate::number::{integer, optional_string, string};
-use crate::stop::{Step, Stop};
+use crate::stop::{Step, Stop, check_original};
 use scan::Scan;
 use verify::Leniency;
 
@@ -81,9 +81,10 @@ impl Finder {
         tries: &Bound<'py, PyAny>,
         min_length: &Bound<'py, PyAny>,
     ) -> Step<Found<'py>> {
+        check_original()?;
         let index = usize::try_from(integer(index)?).map_err(|_| Stop::Decline)?;
         let state = State::current(py)?;
-        let region = optional_string(Some(region))?;
+        let region = optional_string(region)?;
         let leniency = Leniency::from_value(integer(leniency)?)?;
         let mut scan = Scan {
             py,

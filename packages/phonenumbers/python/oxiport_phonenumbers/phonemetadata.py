@@ -17,7 +17,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import threading
-from . import _core
+from . import _live
 from .util import UnicodeMixin, ImmutableMixin, mutating_method
 from .util import u, unicod, rpr, force_unicode
 
@@ -238,7 +238,7 @@ def _same_pattern(left, right):
     return (left.national_number_pattern == right.national_number_pattern)
 
 
-class PhoneMetadata(UnicodeMixin, ImmutableMixin):
+class PhoneMetadata(UnicodeMixin, ImmutableMixin, metaclass=_live.WatchedClass):
     """Class representing metadata for international telephone numbers for a region.
 
     This class is hand created based on phonemetadata.proto. Please refer to that file
@@ -259,19 +259,19 @@ class PhoneMetadata(UnicodeMixin, ImmutableMixin):
     # The corresponding value of the map is either:
     #   - a function which loads the region's metadata
     #   - None, to indicate that the metadata is already loaded
-    _region_available = {}  # ISO 3166-1 alpha 2 => function or None
+    _region_available = _live.Registry()  # ISO 3166-1 alpha 2 => function or None
     # Likewise for short number metadata.
-    _short_region_available = {}  # ISO 3166-1 alpha 2 => function or None
+    _short_region_available = _live.Registry()  # ISO 3166-1 alpha 2 => function or None
     # Likewise for non-geo country calling codes.
-    _country_code_available = {}  # country calling code (as int) => function or None
+    _country_code_available = _live.Registry()  # country calling code (as int) => function or None
 
-    _region_metadata = {}  # ISO 3166-1 alpha 2 => PhoneMetadata
-    _short_region_metadata = {}  # ISO 3166-1 alpha 2 => PhoneMetadata
+    _region_metadata = _live.Registry()  # ISO 3166-1 alpha 2 => PhoneMetadata
+    _short_region_metadata = _live.Registry()  # ISO 3166-1 alpha 2 => PhoneMetadata
     # A mapping from a country calling code for a non-geographical entity to
     # the PhoneMetadata for that country calling code. Examples of the country
     # calling codes include 800 (International Toll Free Service) and 808
     # (International Shared Cost Service).
-    _country_code_metadata = {}  # country calling code (as int) => PhoneMetadata
+    _country_code_metadata = _live.Registry()  # country calling code (as int) => PhoneMetadata
 
     @classmethod
     def metadata_for_region(kls, region_code, default=None):
@@ -316,17 +316,14 @@ class PhoneMetadata(UnicodeMixin, ImmutableMixin):
     @classmethod
     def register_region_loader(kls, region_code, loader):
         kls._region_available[region_code] = loader
-        _core.forget()
 
     @classmethod
     def register_short_region_loader(kls, region_code, loader):
         kls._short_region_available[region_code] = loader
-        _core.forget()
 
     @classmethod
     def register_nongeo_region_loader(kls, country_code, loader):
         kls._country_code_available[country_code] = loader
-        _core.forget()
 
     @classmethod
     def load_all(kls):
@@ -551,8 +548,6 @@ class PhoneMetadata(UnicodeMixin, ImmutableMixin):
                         raise Exception("Duplicate non-geo PhoneMetadata for %s (from %s:%s)" % (self.country_code, self.id, self.country_code))
                 else:
                     PhoneMetadata._country_code_metadata[self.country_code] = self
-                    if PhoneMetadata._country_code_available.get(self.country_code) is None:
-                        _core.forget()
             elif self.short_data:
                 if self.id in PhoneMetadata._short_region_metadata:
                     other = PhoneMetadata._short_region_metadata[self.id]
@@ -560,8 +555,6 @@ class PhoneMetadata(UnicodeMixin, ImmutableMixin):
                         raise Exception("Duplicate short PhoneMetadata for %s (from %s:%s)" % (self.id, self.id, self.country_code))
                 else:
                     PhoneMetadata._short_region_metadata[self.id] = self
-                    if PhoneMetadata._short_region_available.get(self.id) is None:
-                        _core.forget()
             else:
                 if self.id in PhoneMetadata._region_metadata:
                     other = PhoneMetadata._region_metadata[self.id]
@@ -569,8 +562,6 @@ class PhoneMetadata(UnicodeMixin, ImmutableMixin):
                         raise Exception("Duplicate PhoneMetadata for %s (from %s:%s)" % (self.id, self.id, self.country_code))
                 else:
                     PhoneMetadata._region_metadata[self.id] = self
-                    if PhoneMetadata._region_available.get(self.id) is None:
-                        _core.forget()
 
     def __eq__(self, other):
         if not isinstance(other, PhoneMetadata):
@@ -648,3 +639,7 @@ class PhoneMetadata(UnicodeMixin, ImmutableMixin):
             result += unicod(",\n    short_data=True")
         result += unicod(")")
         return result
+
+
+_live.watch_class(PhoneMetadata)
+_live.watch(__name__)

@@ -14,7 +14,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-OUTPUT = Path(__file__).parent.parent / "packages/phonenumbers/src/tables"
+PACKAGE = Path(__file__).parent.parent / "packages/phonenumbers"
+OUTPUT = PACKAGE / "src/tables"
 NO_LANGUAGE = 0xFF
 
 
@@ -79,6 +80,20 @@ def pack_names(data: dict[str, dict[str, str]]) -> bytes:
     )
 
 
+def write_parts(folder: str, function: str, size: int) -> None:
+    """Write modules like the original's data files, which hold 10,000 prefixes each."""
+    for number in range(-(-size // 10_000)):
+        text = f"""\"\"\"Part {number} of the prefixes, taken from the Rust core.\"\"\"
+
+from .. import _core, _live
+from ..util import u
+
+data = _live.part(_core.{function}(), {number})
+"""
+        path = PACKAGE / f"python/oxiport_phonenumbers/{folder}/data{number}.py"
+        path.write_text(text, encoding="utf-8", newline="\n")
+
+
 def main(source: str) -> None:
     sys.path.insert(0, source)
 
@@ -94,6 +109,9 @@ def main(source: str) -> None:
     for name, table in tables.items():
         (OUTPUT / f"{name}.bin").write_bytes(table)
         print(f"{name}: {len(table):,} bytes")
+    write_parts("geodata", "geocode_data", len(load("geodata", "GEOCODE_DATA")))
+    write_parts("carrierdata", "carrier_data", len(load("carrierdata", "CARRIER_DATA")))
+    write_parts("tzdata", "timezone_data", len(load("tzdata", "TIMEZONE_DATA")))
 
 
 if __name__ == "__main__":

@@ -1,10 +1,14 @@
 //! The ways to group the digits of a number.
 
-use std::sync::OnceLock;
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
 
 use pyo3::prelude::*;
+use pyo3::sync::PyOnceLock;
+use pyo3::types::{PyDict, PyList};
 
 use super::region::{regex, text};
+use super::state::forget;
 use crate::chars::is_punctuation;
 use crate::regex::{Regex, Template, substitute};
 use crate::stop::{Step, Stop};
@@ -16,6 +20,7 @@ pub struct Format {
     international: Template,
     national: Template,
     leading_digits: Vec<Regex>,
+    leading: Seen,
     /// Whether the rule for the national prefix does nothing but group the digits.
     pub rule_is_first_group: bool,
     /// Whether there is a rule for the national prefix.
@@ -29,17 +34,17 @@ impl Format {
         let format = text(object, "format")?.ok_or(Stop::Decline)?;
         let rule = text(object, "national_prefix_formatting_rule")?.filter(|rule| !rule.is_empty());
         let template = |text: &str| Template::new(text, pattern.groups).ok_or(Stop::Decline);
-        let leading: Vec<String> = object
-            .getattr("leading_digits_pattern")?
-            .extract()
-            .map_err(|_| Stop::Decline)?;
+        let patterns = object.getattr("leading_digits_pattern")?;
+        let leading = Seen::read(&patterns)?;
+        let patterns: Vec<String> = patterns.extract().map_err(|_| Stop::Decline)?;
         Ok(Self {
             international: template(&format)?,
             national: match &rule {
                 Some(rule) => template(&with_rule(&format, rule)?)?,
                 None => template(&format)?,
             },
-            leading_digits: leading
+            leading,
+            leading_digits: patterns
                 .iter()
                 .map(|text| regex(text))
                 .collect::<Step<_>>()?,
@@ -108,16 +113,71 @@ fn with_rule(format: &str, rule: &str) -> Step<String> {
     Ok(output)
 }
 
-/// Convert a list of `NumberFormat` objects.
-pub(super) fn read_formats(list: &Bound<'_, PyAny>) -> Step<Vec<Format>> {
-    list.try_iter()?
-        .map(|format| Format::read(&format?))
-        .collect()
+/// A list of a program, with what was in it when it was converted.
+#[derive(Debug)]
+struct Seen {
+    list: Py<PyList>,
+    items: Vec<Py<PyAny>>,
+}
+
+impl Seen {
+    fn read(list: &Bound<'_, PyAny>) -> Step<Self> {
+        let list = list.cast_exact::<PyList>().map_err(|_| Stop::Decline)?;
+        Ok(Self {
+            list: list.clone().unbind(),
+            items: list.iter().map(Bound::unbind).collect(),
+        })
+    }
+
+    /// Decline if the list has other items now, and convert it again at the next call.
+    fn check(&self, py: Python<'_>) -> Step<()> {
+        let list = self.list.bind(py);
+        if list.len() == self.items.len() && list.iter().zip(&self.items).all(|(a, b)| a.is(b)) {
+            return Ok(());
+        }
+        forget();
+        Err(Stop::Decline)
+    }
+}
+
+/// A list of `NumberFormat` objects.
+#[derive(Debug)]
+pub struct Formats {
+    seen: Seen,
+    formats: Vec<Format>,
+}
+
+impl Formats {
+    pub(super) fn read(list: &Bound<'_, PyAny>) -> Step<Self> {
+        let seen = Seen::read(list)?;
+        let formats = list.try_iter()?.map(|format| Format::read(&format?));
+        Ok(Self {
+            formats: formats.collect::<Step<_>>()?,
+            seen,
+        })
+    }
+
+    /// Whether there are no formats.
+    pub fn is_empty(&self) -> bool {
+        self.formats.is_empty()
+    }
+
+    /// The formats in their order.
+    pub fn iter(&self) -> impl Iterator<Item = &Format> {
+        self.formats.iter()
+    }
+
+    fn check(&self, py: Python<'_>) -> Step<()> {
+        self.seen.check(py)?;
+        self.iter().try_for_each(|format| format.leading.check(py))
+    }
 }
 
 /// The first format for a number.
-pub fn apply<'f>(formats: &'f [Format], number: &[u8]) -> Step<Option<&'f Format>> {
-    for format in formats {
+pub fn apply<'f>(py: Python<'_>, formats: &'f Formats, number: &[u8]) -> Step<Option<&'f Format>> {
+    formats.seen.check(py)?;
+    for format in formats.iter() {
+        format.leading.check(py)?;
         let starts = match format.leading_digits.last() {
             Some(pattern) => pattern.starts(number)?.is_some(),
             None => true,
@@ -130,24 +190,31 @@ pub fn apply<'f>(formats: &'f [Format], number: &[u8]) -> Step<Option<&'f Format
 }
 
 /// The other formats that people use for numbers of a country.
-pub fn alternate_formats(py: Python<'_>, country: i64) -> Step<&'static [Format]> {
-    static ALTERNATES: OnceLock<Vec<(i64, Vec<Format>)>> = OnceLock::new();
-    let all = match ALTERNATES.get() {
-        Some(all) => all,
-        None => {
-            let data = py
-                .import("oxiport_phonenumbers.data")?
-                .getattr("_ALT_NUMBER_FORMATS")?;
-            let mut found = Vec::new();
-            for pair in data.call_method0("items")?.try_iter()? {
-                let (country, formats): (i64, Bound<'_, PyAny>) = pair?.extract()?;
-                found.push((country, read_formats(&formats)?));
-            }
-            ALTERNATES.get_or_init(|| found)
-        }
+pub fn alternate_formats(py: Python<'_>, country: i64) -> Step<Option<Arc<Formats>>> {
+    static KNOWN: Mutex<BTreeMap<i64, Arc<Formats>>> = Mutex::new(BTreeMap::new());
+    static ALL: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
+    let matcher = "oxiport_phonenumbers.phonenumbermatcher";
+    let all = ALL.import(py, matcher, "_ALT_NUMBER_FORMATS")?;
+    let all = all.cast_exact::<PyDict>().map_err(|_| Stop::Decline)?;
+    let Some(list) = all.get_item(country)? else {
+        return Ok(None);
     };
-    Ok(all
-        .iter()
-        .find(|(code, _)| *code == country)
-        .map_or(&[], |(_, formats)| formats))
+    let known = KNOWN
+        .try_lock()
+        .map_err(|_| Stop::Decline)?
+        .get(&country)
+        .cloned();
+    if let Some(known) = known
+        && known.seen.list.is(&list)
+        && known.check(py).is_ok()
+    {
+        return Ok(Some(known));
+    }
+    let formats = Arc::new(Formats::read(&list)?);
+    let old = KNOWN
+        .try_lock()
+        .map_err(|_| Stop::Decline)?
+        .insert(country, formats.clone());
+    drop(old);
+    Ok(Some(formats))
 }

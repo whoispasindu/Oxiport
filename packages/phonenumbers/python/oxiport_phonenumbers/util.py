@@ -33,6 +33,7 @@ True
 "'\\\\''"
 """
 import sys
+from . import _core
 
 
 if sys.version_info >= (3, 0):  # pragma no cover
@@ -149,6 +150,18 @@ def force_unicode(s):
         return unicod(s)
 
 
+_unlocked = False
+
+
+def _note_change(name):
+    """Convert the metadata again after changes by a program that makes immutable objects mutable."""
+    global _unlocked
+    if name == "_mutable":
+        _unlocked = True
+    elif _unlocked:
+        _core.forget()
+
+
 class ImmutableMixin(object):
     """Mixin class to make objects of subclasses immutable"""
     _mutable = False
@@ -156,12 +169,14 @@ class ImmutableMixin(object):
     def __setattr__(self, name, value):
         if self._mutable or name == "_mutable":
             object.__setattr__(self, name, value)
+            _note_change(name)
         else:
             raise TypeError("Can't modify immutable instance")
 
     def __delattr__(self, name):
         if self._mutable:
             object.__delattr__(self, name)
+            _note_change(name)
         else:
             raise TypeError("Can't modify immutable instance")
 
@@ -170,12 +185,12 @@ def mutating_method(func):
     """Decorator for methods that are allowed to modify immutable objects"""
     def wrapper(self, *__args, **__kwargs):
         old_mutable = self._mutable
-        self._mutable = True
+        object.__setattr__(self, "_mutable", True)
         try:
             # Call the wrapped function
             return func(self, *__args, **__kwargs)
         finally:
-            self._mutable = old_mutable
+            object.__setattr__(self, "_mutable", old_mutable)
     return wrapper
 
 

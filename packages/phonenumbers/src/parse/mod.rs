@@ -55,7 +55,10 @@ pub fn parse(
             "The string supplied did not seem to be a phone number.",
         ));
     }
-    let known_region = region.is_some_and(|region| state.is_supported(region));
+    let known_region = match region {
+        Some(region) => state.is_supported(py, region)?,
+        None => false,
+    };
     if check_region && !known_region && !national.first().copied().is_some_and(is_plus) {
         return Err(Stop::Refuse(
             Refusal::InvalidCountryCode,
@@ -71,9 +74,12 @@ pub fn parse(
         extension,
         ..Number::default()
     };
-    let mut digits = prefix::strip_country_code(state, rest, metadata, &mut number)?;
+    let mut digits = prefix::strip_country_code(py, state, rest, metadata, &mut number)?;
     if number.country != 0 {
-        let main = state.country(number.country).ok_or(Stop::Decline)?.main()?;
+        let main = state
+            .country(py, number.country)?
+            .ok_or(Stop::Decline)?
+            .main()?;
         if Some(main) != region {
             metadata = state.region_or_country(py, number.country, main)?;
             metadata.ok_or(Stop::Decline)?;

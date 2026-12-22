@@ -21,6 +21,7 @@ with Java regular expression code.
 >>> m.end()
 1
 """
+from . import _live
 import re
 import sys
 
@@ -79,20 +80,9 @@ def re_compile(regex):
     return pattern
 
 
-class LazyPattern(object):
-    """A pattern that is compiled when it is first used"""
-    def __init__(self, regex, flags=0):
-        self._args = (regex, flags)
-
-    def __getattr__(self, name):
-        if name == "_pattern":
-            self._pattern = re.compile(*self._args)
-            return self._pattern
-        if name.startswith("__") or name == "_args":
-            raise AttributeError(name)
-        return getattr(self._pattern, name)
-
-
 if __name__ == '__main__':  # pragma no cover
     import doctest
     doctest.testmod()
+
+
+_live.watch(__name__)

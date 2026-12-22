@@ -270,11 +270,10 @@
       "upstreamTests": { "passed": 329, "total": 329 },
       "differences": [
         "Formatting a number while someone types it uses the original Python code, so it is not faster.",
-        "Writing a number in the E164 style gains little, because the original is already quick at it.",
-        "Importing the library itself takes about as long as before. Importing the place names is 23 times faster.",
-        "Changes that a program makes inside the metadata of a country are only noticed after a refresh. Other metadata and descriptions can be registered as before.",
-        "Functions such as parse are compiled, so they cannot be assigned to a class as methods.",
-        "__version__ describes the port. __upstream_version__ is the version it matches."
+        "Writing a number in the E164 style takes about as long as before, because the original is already quick at it.",
+        "Importing the library itself takes about as long as before. Importing the place names is 22 times faster.",
+        "Programs that replace functions or data inside the library get the original's results, at the original's speed for replaced functions.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
       ],
       "license": "Apache-2.0",
       "credit": "The API, the phone number data and the Python code come from phonenumbers by David Drysdale and contributors, a port of Google's libphonenumber."

@@ -12,7 +12,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-inflect](packages/inflect) | [inflect](https://github.com/jaraco/inflect) 7.6.0 | 273 of 273 pass | up to 32x |
 | [oxiport-json5](packages/json5) | [json5](https://github.com/dpranke/pyjson5) 0.17.3 | 79 of 79 pass | up to 3,822x |
 | [oxiport-num2words](packages/num2words) | [num2words](https://github.com/savoirfairelinux/num2words) 0.5.14 | 1,434 of 1,434 pass | up to 79x |
-| [oxiport-phonenumbers](packages/phonenumbers) | [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) 9.0.46 | 329 of 329 pass | up to 23x |
+| [oxiport-phonenumbers](packages/phonenumbers) | [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) 9.0.46 | 329 of 329 pass | up to 22x |
 | [oxiport-pyphen](packages/pyphen) | [Pyphen](https://github.com/Kozea/Pyphen) 0.19.0 | 17 of 17 pass | up to 22x |
 | [oxiport-pyspellchecker](packages/pyspellchecker) | [pyspellchecker](https://github.com/barrust/pyspellchecker) 0.9.1 | 59 of 59 pass | up to 104x |
 | [oxiport-sqlparse](packages/sqlparse) | [sqlparse](https://github.com/andialbrecht/sqlparse) 0.6.1 | 538 of 538 pass | up to 177x |

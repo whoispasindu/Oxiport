@@ -22,10 +22,9 @@ pub struct ShortNumbers<'s, 'py> {
     pub state: &'s State,
 }
 
-fn regions<'s>(state: &'s State, number: &Number) -> &'s [String] {
-    state
-        .country(number.country)
-        .map_or(&[], |country| &country.regions)
+fn regions<'s>(py: Python<'_>, state: &'s State, number: &Number) -> Step<&'s [String]> {
+    let country = state.country(py, number.country)?;
+    Ok(country.map_or(&[], |country| &country.regions))
 }
 
 fn matches(desc: Option<&Desc>, digits: &[u8]) -> Step<bool> {
@@ -39,7 +38,7 @@ fn is_possible(metadata: &Region, digits: &[u8]) -> Step<bool> {
 
 impl<'s> ShortNumbers<'s, '_> {
     fn metadata(&self, number: &Number, region: &str) -> Step<Option<&'s Region>> {
-        if !regions(self.state, number)
+        if !regions(self.py, self.state, number)?
             .iter()
             .any(|name| name == region)
         {
@@ -58,7 +57,7 @@ impl<'s> ShortNumbers<'s, '_> {
 
     /// Like `is_possible_short_number`.
     pub fn is_possible(&self, number: &Number) -> Step<bool> {
-        for region in regions(self.state, number) {
+        for region in regions(self.py, self.state, number)? {
             if self.is_possible_in(number, region)? {
                 return Ok(true);
             }
@@ -81,7 +80,7 @@ impl<'s> ShortNumbers<'s, '_> {
 
     /// Like `is_valid_short_number`.
     pub fn is_valid(&self, number: &Number) -> Step<bool> {
-        let regions = regions(self.state, number);
+        let regions = regions(self.py, self.state, number)?;
         let Some(region) = self.region_of(number, regions)? else {
             return Ok(false);
         };
@@ -133,7 +132,7 @@ impl<'s> ShortNumbers<'s, '_> {
 
     /// Like `expected_cost`.
     fn worst_cost(&self, number: &Number) -> Step<Cost> {
-        let regions = regions(self.state, number);
+        let regions = regions(self.py, self.state, number)?;
         if regions.is_empty() {
             return Ok(Cost::Unknown);
         }
@@ -164,7 +163,7 @@ impl<'s> ShortNumbers<'s, '_> {
 
     /// Like `is_carrier_specific`.
     pub fn is_carrier_specific(&self, number: &Number) -> Step<bool> {
-        let regions = regions(self.state, number);
+        let regions = regions(self.py, self.state, number)?;
         match self.region_of(number, regions)? {
             Some(region) => self.is_carrier_specific_in(number, region),
             None => Ok(false),

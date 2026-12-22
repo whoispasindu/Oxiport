@@ -87,7 +87,7 @@ fn compare(length: usize, lengths: &[i64], local: &[i64]) -> Step<Length> {
 
 /// Whether a number of a type is possible, going by its length.
 pub fn possible_length(py: Python<'_>, state: &State, number: &Number, kind: Kind) -> Step<Length> {
-    if state.country(number.country).is_none() {
+    if state.country(py, number.country)?.is_none() {
         return Ok(Length::InvalidCountryCode);
     }
     let metadata = state
@@ -138,7 +138,7 @@ fn locate<'s>(
     state: &'s State,
     number: &Number,
 ) -> Step<Option<(&'s str, Option<Kind>)>> {
-    let Some(country) = state.country(number.country) else {
+    let Some(country) = state.country(py, number.country)? else {
         return Ok(None);
     };
     if let [only] = country.regions.as_slice() {

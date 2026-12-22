@@ -29,37 +29,37 @@ geocoder.description_for_number(number, "en")
 
 | Operation | phonenumbers | oxiport | Speedup |
 | --- | ---: | ---: | ---: |
-| Parse an international number | 0.0102 ms | 0.00101 ms | 10x |
-| Parse a national number | 0.0117 ms | 0.00119 ms | 9.8x |
-| Check whether a number is valid | 0.0071 ms | 0.00048 ms | 14x |
-| Check whether a number is possible | 0.00071 ms | 0.00027 ms | 2.6x |
-| Find the type of a number | 0.0067 ms | 0.00048 ms | 13x |
-| Format as E164 | 0.00028 ms | 0.00021 ms | 1.3x |
-| Format as international | 0.00325 ms | 0.00092 ms | 3.5x |
-| Format as national | 0.00385 ms | 0.001 ms | 3.8x |
-| Compare two numbers written differently | 0.0254 ms | 0.00169 ms | 15x |
-| Find 200 numbers in a text | 7.12 ms | 1.23 ms | 5.7x |
-| Search 8,400 characters without numbers | 4.73 ms | 0.423 ms | 11x |
-| Format while typing 10 digits (Python code) | 0.0495 ms | 0.0481 ms | 1x |
-| Find the place of a number | 0.0113 ms | 0.00154 ms | 7.3x |
-| Find the carrier of a number | 0.0115 ms | 0.0015 ms | 7.6x |
-| Find the time zone of a number | 0.0079 ms | 0.00126 ms | 6.2x |
-| Start Python and import the library | 120 ms | 105 ms | 1.1x |
-| Start Python and import the geocoder | 2574 ms | 109 ms | 23x |
-| Start Python and import the carrier names | 302 ms | 108 ms | 2.7x |
+| Parse an international number | 0.0099 ms | 0.00105 ms | 9.4x |
+| Parse a national number | 0.0116 ms | 0.00123 ms | 9.4x |
+| Check whether a number is valid | 0.0071 ms | 0.00045 ms | 15x |
+| Check whether a number is possible | 0.00071 ms | 0.00024 ms | 2.9x |
+| Find the type of a number | 0.0068 ms | 0.00045 ms | 15x |
+| Format as E164 | 0.00028 ms | 0.00027 ms | 1x |
+| Format as international | 0.00325 ms | 0.00099 ms | 3.2x |
+| Format as national | 0.00395 ms | 0.00108 ms | 3.6x |
+| Compare two numbers written differently | 0.0253 ms | 0.00179 ms | 14x |
+| Find 200 numbers in a text | 7.13 ms | 1.36 ms | 5.2x |
+| Search 8,400 characters without numbers | 4.69 ms | 0.435 ms | 10x |
+| Format while typing 10 digits (Python code) | 0.0505 ms | 0.0488 ms | 1x |
+| Find the place of a number | 0.0113 ms | 0.00152 ms | 7.4x |
+| Find the carrier of a number | 0.0114 ms | 0.00148 ms | 7.7x |
+| Find the time zone of a number | 0.0079 ms | 0.00121 ms | 6.5x |
+| Start Python and import the library | 118 ms | 111 ms | 1x |
+| Start Python and import the geocoder | 2616 ms | 118 ms | 22x |
+| Start Python and import the carrier names | 314 ms | 114 ms | 2.7x |
 
 Measured on an Intel Core i5-13420H, Windows 11, CPython 3.12.15, phonenumbers 9.0.46, on Dec 22, 2026. Run
 `pytest bench` to measure it yourself. Both libraries ran on the same processor cores, and the table shows the lower of
 two runs. Starting Python alone takes about 50 ms.
 
-`AsYouTypeFormatter` still uses the original Python code, so it is not faster. Unusual input goes through the original
+`AsYouTypeFormatter` still uses the original Python code, so it is not faster, and neither is the E164 style. Unusual input goes through the original
 Python code at about its speed. COMPAT.md lists those cases.
 
 ## Compatibility
 
 All 329 upstream tests of phonenumbers 9.0.46 also pass here, unmodified. Random numbers and texts are also compared
-with the original on every change.
-[COMPAT.md](https://github.com/whoispasindu/Oxiport/blob/main/packages/phonenumbers/COMPAT.md) lists the known
+with the original on every change, and so are programs that change the library's data or replace its functions.
+[COMPAT.md](https://github.com/whoispasindu/Oxiport/blob/main/packages/phonenumbers/COMPAT.md) lists the few known
 differences.
 
 The phone number data is that of phonenumbers 9.0.46. Countries change their numbers often, so update when a new version

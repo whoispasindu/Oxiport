@@ -16,6 +16,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from . import _live
 from .util import UnicodeMixin, ImmutableMixin, mutating_method
 from .util import to_long, unicod, rpr, force_unicode, u
 
@@ -279,3 +280,6 @@ class FrozenPhoneNumber(PhoneNumber, ImmutableMixin):
             super(FrozenPhoneNumber, self).__init__(**args[0].__dict__)
         else:
             super(FrozenPhoneNumber, self).__init__(*args, **kwargs)
+
+
+_live.watch(__name__)

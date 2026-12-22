@@ -1,8 +1,9 @@
 //! The metadata of one region.
 
 use pyo3::prelude::*;
+use pyo3::types::PyTuple;
 
-use super::formats::{Format, read_formats};
+use super::formats::Formats;
 use crate::regex::{Regex, Template};
 use crate::stop::{Step, Stop};
 
@@ -64,7 +65,7 @@ impl Desc {
 }
 
 /// The metadata of one region or of a country code that belongs to no region.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct Region {
     pub country: Option<i64>,
     pub general: Option<Desc>,
@@ -94,8 +95,8 @@ pub struct Region {
     pub prefix_for_parsing: Option<Regex>,
     pub prefix_transform: Option<Template>,
     pub extension_prefix: Option<String>,
-    pub formats: Vec<Format>,
-    pub international_formats: Vec<Format>,
+    pub formats: Formats,
+    pub international_formats: Formats,
 }
 
 /// Read a text attribute; an empty text counts as None where the original treats both alike.
@@ -117,7 +118,11 @@ fn desc(metadata: &Bound<'_, PyAny>, name: &str) -> Step<Option<Desc>> {
     if object.is_none() {
         return Ok(None);
     }
-    let lengths = |name| object.getattr(name)?.extract().map_err(|_| Stop::Decline);
+    let lengths = |name| {
+        let lengths = object.getattr(name)?;
+        let lengths = lengths.cast_exact::<PyTuple>().map_err(|_| Stop::Decline)?;
+        lengths.extract().map_err(|_| Stop::Decline)
+    };
     let pattern = text(&object, "national_number_pattern")?.filter(|pattern| !pattern.is_empty());
     Ok(Some(Desc {
         pattern: pattern.as_deref().map(regex).transpose()?,
@@ -182,8 +187,8 @@ impl Region {
             prefix_for_parsing,
             prefix_transform,
             extension_prefix: text(object, "preferred_extn_prefix")?,
-            formats: read_formats(&object.getattr("number_format")?)?,
-            international_formats: read_formats(&object.getattr("intl_number_format")?)?,
+            formats: Formats::read(&object.getattr("number_format")?)?,
+            international_formats: Formats::read(&object.getattr("intl_number_format")?)?,
         })
     }
 

@@ -44,11 +44,8 @@ True
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import importlib
-import sys
-
-from ._accelerate import accelerate
-from .util import unicod, u, U_EMPTY_STRING
+from . import _core, _live
+from .util import prnt, unicod, u, U_EMPTY_STRING
 from .phonenumberutil import region_code_for_number, PhoneNumberType
 from .phonenumberutil import country_mobile_token, national_significant_number, number_type
 from .phonenumberutil import region_code_for_country_code, region_codes_for_country_code
@@ -57,15 +54,9 @@ from .phonenumberutil import is_number_type_geographical
 from .prefix import _prefix_description_for_number
 from .geodata import GEOCODE_LONGEST_PREFIX
 
-_LAZY = {'GEOCODE_DATA': '.geodata', 'LOCALE_DATA': '.geodata.locale'}
-_this = sys.modules[__name__]
-
-
-def __getattr__(name):
-    if name not in _LAZY:
-        raise AttributeError("module %r has no attribute %r" % (__name__, name))
-    value = globals()[name] = getattr(importlib.import_module(_LAZY[name], __package__), name)
-    return value
+_this = _live.make_lazy(__name__, GEOCODE_DATA=_core.geocode_data, LOCALE_DATA=_core.locale_data)
+_live.copy_replaced(__name__, __package__ + ".geodata", ["GEOCODE_DATA"])
+_live.copy_replaced(__name__, __package__ + ".geodata.locale", ["LOCALE_DATA"])
 
 
 __all__ = ['country_name_for_number', 'description_for_valid_number', 'description_for_number']
@@ -89,6 +80,9 @@ def country_name_for_number(numobj, lang, script=None, region=None):
 
     Returns a text description in the given language code, for the given phone
     number's region, or an empty string if no description is available."""
+    result = _core.country_name_for_number(numobj, lang, script, region)
+    if result is not NotImplemented:
+        return result
     region_codes = region_codes_for_country_code(numobj.country_code)
     if len(region_codes) == 1:
         return _region_display_name(region_codes[0], lang, script, region)
@@ -157,6 +151,9 @@ def description_for_valid_number(numobj, lang, script=None, region=None):
     Returns a text description in the given language code, for the given phone
     number, or an empty string if the number could come from multiple countries,
     or the country code is in fact invalid."""
+    result = _core.description_for_valid_number(numobj, lang, script, region)
+    if result is not NotImplemented:
+        return result
     number_region = region_code_for_number(numobj)
     if region is None or region == number_region:
         mobile_token = country_mobile_token(numobj.country_code)
@@ -211,6 +208,9 @@ def description_for_number(numobj, lang, script=None, region=None):
 
     Returns a text description in the given language code, for the given phone
     number, or an empty string if no description is available."""
+    result = _core.description_for_number(numobj, lang, script, region)
+    if result is not NotImplemented:
+        return result
     ntype = number_type(numobj)
     if ntype == PhoneNumberType.UNKNOWN:
         return ""
@@ -219,14 +219,9 @@ def description_for_number(numobj, lang, script=None, region=None):
     return description_for_valid_number(numobj, lang, script, region)
 
 
-accelerate(
-    globals(),
-    "country_name_for_number",
-    "description_for_number",
-    "description_for_valid_number",
-)
-
-
 if __name__ == '__main__':  # pragma no cover
     import doctest
     doctest.testmod()
+
+
+_live.watch(__name__, free=("GEOCODE_DATA", "LOCALE_DATA"))

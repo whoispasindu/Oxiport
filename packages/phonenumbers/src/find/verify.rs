@@ -78,14 +78,14 @@ impl Scan<'_, '_> {
         if number.source != Source::DefaultCountry {
             return Ok(true);
         }
-        let Some(country) = self.state.country(number.country) else {
+        let Some(country) = self.state.country(self.py, number.country)? else {
             return Ok(true);
         };
         let Some(metadata) = self.state.region(self.py, country.main()?)? else {
             return Ok(true);
         };
         let digits = number.national_significant();
-        match apply(&metadata.formats, &digits)? {
+        match apply(self.py, &metadata.formats, &digits)? {
             Some(format)
                 if format.has_rule && !format.prefix_is_optional && !format.rule_is_first_group =>
             {

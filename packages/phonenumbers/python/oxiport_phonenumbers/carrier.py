@@ -25,27 +25,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import importlib
-import sys
-
-from ._accelerate import accelerate
-from .util import u, U_EMPTY_STRING
+from . import _core, _live
+from .util import prnt, u, U_EMPTY_STRING
 from .phonenumberutil import PhoneNumberType, number_type
 from .phonenumberutil import region_code_for_number
 from .phonenumberutil import is_mobile_number_portable_region
 from .prefix import _prefix_description_for_number
 from .carrierdata import CARRIER_LONGEST_PREFIX
 
-_LAZY = {'CARRIER_DATA': '.carrierdata'}
-_this = sys.modules[__name__]
-
-
-def __getattr__(name):
-    if name not in _LAZY:
-        raise AttributeError("module %r has no attribute %r" % (__name__, name))
-    value = globals()[name] = getattr(importlib.import_module(_LAZY[name], __package__), name)
-    return value
-
+_this = _live.make_lazy(__name__, CARRIER_DATA=_core.carrier_data)
+_live.copy_replaced(__name__, __package__ + ".carrierdata", ["CARRIER_DATA"])
 
 
 __all__ = ['name_for_valid_number', 'name_for_number', 'safe_display_name']
@@ -76,6 +65,9 @@ def name_for_valid_number(numobj, lang, script=None, region=None):
     Returns a carrier name in the given language code, for the given phone
     number, or an empty string if no description is available.
     """
+    result = _core.name_for_valid_number(numobj, lang, script, region)
+    if result is not NotImplemented:
+        return result
     return _prefix_description_for_number(_this.CARRIER_DATA, CARRIER_LONGEST_PREFIX,
                                           numobj, lang, script, region)
 
@@ -103,6 +95,9 @@ def name_for_number(numobj, lang, script=None, region=None):
     Returns a carrier name in the given language code, for the given phone
     number, or an empty string if no description is available.
     """
+    result = _core.name_for_number(numobj, lang, script, region)
+    if result is not NotImplemented:
+        return result
     ntype = number_type(numobj)
     if _is_mobile(ntype):
         return name_for_valid_number(numobj, lang, script, region)
@@ -129,6 +124,9 @@ def safe_display_name(numobj, lang, script=None, region=None):
 
     Returns a carrier name that is safe to display to users, or the empty string.
     """
+    result = _core.safe_display_name(numobj, lang, script, region)
+    if result is not NotImplemented:
+        return result
     if is_mobile_number_portable_region(region_code_for_number(numobj)):
         return U_EMPTY_STRING
     return name_for_number(numobj, lang, script, region)
@@ -141,14 +139,9 @@ def _is_mobile(ntype):
             ntype == PhoneNumberType.PAGER)
 
 
-accelerate(
-    globals(),
-    "name_for_number",
-    "name_for_valid_number",
-    "safe_display_name",
-)
-
-
 if __name__ == '__main__':  # pragma no cover
     import doctest
     doctest.testmod()
+
+
+_live.watch(__name__, free=("CARRIER_DATA",))

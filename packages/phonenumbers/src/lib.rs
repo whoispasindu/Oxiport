@@ -54,7 +54,7 @@ mod _core {
     #[pymodule_export]
     use crate::names::{carrier_data, geocode_data, locale_data, timezone_data};
     #[pymodule_export]
-    use crate::stop::set_fallback;
+    use crate::stop::use_original;
 
     #[pymodule_init]
     fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {

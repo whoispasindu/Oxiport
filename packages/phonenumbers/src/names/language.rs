@@ -17,8 +17,8 @@ impl Language {
     /// Read the arguments `lang`, `script` and `region`.
     pub fn read(
         code: &Bound<'_, PyAny>,
-        script: Option<&Bound<'_, PyAny>>,
-        region: Option<&Bound<'_, PyAny>>,
+        script: &Bound<'_, PyAny>,
+        region: &Bound<'_, PyAny>,
     ) -> Step<Self> {
         Ok(Self {
             code: string(code)?,

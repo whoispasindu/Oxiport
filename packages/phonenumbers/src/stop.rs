@@ -1,10 +1,11 @@
 //! Why the Rust code gave up on an input, and what happens then.
 
-use pyo3::call::PyCallArgs;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use pyo3::IntoPyObjectExt;
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
-use pyo3::types::PyDict;
-use pyo3::{IntoPyObjectExt, intern};
+use pyo3::types::PyType;
 
 /// The error types of `NumberParseException`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,49 +37,49 @@ impl From<PyErr> for Stop {
     }
 }
 
+/// The message of an error that the original raises while it handles another one.
+pub const NOTHING_AFTER_PLUS: &str = "Could not interpret numbers after plus-sign.";
+
 impl Refusal {
-    fn error(self, py: Python<'_>, message: &str) -> PyResult<PyErr> {
-        static CLASS: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
+    /// The exception is made when Python raises it, so that it knows the one that a program was handling.
+    fn error(self, py: Python<'_>, message: &'static str) -> PyResult<PyErr> {
+        static CLASS: PyOnceLock<Py<PyType>> = PyOnceLock::new();
         let class = CLASS.import(
             py,
             "oxiport_phonenumbers.phonenumberutil",
             "NumberParseException",
         )?;
-        Ok(PyErr::from_value(class.call1((self as i32, message))?))
+        Ok(PyErr::from_type(class.clone(), (self as i32, message)))
     }
 }
 
-static PYTHON_CODE: PyOnceLock<Py<PyDict>> = PyOnceLock::new();
+static USE_ORIGINAL: AtomicBool = AtomicBool::new(false);
 
-/// Remember the Python function that handles what the Rust function of the same name declines.
+/// Leave everything to the original Python code, because a program replaced a part of the library.
 #[pyfunction]
-pub fn set_fallback(py: Python<'_>, name: &str, function: Bound<'_, PyAny>) -> PyResult<()> {
-    let functions = PYTHON_CODE.get_or_init(py, || PyDict::new(py).unbind());
-    functions.bind(py).set_item(name, function)
+pub fn use_original(always: bool) {
+    USE_ORIGINAL.store(always, Ordering::Relaxed);
 }
 
-/// Turn the result of a Rust function into its Python result, calling the original's code after a decline.
-pub fn finish<'py, T, A>(
+/// Give up at once if a program replaced a part of the library.
+pub fn check_original() -> Step<()> {
+    if USE_ORIGINAL.load(Ordering::Relaxed) {
+        return Err(Stop::Decline);
+    }
+    Ok(())
+}
+
+/// Give a result to Python. It is `NotImplemented` if the original Python code has to handle the input.
+pub fn answer<'py, T: IntoPyObjectExt<'py>>(
     py: Python<'py>,
-    result: Step<T>,
-    name: &str,
-    args: A,
-) -> PyResult<Bound<'py, PyAny>>
-where
-    T: IntoPyObjectExt<'py>,
-    A: PyCallArgs<'py>,
-{
-    match result {
+    work: impl FnOnce() -> Step<T>,
+) -> PyResult<Bound<'py, PyAny>> {
+    match check_original().and_then(|()| work()) {
         Ok(value) => value.into_bound_py_any(py),
         Err(Stop::Raise(error)) => Err(error),
-        Err(Stop::Refuse(kind, message)) => Err(kind.error(py, message)?),
-        Err(Stop::Decline) => {
-            let functions = PYTHON_CODE.get_or_init(py, || PyDict::new(py).unbind());
-            functions
-                .bind(py)
-                .as_any()
-                .call_method1(intern!(py, "__getitem__"), (name,))?
-                .call1(args)
+        Err(Stop::Refuse(kind, message)) if message != NOTHING_AFTER_PLUS => {
+            Err(kind.error(py, message)?)
         }
+        Err(_) => Ok(py.NotImplemented().into_bound(py)),
     }
 }

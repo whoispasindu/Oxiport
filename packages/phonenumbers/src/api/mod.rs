@@ -13,15 +13,9 @@ use crate::metadata::Kind;
 use crate::number::integer;
 use crate::stop::{Step, Stop};
 
-/// An argument of which only the truth matters, as in Python's `if`.
-pub struct Truth(bool);
-
-impl<'py> FromPyObject<'_, 'py> for Truth {
-    type Error = PyErr;
-
-    fn extract(value: Borrowed<'_, 'py, PyAny>) -> PyResult<Self> {
-        value.is_truthy().map(Self)
-    }
+/// Read an argument of which only the truth matters, as in Python's `if`.
+fn truth(value: &Bound<'_, PyAny>) -> Step<bool> {
+    value.is_truthy().map_err(|_| Stop::Decline)
 }
 
 /// Read an argument that has to be exactly a string, as characters.

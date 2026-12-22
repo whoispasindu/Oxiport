@@ -34,25 +34,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import importlib
-import sys
-
-from ._accelerate import accelerate
-from .util import u, U_PLUS
+from . import _core, _live
+from .util import prnt, u, U_PLUS
 from .phonenumberutil import PhoneNumberType, number_type
 from .phonenumberutil import PhoneNumberFormat, format_number
 from .phonenumberutil import is_number_type_geographical
 from .tzdata import TIMEZONE_LONGEST_PREFIX
 
-_LAZY = {'TIMEZONE_DATA': '.tzdata'}
-_this = sys.modules[__name__]
-
-
-def __getattr__(name):
-    if name not in _LAZY:
-        raise AttributeError("module %r has no attribute %r" % (__name__, name))
-    value = globals()[name] = getattr(importlib.import_module(_LAZY[name], __package__), name)
-    return value
+_this = _live.make_lazy(__name__, TIMEZONE_DATA=_core.timezone_data)
+_live.copy_replaced(__name__, __package__ + ".tzdata", ["TIMEZONE_DATA"])
 
 
 __all__ = ['UNKNOWN_TIMEZONE', 'time_zones_for_geographical_number', 'time_zones_for_number']
@@ -75,6 +65,9 @@ def time_zones_for_geographical_number(numobj):
     Returns a list of the corresponding time zones or a single element list
     with the default unknown time zone if no other time zone was found or if
     the number was invalid"""
+    result = _core.time_zones_for_geographical_number(numobj)
+    if result is not NotImplemented:
+        return result
     e164_num = format_number(numobj, PhoneNumberFormat.E164)
     if not e164_num.startswith(U_PLUS):  # pragma no cover
         # Can only hit this arm if there's an internal error in the rest of
@@ -95,6 +88,9 @@ def time_zones_for_number(numobj):
     numobj -- a valid phone number for which we want to get the time zones to which it belongs
     Returns a list of the corresponding time zones or a single element list with the default
     unknown time zone if no other time zone was found or if the number was invalid"""
+    result = _core.time_zones_for_number(numobj)
+    if result is not NotImplemented:
+        return result
     ntype = number_type(numobj)
     if ntype == PhoneNumberType.UNKNOWN:
         return _UNKNOWN_TIME_ZONE_LIST
@@ -117,13 +113,9 @@ def _country_level_time_zones_for_number(numobj):
     return _UNKNOWN_TIME_ZONE_LIST
 
 
-accelerate(
-    globals(),
-    "time_zones_for_geographical_number",
-    "time_zones_for_number",
-)
-
-
 if __name__ == '__main__':  # pragma no cover
     import doctest
     doctest.testmod()
+
+
+_live.watch(__name__, free=("TIMEZONE_DATA",))

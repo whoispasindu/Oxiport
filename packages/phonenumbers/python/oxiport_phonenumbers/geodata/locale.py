@@ -1,10 +1,6 @@
 """The names of the regions, which are unpacked from the Rust core when a program asks for them."""
 
-from .. import _core
+from .. import _core, _live
+from ..util import u
 
-
-def __getattr__(name):
-    if name != "LOCALE_DATA":
-        raise AttributeError("module %r has no attribute %r" % (__name__, name))
-    value = globals()[name] = _core.locale_data()
-    return value
+_live.make_lazy(__name__, LOCALE_DATA=_core.locale_data)

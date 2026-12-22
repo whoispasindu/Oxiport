@@ -19,7 +19,7 @@ Note most commercial short numbers are not handled here, but by phonenumberutil.
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from .util import U_EMPTY_STRING, prnt
-from ._accelerate import accelerate
+from . import _core, _live
 from .phonemetadata import PhoneMetadata
 from .phonenumberutil import _extract_possible_number, _PLUS_CHARS_PATTERN
 from .phonenumberutil import normalize_digits_only, region_codes_for_country_code
@@ -75,6 +75,9 @@ def is_possible_short_number_for_region(short_numobj, region_dialing_from):
 
     Return whether the number is a possible short number.
     """
+    result = _core.is_possible_short_number_for_region(short_numobj, region_dialing_from)
+    if result is not NotImplemented:
+        return result
     if not _region_dialing_from_matches_number(short_numobj, region_dialing_from):
         return False
     metadata = PhoneMetadata.short_metadata_for_region(region_dialing_from)
@@ -96,6 +99,9 @@ def is_possible_short_number(numobj):
 
     Return whether the number is a possible short number.
     """
+    result = _core.is_possible_short_number(numobj)
+    if result is not NotImplemented:
+        return result
     region_codes = region_codes_for_country_code(numobj.country_code)
     short_number_len = len(national_significant_number(numobj))
 
@@ -120,6 +126,9 @@ def is_valid_short_number_for_region(short_numobj, region_dialing_from):
 
     Return whether the short number matches a valid pattern
     """
+    result = _core.is_valid_short_number_for_region(short_numobj, region_dialing_from)
+    if result is not NotImplemented:
+        return result
     if not _region_dialing_from_matches_number(short_numobj, region_dialing_from):
         return False
     metadata = PhoneMetadata.short_metadata_for_region(region_dialing_from)
@@ -148,6 +157,9 @@ def is_valid_short_number(numobj):
 
     Return whether the short number matches a valid pattern
     """
+    result = _core.is_valid_short_number(numobj)
+    if result is not NotImplemented:
+        return result
     region_codes = region_codes_for_country_code(numobj.country_code)
     region_code = _region_code_for_short_number_from_region_list(numobj, region_codes)
     if len(region_codes) > 1 and region_code is not None:
@@ -180,6 +192,9 @@ def expected_cost_for_region(short_numobj, region_dialing_from):
     number. Returns UNKNOWN_COST if the number does not match a cost
     category. Note that an invalid number may match any cost category.
     """
+    result = _core.expected_cost_for_region(short_numobj, region_dialing_from)
+    if result is not NotImplemented:
+        return result
     if not _region_dialing_from_matches_number(short_numobj, region_dialing_from):
         return ShortNumberCost.UNKNOWN_COST
     # Note that region_dialing_from may be None, in which case metadata will also be None.
@@ -234,6 +249,9 @@ def expected_cost(numobj):
     Return the highest expected cost category of the short number in the
     region(s) with the given country calling code
     """
+    result = _core.expected_cost(numobj)
+    if result is not NotImplemented:
+        return result
     region_codes = region_codes_for_country_code(numobj.country_code)
     if len(region_codes) == 0:
         return ShortNumberCost.UNKNOWN_COST
@@ -342,6 +360,9 @@ def connects_to_emergency_number(number, region_code):
     Returns whether the number might be used to connect to an emergency
     service in the given region.
     """
+    result = _core.connects_to_emergency_number(number, region_code)
+    if result is not NotImplemented:
+        return result
     return _matches_emergency_number_helper(number, region_code, True)  # Allows prefix match
 
 
@@ -361,6 +382,9 @@ def is_emergency_number(number, region_code):
     Returns if the number exactly matches an emergency services number in the
     given region.
     """
+    result = _core.is_emergency_number(number, region_code)
+    if result is not NotImplemented:
+        return result
     return _matches_emergency_number_helper(number, region_code, False)  # Doesn't allow prefix match
 
 
@@ -397,6 +421,9 @@ def is_carrier_specific(numobj):
     Returns whether the short number is carrier-specific, assuming the input
     was a valid short number.
     """
+    result = _core.is_carrier_specific(numobj)
+    if result is not NotImplemented:
+        return result
     region_codes = region_codes_for_country_code(numobj.country_code)
     region_code = _region_code_for_short_number_from_region_list(numobj, region_codes)
     national_number = national_significant_number(numobj)
@@ -421,6 +448,9 @@ def is_carrier_specific_for_region(numobj, region_dialing_from):
     Returns whether the short number is carrier-specific, assuming the input
     was a valid short number.
     """
+    result = _core.is_carrier_specific_for_region(numobj, region_dialing_from)
+    if result is not NotImplemented:
+        return result
     if not _region_dialing_from_matches_number(numobj, region_dialing_from):
         return False
     national_number = national_significant_number(numobj)
@@ -446,6 +476,9 @@ def is_sms_service_for_region(numobj, region_dialing_from):
     Returns whether the short number is an SMS service in the provided region,
     assuming the input was a valid short number.
     """
+    result = _core.is_sms_service_for_region(numobj, region_dialing_from)
+    if result is not NotImplemented:
+        return result
     if not _region_dialing_from_matches_number(numobj, region_dialing_from):
         return False
     metadata = PhoneMetadata.short_metadata_for_region(region_dialing_from)
@@ -463,17 +496,4 @@ def _matches_possible_number_and_national_number(number, number_desc):
     return _match_national_number(number, number_desc, False)
 
 
-accelerate(
-    globals(),
-    "connects_to_emergency_number",
-    "expected_cost",
-    "expected_cost_for_region",
-    "is_carrier_specific",
-    "is_carrier_specific_for_region",
-    "is_emergency_number",
-    "is_possible_short_number",
-    "is_possible_short_number_for_region",
-    "is_sms_service_for_region",
-    "is_valid_short_number",
-    "is_valid_short_number_for_region",
-)
+_live.watch(__name__)

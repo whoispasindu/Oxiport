@@ -74,7 +74,7 @@ PhoneNumberMatch [51,62) 703-4800500
 #                                                   -- jwz 1997-08-12
 
 # Data class definitions
-from ._core import __version__
+from ._core import __version__ as __oxiport_version__
 from .phonenumber import PhoneNumber, CountryCodeSource, FrozenPhoneNumber
 from .phonemetadata import REGION_CODE_FOR_NON_GEO_ENTITY, NumberFormat, PhoneNumberDesc, PhoneMetadata
 # Functionality
@@ -148,7 +148,7 @@ from .re_util import enable_pattern_cache
 
 # Version number is taken from the upstream libphonenumber version
 # together with an indication of the version of the Python-specific code.
-__upstream_version__ = "9.0.46"
+__version__ = "9.0.46"
 
 __all__ = ['PhoneNumber', 'CountryCodeSource', 'FrozenPhoneNumber',
            'REGION_CODE_FOR_NON_GEO_ENTITY', 'NumberFormat', 'PhoneNumberDesc', 'PhoneMetadata',

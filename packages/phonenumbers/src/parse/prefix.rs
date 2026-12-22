@@ -1,48 +1,51 @@
 //! Prefixes for other countries, country codes and national prefixes.
 
+use pyo3::prelude::*;
+
 use super::normalize::{digits_only, normalize};
 use crate::chars::is_plus;
 use crate::check::{Length, test_length};
 use crate::metadata::{Kind, Region, State};
 use crate::number::{Number, Source};
 use crate::regex::Regex;
-use crate::stop::{Refusal, Step, Stop};
+use crate::stop::{NOTHING_AFTER_PLUS, Refusal, Step, Stop};
 
 const MAX_COUNTRY_CODE_LENGTH: usize = 3;
 
 /// The country code at the start of the digits and its length, like `_extract_country_code`.
-pub fn country_code(state: &State, digits: &[u8]) -> Option<(i64, usize)> {
+pub fn country_code(py: Python<'_>, state: &State, digits: &[u8]) -> Step<Option<(i64, usize)>> {
     if digits.first() == Some(&b'0') {
-        return None;
+        return Ok(None);
     }
     let mut code = 0;
     for (position, digit) in digits.iter().take(MAX_COUNTRY_CODE_LENGTH).enumerate() {
         code = code * 10 + i64::from(digit - b'0');
-        if state.country(code).is_some() {
-            return Some((code, position + 1));
+        if state.country(py, code)?.is_some() {
+            return Ok(Some((code, position + 1)));
         }
     }
-    None
+    Ok(None)
 }
 
 /// Take the country code off a number and store it, trying again without a plus sign if that fails.
 pub fn strip_country_code(
+    py: Python<'_>,
     state: &State,
     text: &[char],
     metadata: Option<&Region>,
     number: &mut Number,
 ) -> Step<Vec<u8>> {
-    match strip_once(state, text, metadata, number) {
+    match strip_once(py, state, text, metadata, number) {
         Err(Stop::Refuse(Refusal::InvalidCountryCode, _))
             if text.first().copied().is_some_and(is_plus) =>
         {
             let pluses = text.iter().take_while(|&&c| is_plus(c)).count();
             let rest = text.get(pluses..).unwrap_or_default();
-            let digits = strip_once(state, rest, metadata, number)?;
+            let digits = strip_once(py, state, rest, metadata, number)?;
             if number.country == 0 {
                 return Err(Stop::Refuse(
                     Refusal::InvalidCountryCode,
-                    "Could not interpret numbers after plus-sign.",
+                    NOTHING_AFTER_PLUS,
                 ));
             }
             Ok(digits)
@@ -53,6 +56,7 @@ pub fn strip_country_code(
 
 /// Like `_maybe_extract_country_code`: the country stays 0 if there is no country code.
 fn strip_once(
+    py: Python<'_>,
     state: &State,
     text: &[char],
     metadata: Option<&Region>,
@@ -71,7 +75,7 @@ fn strip_once(
                 "Phone number had an IDD, but after this was not long enough to be a viable phone number.",
             ));
         }
-        let (code, length) = country_code(state, &digits).ok_or(Stop::Refuse(
+        let (code, length) = country_code(py, state, &digits)?.ok_or(Stop::Refuse(
             Refusal::InvalidCountryCode,
             "Country calling code supplied was not recognised.",
         ))?;

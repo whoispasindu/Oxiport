@@ -1,7 +1,7 @@
 //! The metadata of all regions, converted from the Python objects of the package.
 //!
-//! Programs can swap the dictionaries that hold the metadata, as the original's own tests do. Every call checks that
-//! they are still the ones that were converted, and starts again if not.
+//! Programs can change the metadata, as the original's own tests do. The Python side then calls `forget`, and lists and
+//! public dictionaries are compared with what was converted each time they are used.
 
 mod formats;
 mod region;

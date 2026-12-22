@@ -96,11 +96,11 @@ pub fn string(value: &Bound<'_, PyAny>) -> Step<String> {
 }
 
 /// Read an argument that has to be exactly a string or None.
-pub fn optional_string(value: Option<&Bound<'_, PyAny>>) -> Step<Option<String>> {
-    value
-        .filter(|value| !value.is_none())
-        .map(string)
-        .transpose()
+pub fn optional_string(value: &Bound<'_, PyAny>) -> Step<Option<String>> {
+    if value.is_none() {
+        return Ok(None);
+    }
+    string(value).map(Some)
 }
 
 fn truth(value: &Bound<'_, PyAny>) -> Step<bool> {
@@ -150,7 +150,7 @@ impl Number {
     pub fn read_with_extension(object: &Bound<'_, PyAny>) -> Step<Self> {
         let extension = attribute(object, intern!(object.py(), "extension"))?;
         Ok(Self {
-            extension: optional_string(Some(&extension))?,
+            extension: optional_string(&extension)?,
             ..Self::read(object)?
         })
     }
@@ -192,9 +192,14 @@ impl Number {
         &self,
         py: Python<'py>,
         raw: Option<&Bound<'py, PyAny>>,
-    ) -> PyResult<Bound<'py, PyAny>> {
+    ) -> Step<Bound<'py, PyAny>> {
         static CLASS: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
+        static INIT: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
         let class = CLASS.import(py, "oxiport_phonenumbers.phonenumber", "PhoneNumber")?;
+        let init = class.getattr(intern!(py, "__init__"))?;
+        if !init.is(INIT.get_or_init(py, || init.clone().unbind())) {
+            return Err(Stop::Decline);
+        }
         let object = class.call_method1(intern!(py, "__new__"), (class,))?;
         object.setattr(intern!(py, "country_code"), self.country)?;
         object.setattr(intern!(py, "national_number"), self.national)?;

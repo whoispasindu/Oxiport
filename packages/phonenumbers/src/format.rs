@@ -37,25 +37,30 @@ pub fn format(py: Python<'_>, state: &State, number: &Number, style: Style) -> S
         return Ok(number.e164());
     }
     let digits = number.national_significant();
-    if state.country(number.country).is_none() {
+    if state.country(py, number.country)?.is_none() {
         return Ok(digits.as_str().to_owned());
     }
     let metadata = state
         .main_region(py, number.country)?
         .ok_or(Stop::Decline)?;
-    let mut output = format_national(&digits, metadata, style)?;
+    let mut output = format_national(py, &digits, metadata, style)?;
     push_extension(&mut output, number, metadata, style);
     Ok(with_country_code(number.country, style, &output))
 }
 
 /// Group the digits of a national number, like `_format_nsn`.
-pub fn format_national(digits: &[u8], metadata: &Region, style: Style) -> Step<String> {
+pub fn format_national(
+    py: Python<'_>,
+    digits: &[u8],
+    metadata: &Region,
+    style: Style,
+) -> Step<String> {
     let formats = if metadata.international_formats.is_empty() || style == Style::National {
         &metadata.formats
     } else {
         &metadata.international_formats
     };
-    match apply(formats, digits)? {
+    match apply(py, formats, digits)? {
         Some(format) => group(format, digits, style),
         None => Ok(String::from_utf8_lossy(digits).into_owned()),
     }
@@ -97,12 +102,12 @@ pub fn format_from_abroad(
     number: &Number,
     from: &str,
 ) -> Step<String> {
-    if !state.is_supported(from) {
+    if !state.is_supported(py, from)? {
         return format(py, state, number, Style::International);
     }
     let digits = number.national_significant();
     let country = number.country;
-    let Some(regions) = state.country(country) else {
+    let Some(regions) = state.country(py, country)? else {
         return Ok(digits.as_str().to_owned());
     };
     let own = state
@@ -120,7 +125,7 @@ pub fn format_from_abroad(
         return Err(Stop::Decline);
     }
     let metadata = state.main_region(py, country)?.ok_or(Stop::Decline)?;
-    let mut output = format_national(&digits, metadata, Style::International)?;
+    let mut output = format_national(py, &digits, metadata, Style::International)?;
     push_extension(&mut output, number, metadata, Style::International);
     Ok(match own.dialling_prefix.as_deref() {
         Some(prefix) if !prefix.is_empty() => format!("{prefix} {country} {output}"),

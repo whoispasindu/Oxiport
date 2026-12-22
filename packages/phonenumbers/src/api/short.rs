@@ -6,7 +6,7 @@ use super::characters;
 use crate::metadata::State;
 use crate::number::{Number, string};
 use crate::short::ShortNumbers;
-use crate::stop::finish;
+use crate::stop::answer;
 
 macro_rules! for_number {
     ($(#[$doc:meta] $name:ident => $method:ident;)*) => {$(
@@ -17,7 +17,7 @@ macro_rules! for_number {
                 let state = State::current(py)?;
                 ShortNumbers { py, state: &state }.$method(&Number::read(numobj)?)
             };
-            finish(py, find(), stringify!($name), (numobj,))
+            answer(py, find)
         }
     )*};
 }
@@ -36,7 +36,7 @@ macro_rules! for_region {
                 let number = Number::read($number)?;
                 ShortNumbers { py, state: &state }.$method(&number, &string(region_dialing_from)?)
             };
-            finish(py, find(), stringify!($name), ($number, region_dialing_from))
+            answer(py, find)
         }
     )*};
 }
@@ -56,7 +56,7 @@ macro_rules! for_text {
                 let region = string(region_code)?;
                 ShortNumbers { py, state: &state }.is_emergency(&text, &region, $start_is_enough)
             };
-            finish(py, find(), stringify!($name), (number, region_code))
+            answer(py, find)
         }
     )*};
 }

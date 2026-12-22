@@ -6,34 +6,25 @@ use crate::check::{kind_of, region_of};
 use crate::metadata::{Kind, State};
 use crate::names::{self, Language};
 use crate::number::Number;
-use crate::stop::{Step, finish};
-
-type Args<'a, 'py> = (
-    &'a Bound<'py, PyAny>,
-    &'a Bound<'py, PyAny>,
-    Option<&'a Bound<'py, PyAny>>,
-    Option<&'a Bound<'py, PyAny>>,
-);
+use crate::stop::{Step, answer};
 
 macro_rules! in_language {
     ($(#[$doc:meta] $name:ident => $function:path;)*) => {$(
         #[$doc]
         #[pyfunction]
-        #[pyo3(signature = (numobj, lang, script=None, region=None))]
         pub fn $name<'py>(
             py: Python<'py>,
             numobj: &Bound<'py, PyAny>,
             lang: &Bound<'py, PyAny>,
-            script: Option<&Bound<'py, PyAny>>,
-            region: Option<&Bound<'py, PyAny>>,
+            script: &Bound<'py, PyAny>,
+            region: &Bound<'py, PyAny>,
         ) -> PyResult<Bound<'py, PyAny>> {
-            let args: Args<'_, 'py> = (numobj, lang, script, region);
             let find = || {
                 let language = Language::read(lang, script, region)?;
                 let number = Number::read(numobj)?;
                 $function(py, &*State::current(py)?, &number, &language)
             };
-            finish(py, find(), stringify!($name), args)
+            answer(py, find)
         }
     )*};
 }
@@ -105,7 +96,7 @@ pub fn time_zones_for_geographical_number<'py>(
     numobj: &Bound<'py, PyAny>,
 ) -> PyResult<Bound<'py, PyAny>> {
     let find = || names::time_zones_of_geographical(py, &Number::read(numobj)?);
-    finish(py, find(), "time_zones_for_geographical_number", (numobj,))
+    answer(py, find)
 }
 
 /// Get the time zones of a phone number.
@@ -118,5 +109,5 @@ pub fn time_zones_for_number<'py>(
         let number = Number::read(numobj)?;
         names::time_zones(py, &*State::current(py)?, &number)
     };
-    finish(py, find(), "time_zones_for_number", (numobj,))
+    answer(py, find)
 }

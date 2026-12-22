@@ -9,7 +9,7 @@ use crate::compare::{self, Match};
 use crate::format::{self, Style};
 use crate::metadata::{Kind, State};
 use crate::number::{Number, integer, optional_string, string};
-use crate::stop::{Step, Stop, finish};
+use crate::stop::{Step, Stop, answer};
 
 /// Write a phone number in one of the styles of `PhoneNumberFormat`.
 #[pyfunction]
@@ -31,7 +31,7 @@ pub fn format_number<'py>(
         let number = Number::read_with_extension(numobj)?;
         format::format(py, &*State::current(py)?, &number, style)
     };
-    finish(py, write(), "format_number", (numobj, num_format))
+    answer(py, write)
 }
 
 /// Write a phone number for dialling from another region.
@@ -46,8 +46,7 @@ pub fn format_out_of_country_calling_number<'py>(
         let from = string(region_calling_from)?;
         format::format_from_abroad(py, &*State::current(py)?, &number, &from)
     };
-    let args = (numobj, region_calling_from);
-    finish(py, write(), "format_out_of_country_calling_number", args)
+    answer(py, write)
 }
 
 /// Get the national number with its leading zeros.
@@ -56,9 +55,9 @@ pub fn national_significant_number<'py>(
     py: Python<'py>,
     numobj: &Bound<'py, PyAny>,
 ) -> PyResult<Bound<'py, PyAny>> {
-    let digits =
-        Number::read(numobj).map(|number| number.national_significant().as_str().to_owned());
-    finish(py, digits, "national_significant_number", (numobj,))
+    answer(py, || {
+        Number::read(numobj).map(|number| number.national_significant().as_str().to_owned())
+    })
 }
 
 /// Get the type of a valid phone number.
@@ -71,7 +70,7 @@ pub fn number_type<'py>(
         let number = Number::read(numobj)?;
         Ok(check::kind_of(py, &*State::current(py)?, &number)? as i32)
     };
-    finish(py, find(), "number_type", (numobj,))
+    answer(py, find)
 }
 
 /// Get the region where a phone number is from.
@@ -85,7 +84,7 @@ pub fn region_code_for_number<'py>(
         let state = State::current(py)?;
         Ok(check::region_of(py, &state, &number)?.map(str::to_owned))
     };
-    finish(py, find(), "region_code_for_number", (numobj,))
+    answer(py, find)
 }
 
 /// Check whether a phone number matches a valid pattern.
@@ -98,7 +97,7 @@ pub fn is_valid_number<'py>(
         let number = Number::read(numobj)?;
         check::is_valid(py, &*State::current(py)?, &number)
     };
-    finish(py, check(), "is_valid_number", (numobj,))
+    answer(py, check)
 }
 
 /// Check whether a phone number is valid for a region.
@@ -110,13 +109,12 @@ pub fn is_valid_number_for_region<'py>(
 ) -> PyResult<Bound<'py, PyAny>> {
     let check = || {
         let number = Number::read(numobj)?;
-        match optional_string(Some(region_code))? {
+        match optional_string(region_code)? {
             Some(region) => check::is_valid_in(py, &*State::current(py)?, &number, &region),
             None => Ok(false),
         }
     };
-    let args = (numobj, region_code);
-    finish(py, check(), "is_valid_number_for_region", args)
+    answer(py, check)
 }
 
 fn length(
@@ -135,8 +133,9 @@ pub fn is_possible_number<'py>(
     py: Python<'py>,
     numobj: &Bound<'py, PyAny>,
 ) -> PyResult<Bound<'py, PyAny>> {
-    let result = length(py, numobj, None).map(check::Length::is_possible);
-    finish(py, result, "is_possible_number", (numobj,))
+    answer(py, || {
+        length(py, numobj, None).map(check::Length::is_possible)
+    })
 }
 
 /// Check whether a number is possible for a type.
@@ -146,9 +145,9 @@ pub fn is_possible_number_for_type<'py>(
     numobj: &Bound<'py, PyAny>,
     numtype: &Bound<'py, PyAny>,
 ) -> PyResult<Bound<'py, PyAny>> {
-    let result = length(py, numobj, Some(numtype)).map(check::Length::is_possible);
-    let args = (numobj, numtype);
-    finish(py, result, "is_possible_number_for_type", args)
+    answer(py, || {
+        length(py, numobj, Some(numtype)).map(check::Length::is_possible)
+    })
 }
 
 /// Check whether a number is possible, with the reason as a `ValidationResult`.
@@ -157,8 +156,7 @@ pub fn is_possible_number_with_reason<'py>(
     py: Python<'py>,
     numobj: &Bound<'py, PyAny>,
 ) -> PyResult<Bound<'py, PyAny>> {
-    let result = length(py, numobj, None).map(|length| length as i32);
-    finish(py, result, "is_possible_number_with_reason", (numobj,))
+    answer(py, || length(py, numobj, None).map(|length| length as i32))
 }
 
 /// Check whether a number is possible for a type, with the reason as a `ValidationResult`.
@@ -168,9 +166,9 @@ pub fn is_possible_number_for_type_with_reason<'py>(
     numobj: &Bound<'py, PyAny>,
     numtype: &Bound<'py, PyAny>,
 ) -> PyResult<Bound<'py, PyAny>> {
-    let result = length(py, numobj, Some(numtype)).map(|length| length as i32);
-    let args = (numobj, numtype);
-    finish(py, result, "is_possible_number_for_type_with_reason", args)
+    answer(py, || {
+        length(py, numobj, Some(numtype)).map(|length| length as i32)
+    })
 }
 
 /// Check whether a phone number belongs to a place.
@@ -184,7 +182,7 @@ pub fn is_number_geographical<'py>(
         let kind = check::kind_of(py, &*State::current(py)?, &number)?;
         Ok(check::is_geographical(kind, number.country))
     };
-    finish(py, check(), "is_number_geographical", (numobj,))
+    answer(py, check)
 }
 
 /// Check whether a number can be dialled from other countries.
@@ -197,7 +195,7 @@ pub fn can_be_internationally_dialled<'py>(
         let number = Number::read(numobj)?;
         check::is_reachable(py, &*State::current(py)?, &number)
     };
-    finish(py, check(), "can_be_internationally_dialled", (numobj,))
+    answer(py, check)
 }
 
 /// Compare two phone numbers, given as `PhoneNumber` objects or as strings.
@@ -219,6 +217,5 @@ pub fn is_number_match<'py>(
             (false, false) => compare::texts(py, &state, &characters(num1)?, &characters(num2)?),
         }
     };
-    let result = compare().map(|found| found as i32);
-    finish(py, result, "is_number_match", (num1, num2))
+    answer(py, || compare().map(|found| found as i32))
 }

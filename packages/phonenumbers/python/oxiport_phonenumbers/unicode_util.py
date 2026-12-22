@@ -72,6 +72,7 @@ True
 >>> str(hash(b3))  # doctest: +ELLIPSIS
 '...'
 """
+from . import _live
 import bisect
 import unicodedata
 
@@ -412,3 +413,6 @@ def digit(uni_char, default_value=None):
 if __name__ == '__main__':  # pragma no cover
     import doctest
     doctest.testmod()
+
+
+_live.watch(__name__)

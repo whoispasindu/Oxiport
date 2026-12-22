@@ -54,7 +54,7 @@ pub fn country_name<'py>(
     language: &str,
 ) -> Step<Bound<'py, PyAny>> {
     let regions = state
-        .country(number.country)
+        .country(py, number.country)?
         .map_or(&[][..], |country| &country.regions);
     let mut valid = UNKNOWN_REGION;
     if let [only] = regions {
@@ -90,7 +90,7 @@ pub fn description_of_valid<'py>(
     let digits = number.national_significant();
     let found = match digits.strip_prefix(b"9") {
         Some(rest) if number.country == ARGENTINA => {
-            let main = state.country(ARGENTINA).ok_or(Stop::Decline)?.main()?;
+            let main = state.country(py, ARGENTINA)?.ok_or(Stop::Decline)?.main()?;
             let language = Language {
                 region: Some(main.to_owned()),
                 ..language.clone()

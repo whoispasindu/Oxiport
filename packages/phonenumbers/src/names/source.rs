@@ -1,7 +1,6 @@
 //! Where descriptions come from: the packed tables, or dictionaries that a program put in their place.
 
 use std::sync::LazyLock;
-use std::sync::atomic::{AtomicBool, Ordering};
 
 use pyo3::intern;
 use pyo3::prelude::*;
@@ -27,8 +26,8 @@ pub struct Data {
     name: &'static str,
     longest: &'static str,
     globals: PyOnceLock<Py<PyDict>>,
-    /// Whether a program has the dictionary, so that it can change it.
-    shared: AtomicBool,
+    /// The dictionary, once a program has it and can change it.
+    shared: PyOnceLock<Py<PyDict>>,
 }
 
 /// The places of the geocoder.
@@ -38,7 +37,7 @@ pub static PLACES: Data = Data {
     name: "GEOCODE_DATA",
     longest: "GEOCODE_LONGEST_PREFIX",
     globals: PyOnceLock::new(),
-    shared: AtomicBool::new(false),
+    shared: PyOnceLock::new(),
 };
 
 /// The carriers.
@@ -48,7 +47,7 @@ pub static CARRIERS: Data = Data {
     name: "CARRIER_DATA",
     longest: "CARRIER_LONGEST_PREFIX",
     globals: PyOnceLock::new(),
-    shared: AtomicBool::new(false),
+    shared: PyOnceLock::new(),
 };
 
 /// The time zones.
@@ -58,10 +57,10 @@ pub static TIME_ZONES: Data = Data {
     name: "TIMEZONE_DATA",
     longest: "TIMEZONE_LONGEST_PREFIX",
     globals: PyOnceLock::new(),
-    shared: AtomicBool::new(false),
+    shared: PyOnceLock::new(),
 };
 
-static NAMES_SHARED: AtomicBool = AtomicBool::new(false);
+static NAMES_SHARED: PyOnceLock<Py<PyDict>> = PyOnceLock::new();
 
 /// The data that is in use now.
 pub enum Source<'py> {
@@ -89,12 +88,10 @@ impl Data {
         let longest = globals.get_item(self.longest)?.ok_or(Stop::Decline)?;
         let longest = usize::try_from(integer(&longest)?).map_err(|_| Stop::Decline)?;
         let own = globals.get_item(self.name)?;
-        if own.is_none() && !self.shared.load(Ordering::Relaxed) {
-            return Ok((Source::Table(self.table), longest));
-        }
-        let own = match own {
-            Some(own) => own,
-            None => py.import(self.module)?.getattr(self.name)?,
+        let own = match (own, self.shared.get(py)) {
+            (Some(own), _) => own,
+            (None, Some(shared)) => shared.bind(py).clone().into_any(),
+            (None, None) => return Ok((Source::Table(self.table), longest)),
         };
         let own = own.cast_into_exact::<PyDict>().map_err(|_| Stop::Decline)?;
         Ok((Source::Dictionary(own), longest))
@@ -106,13 +103,19 @@ impl Data {
         py: Python<'py>,
         value: impl Fn(Entry) -> PyResult<Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyDict>> {
+        if let Some(shared) = self.shared.get(py) {
+            return Ok(shared.bind(py).clone());
+        }
         let data = PyDict::new(py);
         for position in 0..self.table.len() {
             let entry = self.table.entry(self.table.entry_number(position));
             data.set_item(self.table.prefix(position).to_string(), value(entry)?)?;
         }
-        self.shared.store(true, Ordering::Relaxed);
-        Ok(data)
+        Ok(self
+            .shared
+            .get_or_init(py, || data.unbind())
+            .bind(py)
+            .clone())
     }
 }
 
@@ -193,6 +196,9 @@ pub fn timezone_data(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
 /// Build `LOCALE_DATA`.
 #[pyfunction]
 pub fn locale_data(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
+    if let Some(shared) = NAMES_SHARED.get(py) {
+        return Ok(shared.bind(py).clone());
+    }
     let data = PyDict::new(py);
     for (region, texts) in NAMES.all() {
         let names = PyDict::new(py);
@@ -201,8 +207,10 @@ pub fn locale_data(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
         }
         data.set_item(region, names)?;
     }
-    NAMES_SHARED.store(true, Ordering::Relaxed);
-    Ok(data)
+    Ok(NAMES_SHARED
+        .get_or_init(py, || data.unbind())
+        .bind(py)
+        .clone())
 }
 
 /// The name of a region in a language, like `_region_display_name`.
@@ -210,12 +218,10 @@ pub fn region_name(py: Python<'_>, region: &str, language: &str) -> Step<String>
     let find = |language: &str| -> Step<Option<String>> {
         let globals = PLACES.globals(py)?;
         let own = globals.get_item(intern!(py, "LOCALE_DATA"))?;
-        if own.is_none() && !NAMES_SHARED.load(Ordering::Relaxed) {
-            return Ok(NAMES.get(region, language).map(str::to_owned));
-        }
-        let own = match own {
-            Some(own) => own,
-            None => py.import(PLACES.module)?.getattr("LOCALE_DATA")?,
+        let own = match (own, NAMES_SHARED.get(py)) {
+            (Some(own), _) => own,
+            (None, Some(shared)) => shared.bind(py).clone().into_any(),
+            (None, None) => return Ok(NAMES.get(region, language).map(str::to_owned)),
         };
         let own = own.cast_exact::<PyDict>().map_err(|_| Stop::Decline)?;
         let Some(names) = own.get_item(region)? else {

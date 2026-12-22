@@ -91,7 +91,7 @@ pub fn number_and_text(py: Python<'_>, state: &State, one: &Number, text: &[char
         if let Some(two) = with_code(py, state, text)? {
             return Ok(numbers(one, &two));
         }
-        let Some(country) = state.country(one.country) else {
+        let Some(country) = state.country(py, one.country)? else {
             return Ok(numbers(one, &parse(py, state, text, None, false)?));
         };
         let two = parse(py, state, text, Some(country.main()?), true)?;

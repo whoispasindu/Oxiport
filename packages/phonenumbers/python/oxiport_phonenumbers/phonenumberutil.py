@@ -29,9 +29,8 @@ import sys
 import re
 
 from .re_util import fullmatch   # Extra regexp function; see README
-from .re_util import re_compile, LazyPattern
-from . import _core
-from ._accelerate import accelerate
+from .re_util import re_compile
+from . import _core, _live
 from .util import UnicodeMixin, u, unicod, prnt, to_long
 from .util import U_EMPTY_STRING, U_SPACE, U_DASH, U_TILDE, U_ZERO, U_SEMICOLON
 from .unicode_util import digit as unicode_digit
@@ -389,11 +388,15 @@ _RFC3966_DOMAINNAME_PATTERN = re.compile(_RFC3966_DOMAINNAME)
 
 # Regexp of all known extension prefixes used by different regions followed by
 # 1 or more valid digits, for use when parsing.
-_EXTN_PATTERN = LazyPattern(u("(?:") + _EXTN_PATTERNS_FOR_PARSING + u(")$"), _REGEX_FLAGS)
 
 # We append optionally the extension pattern to the end here, as a valid phone
 # number may have an extension prefix appended, followed by 1 or more digits.
-_VALID_PHONE_NUMBER_PATTERN = LazyPattern(_VALID_PHONE_NUMBER + u("(?:") + _EXTN_PATTERNS_FOR_PARSING + u(")?"), _REGEX_FLAGS)
+_this = _live.make_lazy(
+    __name__,
+    _EXTN_PATTERN=lambda: re.compile(u("(?:") + _EXTN_PATTERNS_FOR_PARSING + u(")$"), _REGEX_FLAGS),
+    _VALID_PHONE_NUMBER_PATTERN=lambda: re.compile(
+        _VALID_PHONE_NUMBER + u("(?:") + _EXTN_PATTERNS_FOR_PARSING + u(")?"), _REGEX_FLAGS),
+)
 
 # We use a non-capturing group because Python's re.split() returns any capturing
 # groups interspersed with the other results (unlike Java's Pattern.split()).
@@ -699,7 +702,7 @@ def _is_viable_phone_number(number):
     """
     if len(number) < _MIN_LENGTH_FOR_NSN:
         return False
-    match = fullmatch(_VALID_PHONE_NUMBER_PATTERN, number)
+    match = fullmatch(_this._VALID_PHONE_NUMBER_PATTERN, number)
     return bool(match)
 
 
@@ -742,6 +745,9 @@ def normalize_digits_only(number, keep_non_digits=False):
 
     Returns the normalized string version of the phone number.
     """
+    result = _core.normalize_digits_only(number, keep_non_digits)
+    if result is not NotImplemented:
+        return result
     number = unicod(number)
     number_length = len(number)
     normalized_digits = U_EMPTY_STRING
@@ -765,12 +771,18 @@ def normalize_diallable_chars_only(number):
 
     Returns the normalized string version of the phone number.
     """
+    result = _core.normalize_diallable_chars_only(number)
+    if result is not NotImplemented:
+        return result
     return _normalize_helper(number, _DIALLABLE_CHAR_MAPPINGS, True)
 
 
 def convert_alpha_characters_in_number(number):
     """Convert alpha chars in a number to their respective digits on a keypad,
     but retains existing formatting."""
+    result = _core.convert_alpha_characters_in_number(number)
+    if result is not NotImplemented:
+        return result
     return _normalize_helper(number, _ALPHA_PHONE_MAPPINGS, False)
 
 
@@ -1051,6 +1063,9 @@ def is_number_geographical(numobj):
     actually in use.
     country_code -- the country calling code for which we want the mobile token
     """
+    result = _core.is_number_geographical(numobj)
+    if result is not NotImplemented:
+        return result
     return is_number_type_geographical(number_type(numobj), numobj.country_code)
 
 
@@ -1098,6 +1113,9 @@ def format_number(numobj, num_format):
 
     Returns the formatted phone number.
     """
+    result = _core.format_number(numobj, num_format)
+    if result is not NotImplemented:
+        return result
     if numobj.national_number == 0:
         # Unparseable numbers that kept their raw input just use that, unless default country was
         # specified and the format is E164. In that case, we prepend the raw input with the country
@@ -1410,6 +1428,9 @@ def format_out_of_country_calling_number(numobj, region_calling_from):
 
     Returns the formatted phone number
     """
+    result = _core.format_out_of_country_calling_number(numobj, region_calling_from)
+    if result is not NotImplemented:
+        return result
     if not _is_valid_region_code(region_calling_from):
         return format_number(numobj, PhoneNumberFormat.INTERNATIONAL)
     country_code = numobj.country_code
@@ -1731,6 +1752,9 @@ def national_significant_number(numobj):
     Returns the national significant number of the PhoneNumber object passed
     in.
     """
+    result = _core.national_significant_number(numobj)
+    if result is not NotImplemented:
+        return result
     # If leading zero(s) have been set, we prefix this now. Note this is not a
     # national prefix.
     national_number = U_EMPTY_STRING
@@ -2044,6 +2068,9 @@ def number_type(numobj):
     Returns the type of the phone number, as a PhoneNumberType value;
     returns PhoneNumberType.UNKNOWN if it is invalid.
     """
+    result = _core.number_type(numobj)
+    if result is not NotImplemented:
+        return result
     region_code = region_code_for_number(numobj)
     metadata = PhoneMetadata.metadata_for_region_or_calling_code(numobj.country_code, region_code)
     if metadata is None:
@@ -2119,6 +2146,9 @@ def is_valid_number(numobj):
 
     Returns a boolean that indicates whether the number is of a valid pattern.
     """
+    result = _core.is_valid_number(numobj)
+    if result is not NotImplemented:
+        return result
     region_code = region_code_for_number(numobj)
     return is_valid_number_for_region(numobj, region_code)
 
@@ -2145,6 +2175,9 @@ def is_valid_number_for_region(numobj, region_code):
 
     Returns a boolean that indicates whether the number is of a valid pattern.
     """
+    result = _core.is_valid_number_for_region(numobj, region_code)
+    if result is not NotImplemented:
+        return result
     country_code = numobj.country_code
     if region_code is None:
         return False
@@ -2173,6 +2206,9 @@ def region_code_for_number(numobj):
     matches this calling code.
 
     """
+    result = _core.region_code_for_number(numobj)
+    if result is not NotImplemented:
+        return result
     country_code = numobj.country_code
     regions = COUNTRY_CODE_TO_REGION_CODE.get(country_code, None)
     if regions is None:
@@ -2337,6 +2373,9 @@ def is_alpha_number(number):
 
     Returns True if the number is a valid vanity number
     """
+    result = _core.is_alpha_number(number)
+    if result is not NotImplemented:
+        return result
     if len(number) > _MAX_INPUT_STRING_LENGTH:
         # Too long to parse, so can't be a valid number; also avoids quadratic
         # time in _maybe_strip_extension() for long runs of separators.
@@ -2365,6 +2404,9 @@ def is_possible_number(numobj):
     Returns True if the number is possible
 
     """
+    result = _core.is_possible_number(numobj)
+    if result is not NotImplemented:
+        return result
     result = is_possible_number_with_reason(numobj)
     return (result == ValidationResult.IS_POSSIBLE or
             result == ValidationResult.IS_POSSIBLE_LOCAL_ONLY)
@@ -2388,6 +2430,9 @@ def is_possible_number_for_type(numobj, numtype):
     Returns True if the number is possible
 
     """
+    result = _core.is_possible_number_for_type(numobj, numtype)
+    if result is not NotImplemented:
+        return result
     result = is_possible_number_for_type_with_reason(numobj, numtype)
     return (result == ValidationResult.IS_POSSIBLE or
             result == ValidationResult.IS_POSSIBLE_LOCAL_ONLY)
@@ -2467,6 +2512,9 @@ def _test_number_length(national_number, metadata, numtype=PhoneNumberType.UNKNO
 
 def is_possible_number_with_reason(numobj):
     """See documentation for is_possible_number_for_type_with_reason"""
+    result = _core.is_possible_number_with_reason(numobj)
+    if result is not NotImplemented:
+        return result
     return is_possible_number_for_type_with_reason(numobj, PhoneNumberType.UNKNOWN)
 
 
@@ -2510,6 +2558,9 @@ def is_possible_number_for_type_with_reason(numobj, numtype):
     Returns a value from ValidationResult which indicates whether the number
     is possible
     """
+    result = _core.is_possible_number_for_type_with_reason(numobj, numtype)
+    if result is not NotImplemented:
+        return result
     national_number = national_significant_number(numobj)
     country_code = numobj.country_code
     # Note: For regions that share a country calling code, like NANPA numbers,
@@ -2553,6 +2604,9 @@ def is_possible_number_string(number, region_dialing_from):
 
     Returns True if the number is possible
     """
+    result = _core.is_possible_number_string(number, region_dialing_from)
+    if result is not NotImplemented:
+        return result
     try:
         return is_possible_number(parse(number, region_dialing_from))
     except NumberParseException:
@@ -2850,7 +2904,7 @@ def _maybe_strip_extension(number):
      - the phone extension (or "" or not present)
      - the number before the extension.
     """
-    match = _EXTN_PATTERN.search(number)
+    match = _this._EXTN_PATTERN.search(number)
     # If we find a potential extension, and the number preceding this is a
     # viable number, we assume it is an extension.
     if match and _is_viable_phone_number(number[:match.start()]):
@@ -2953,6 +3007,9 @@ def parse(number, region=None, keep_raw_input=False,
     (does not start with +).
 
     """
+    result = _core.parse(number, region, keep_raw_input, numobj, _check_region)
+    if result is not NotImplemented:
+        return result
     if numobj is None:
         numobj = PhoneNumber()
     if number is None:
@@ -3302,6 +3359,9 @@ def is_number_match(num1, num2):
        specified, and the other does not.
      - NO_MATCH otherwise.
      """
+    result = _core.is_number_match(num1, num2)
+    if result is not NotImplemented:
+        return result
     if isinstance(num1, PhoneNumber) and isinstance(num2, PhoneNumber):
         return _is_number_match_OO(num1, num2)
     elif isinstance(num1, PhoneNumber):
@@ -3325,6 +3385,9 @@ def can_be_internationally_dialled(numobj):
     numobj -- the phone number objectfor which we want to know whether it is
               diallable from outside the region.
     """
+    result = _core.can_be_internationally_dialled(numobj)
+    if result is not NotImplemented:
+        return result
     metadata = PhoneMetadata.metadata_for_region(region_code_for_number(numobj), None)
     if metadata is None:
         # Note numbers belonging to non-geographical entities (e.g. +800
@@ -3416,26 +3479,4 @@ def _match(number, pattern, allow_prefix_match):
             return allow_prefix_match
 
 
-accelerate(
-    globals(),
-    "convert_alpha_characters_in_number",
-    "is_alpha_number",
-    "is_possible_number_string",
-    "normalize_diallable_chars_only",
-    "normalize_digits_only",
-    "parse",
-    "can_be_internationally_dialled",
-    "format_number",
-    "format_out_of_country_calling_number",
-    "is_number_geographical",
-    "is_number_match",
-    "is_possible_number",
-    "is_possible_number_for_type",
-    "is_possible_number_for_type_with_reason",
-    "is_possible_number_with_reason",
-    "is_valid_number",
-    "is_valid_number_for_region",
-    "national_significant_number",
-    "number_type",
-    "region_code_for_number",
-)
+_live.watch(__name__)

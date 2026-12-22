@@ -25,10 +25,16 @@ impl Scan<'_, '_> {
             .state
             .main_region(self.py, number.country)?
             .ok_or(Stop::Decline)?;
-        if fits(&format_national(&digits, metadata, Style::Rfc3966)?)? {
+        if fits(&format_national(
+            self.py,
+            &digits,
+            metadata,
+            Style::Rfc3966,
+        )?)? {
             return Ok(true);
         }
-        for format in alternate_formats(self.py, number.country)? {
+        let alternates = alternate_formats(self.py, number.country)?;
+        for format in alternates.iter().flat_map(|formats| formats.iter()) {
             if format.allows_start(&digits)? && fits(&format.group_with_dashes(&digits)?)? {
                 return Ok(true);
             }
@@ -64,7 +70,10 @@ impl Scan<'_, '_> {
     }
 
     fn has_national_prefix_in_metadata(&self, number: &Number) -> Step<bool> {
-        let country = self.state.country(number.country).ok_or(Stop::Decline)?;
+        let country = self
+            .state
+            .country(self.py, number.country)?
+            .ok_or(Stop::Decline)?;
         let metadata = self.state.region(self.py, country.main()?)?;
         Ok(metadata
             .and_then(|metadata| metadata.national_prefix.as_ref())

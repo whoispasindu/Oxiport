@@ -23,10 +23,15 @@ TEXT = "Call 650-253-0000 or +44 20 7031 3000 x12, not on 3/10/2011."
 ONLY_RUST = """
 import oxiport_phonenumbers as p
 from oxiport_phonenumbers import _core, carrier, geocoder, timezone
-def refuse(*args):
-    raise AssertionError(args)
-for name in dir(_core):
-    _core.set_fallback(name, refuse)
+def only_rust(function):
+    def call(*args):
+        result = function(*args)
+        assert result is not NotImplemented, (function, args)
+        return result
+    return call
+for name in p.__all__ + geocoder.__all__ + carrier.__all__ + timezone.__all__:
+    if hasattr(_core, name):
+        setattr(_core, name, only_rust(getattr(_core, name)))
 """
 
 
@@ -36,8 +41,8 @@ def run(code: str) -> str:
 
 
 def test_version():
-    assert phonenumbers.__version__ == version("oxiport-phonenumbers")
-    assert phonenumbers.__upstream_version__ == "9.0.46"
+    assert phonenumbers.__version__ == "9.0.46"
+    assert phonenumbers.__oxiport_version__ == version("oxiport-phonenumbers")
 
 
 @pytest.mark.parametrize(

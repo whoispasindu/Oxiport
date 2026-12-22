@@ -1,12 +1,8 @@
 """The carriers, which are unpacked from the Rust core when a program asks for them."""
 
-from .. import _core
+from .. import _core, _live
+from ..util import u
 
 CARRIER_LONGEST_PREFIX = 9
 
-
-def __getattr__(name):
-    if name != "CARRIER_DATA":
-        raise AttributeError("module %r has no attribute %r" % (__name__, name))
-    value = globals()[name] = _core.carrier_data()
-    return value
+_live.make_lazy(__name__, CARRIER_DATA=_core.carrier_data, **_live.submodules(__name__, "data", range(3)))
