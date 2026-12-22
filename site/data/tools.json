@@ -370,7 +370,7 @@
       "does": "Repair garbled Unicode text",
       "status": "built",
       "package": "oxiport-ftfy",
-      "published": false,
+      "published": true,
       "pitch": "Repairs text that was decoded with the wrong encoding, such as schÃ¶n instead of schön, and cleans up HTML entities, curly quotes and odd characters. The original checks every line with large regular expressions. The port looks at each character once in Rust and gives exactly the same text and explanations.",
       "swap": {
         "before": "import ftfy",
