@@ -335,8 +335,34 @@
       "license": "MIT",
       "credit": "The API and the Python code come from tabulate by Sergey Astanin and contributors."
     },
+    {
+      "id": "xmltodict",
+      "replaces": "xmltodict",
+      "original": "https://github.com/martinblech/xmltodict",
+      "originalVersion": "1.1.1",
+      "does": "Turn XML into dictionaries and back",
+      "status": "built",
+      "package": "oxiport-xmltodict",
+      "published": false,
+      "pitch": "Reads XML into plain Python dictionaries and writes dictionaries as XML. The original calls Python code for every tag and every piece of text. The port does this work in Rust and gives exactly the same dictionaries, documents and error messages.",
+      "swap": {
+        "before": "import xmltodict",
+        "after": "import oxiport_xmltodict as xmltodict"
+      },
+      "example": ["xmltodict.parse('<order id=\"7\"><item>spam</item><item>eggs</item></order>')"],
+      "output": "{'order': {'@id': '7', 'item': ['spam', 'eggs']}}",
+      "upstreamTests": { "passed": 329, "total": 329 },
+      "differences": [
+        "Reading gains less when your own functions are called for every element, because these still run in Python.",
+        "Big files read item by item, compressed files and generators use the original Python code, which keeps memory use low.",
+        "Dictionaries with other kinds of objects, such as datetime, are written by the original Python code.",
+        "Programs that replace functions of the library get the original's results, at the original's speed.",
+        "__oxiport_version__ is the version of the port. The original has no __version__."
+      ],
+      "license": "MIT",
+      "credit": "The API and the Python code come from xmltodict by Martin Blech and contributors."
+    },
     { "id": "humanize", "replaces": "humanize", "original": "https://pypi.org/project/humanize/", "does": "Write numbers, dates and sizes the way people say them", "status": "planned" },
-    { "id": "xmltodict", "replaces": "xmltodict", "original": "https://pypi.org/project/xmltodict/", "does": "Turn XML into dictionaries and back", "status": "planned" },
     { "id": "tldextract", "replaces": "tldextract", "original": "https://pypi.org/project/tldextract/", "does": "Split a URL into subdomain, domain and suffix", "status": "planned" },
     { "id": "chardet", "replaces": "chardet", "original": "https://pypi.org/project/chardet/", "does": "Guess the text encoding of raw bytes", "status": "planned" },
     { "id": "ftfy", "replaces": "ftfy", "original": "https://pypi.org/project/ftfy/", "does": "Repair garbled Unicode text", "status": "planned" },
