@@ -139,9 +139,8 @@ def test_error_in_a_function() -> None:
     assert list(tokens) == []
 
 
-@pytest.mark.parametrize("stack_size", [0, 512 * 1024])
 @pytest.mark.parametrize("base", [RegexLexer, ExtendedRegexLexer])
-def test_lexers_inside_themselves(base: Any, stack_size: int) -> None:
+def test_lexers_inside_themselves(base: Any) -> None:
     def again(lexer: Any, match: Any, context: Any = None) -> Any:
         yield from lexer.get_tokens_unprocessed(match.group())
 
@@ -154,15 +153,36 @@ def test_lexers_inside_themselves(base: Any, stack_size: int) -> None:
         except RecursionError as error:
             errors.append(error)
 
-    before = threading.stack_size(stack_size)
-    try:
-        for action in (again, using(this)):
-            thread = threading.Thread(target=lex, args=(action,))
-            thread.start()
-            thread.join()
-    finally:
-        threading.stack_size(before)
+    for action in (again, using(this)):
+        thread = threading.Thread(target=lex, args=(action,))
+        thread.start()
+        thread.join()
     assert len(errors) == 2
+
+
+@pytest.mark.parametrize("base", ["RegexLexer", "ExtendedRegexLexer"])
+def test_lexers_inside_themselves_need_little_stack(base: str) -> None:
+    """The recursion limit is low, because 1000 calls in Python can overflow a small stack without the port."""
+    script = (
+        "import sys, threading\n"
+        "from oxiport_pygments.lexer import ExtendedRegexLexer, RegexLexer\n"
+        "def again(lexer, match, context=None):\n"
+        "    yield from lexer.get_tokens_unprocessed(match.group())\n"
+        f"class Endless({base}):\n"
+        "    tokens = {'root': [(r'.+', again)]}\n"
+        "def lex():\n"
+        "    try:\n"
+        "        list(Endless().get_tokens('abc'))\n"
+        "    except RecursionError:\n"
+        "        print('stopped')\n"
+        "Endless()\n"
+        "threading.stack_size(256 * 1024)\n"
+        "thread = threading.Thread(target=lex)\n"
+        "sys.setrecursionlimit(100)\n"
+        "thread.start()\n"
+        "thread.join()\n"
+    )
+    assert run_python(script).stdout == "stopped\n"
 
 
 def test_embedded_lexer_in_a_context() -> None:
