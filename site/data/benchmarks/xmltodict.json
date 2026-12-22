@@ -1,0 +1,22 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "xmltodict 1.1.1",
+  "date": "2026-12-22",
+  "note": "Median times, the lower of two runs. The document has 1,000 items with 4 elements each, 97 KB in all. Starting Python alone takes about 50 ms of the start measurement.",
+  "results": [
+    { "name": "Read a document with 2 elements", "original_ms": 0.0121, "port_ms": 0.0032, "speedup": 3 },
+    { "name": "Read 1,000 items", "original_ms": 7.76, "port_ms": 0.781, "speedup": 9 },
+    { "name": "Read 1,000 items, indented", "original_ms": 8.81, "port_ms": 1.04, "speedup": 8 },
+    { "name": "Read 1,000 items from a binary file object", "original_ms": 7.86, "port_ms": 0.794, "speedup": 9 },
+    { "name": "Read 1,000 items with namespaces", "original_ms": 3.03, "port_ms": 0.801, "speedup": 3 },
+    { "name": "Read item by item with a callback", "original_ms": 7.54, "port_ms": 2.98, "speedup": 2 },
+    { "name": "Read with a postprocessor", "original_ms": 8.36, "port_ms": 3.72, "speedup": 2 },
+    { "name": "Read item by item from a file object", "original_ms": 7.64, "port_ms": 7.69, "speedup": 1 },
+    { "name": "Write a document with 2 elements", "original_ms": 0.0082, "port_ms": 0.0042, "speedup": 1.9 },
+    { "name": "Write 1,000 items", "original_ms": 14.6, "port_ms": 0.543, "speedup": 26 },
+    { "name": "Write 1,000 items, indented", "original_ms": 16.1, "port_ms": 0.584, "speedup": 27 },
+    { "name": "Write with a preprocessor", "original_ms": 14.8, "port_ms": 15.1, "speedup": 1 },
+    { "name": "Start Python and import the library", "original_ms": 176, "port_ms": 179, "speedup": 1 }
+  ]
+}

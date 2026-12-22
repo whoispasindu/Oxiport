@@ -16,7 +16,7 @@ export const request = html`<section id="request" class="band bg-panel">
       <input type="hidden" name="title" value="Request: " />
       <label class="field" for="request-library">
         Python library
-        <input id="request-library" name="library" required maxlength="100" autocomplete="off" placeholder="e.g. humanize" />
+        <input id="request-library" name="library" required maxlength="100" autocomplete="off" placeholder="e.g. chardet" />
       </label>
       <label class="field" for="request-reason">
         What is slow?

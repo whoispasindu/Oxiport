@@ -20,6 +20,7 @@ extend-exclude = [
     "packages/pygments/python/oxiport_pygments",
     "packages/sqlparse/python/oxiport_sqlparse",
     "packages/tabulate/python/oxiport_tabulate/__init__.py",
+    "packages/xmltodict/python/oxiport_xmltodict/__init__.py",
 ]
 
 [tool.ruff.lint]

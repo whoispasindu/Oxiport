@@ -18,6 +18,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-pyspellchecker](packages/pyspellchecker) | [pyspellchecker](https://github.com/barrust/pyspellchecker) 0.9.1 | 59 of 59 pass | up to 104x |
 | [oxiport-sqlparse](packages/sqlparse) | [sqlparse](https://github.com/andialbrecht/sqlparse) 0.6.1 | 538 of 538 pass | up to 184x |
 | [oxiport-tabulate](packages/tabulate) | [tabulate](https://github.com/astanin/python-tabulate) 0.10.0 | 318 of 318 pass | up to 37x |
+| [oxiport-xmltodict](packages/xmltodict) | [xmltodict](https://github.com/martinblech/xmltodict) 1.1.1 | 329 of 329 pass | up to 27x |
 
 Each package has its own license, kept from the library it replaces. Everything outside `packages/` is under the
 [MIT license](LICENSE).
