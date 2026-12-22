@@ -1,0 +1,23 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "tabulate 0.10.0",
+  "date": "2026-12-22",
+  "note": "Median times, the lower of two runs. The rows have 4 columns: a number, a name, a price and a change. Starting Python alone takes about 50 ms of the start measurement.",
+  "results": [
+    { "name": "Draw a table with 3 rows", "original_ms": 0.0791, "port_ms": 0.0055, "speedup": 14 },
+    { "name": "Draw a table with 100 rows", "original_ms": 1.65, "port_ms": 0.0635, "speedup": 25 },
+    { "name": "Draw a table with 1,000 rows", "original_ms": 16, "port_ms": 0.573, "speedup": 27 },
+    { "name": "1,000 rows as a grid", "original_ms": 16.7, "port_ms": 0.67, "speedup": 24 },
+    { "name": "1,000 rows as GitHub Markdown", "original_ms": 15.8, "port_ms": 0.581, "speedup": 27 },
+    { "name": "1,000 rows as HTML", "original_ms": 18.2, "port_ms": 0.677, "speedup": 26 },
+    { "name": "1,000 rows as LaTeX", "original_ms": 19.8, "port_ms": 0.792, "speedup": 24 },
+    { "name": "1,000 rows in the pretty format", "original_ms": 7.98, "port_ms": 0.898, "speedup": 8 },
+    { "name": "1,000 rows given as dictionaries", "original_ms": 16.2, "port_ms": 0.733, "speedup": 22 },
+    { "name": "1,000 rows from a generator", "original_ms": 16.1, "port_ms": 0.908, "speedup": 17 },
+    { "name": "1,000 rows with colors", "original_ms": 16.4, "port_ms": 0.434, "speedup": 37 },
+    { "name": "Wrap the texts of 200 rows", "original_ms": 11.2, "port_ms": 0.549, "speedup": 20 },
+    { "name": "Format made of Python functions, 100 rows", "original_ms": 1.63, "port_ms": 1.66, "speedup": 1 },
+    { "name": "Start Python and import the library", "original_ms": 245, "port_ms": 148, "speedup": 1.7 }
+  ]
+}

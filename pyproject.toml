@@ -19,6 +19,7 @@ extend-exclude = [
     "packages/phonenumbers/python/oxiport_phonenumbers",
     "packages/pygments/python/oxiport_pygments",
     "packages/sqlparse/python/oxiport_sqlparse",
+    "packages/tabulate/python/oxiport_tabulate/__init__.py",
 ]
 
 [tool.ruff.lint]
