@@ -22,8 +22,8 @@ from __future__ import annotations
 
 from importlib import import_module
 
-__version__ = "0.2.0"
-__upstream_version__ = "0.5.14"
+__version__ = __upstream_version__ = "0.5.14"
+__oxiport_version__ = "0.2.1"
 
 _LANGUAGES = {
     "am": "AM",

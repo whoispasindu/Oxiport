@@ -29,18 +29,18 @@ that release.
 
 | Operation | sqlparse | oxiport | Speedup |
 | --- | ---: | ---: | ---: |
-| Split one query | 0.412 ms | 0.0062 ms | 66x |
-| Split a script of 100 queries | 44.5 ms | 0.252 ms | 177x |
-| Format one query | 1.68 ms | 0.029 ms | 58x |
-| Format a script of 100 queries | 182 ms | 2.29 ms | 79x |
-| Format an INSERT with 500 rows | 96.5 ms | 2.35 ms | 41x |
-| Upper-case the keywords of one query | 0.441 ms | 0.0089 ms | 50x |
-| Upper-case the keywords of 100 queries | 48.8 ms | 0.288 ms | 170x |
-| Parse one query | 1.35 ms | 0.0462 ms | 29x |
-| Parse a script of 100 queries | 136 ms | 6.25 ms | 22x |
-| List the tokens of 100 queries | 32.4 ms | 1.29 ms | 25x |
-| Upper-case a name with ö (Python code) | 0.0483 ms | 0.028 ms | 1.7x |
-| Start Python and import the library | 131 ms | 134 ms | 1x |
+| Split one query | 0.417 ms | 0.0076 ms | 55x |
+| Split a script of 100 queries | 47.3 ms | 0.257 ms | 184x |
+| Format one query | 1.69 ms | 0.0341 ms | 49x |
+| Format a script of 100 queries | 179 ms | 2.38 ms | 75x |
+| Format an INSERT with 500 rows | 97.2 ms | 1.62 ms | 60x |
+| Upper-case the keywords of one query | 0.434 ms | 0.0132 ms | 33x |
+| Upper-case the keywords of 100 queries | 47.9 ms | 0.307 ms | 156x |
+| Parse one query | 1.31 ms | 0.0483 ms | 27x |
+| Parse a script of 100 queries | 139 ms | 6.4 ms | 22x |
+| List the tokens of 100 queries | 32.7 ms | 1.27 ms | 26x |
+| Upper-case a name with ö (Python code) | 0.0484 ms | 0.0343 ms | 1.4x |
+| Start Python and import the library | 126 ms | 131 ms | 1x |
 
 Measured on an Intel Core i5-13420H, Windows 11, CPython 3.12.15, sqlparse 0.6.1, on Dec 22, 2026. Run `pytest bench` to
 measure it yourself. Both libraries ran on the same processor cores, and the table shows the lower of two runs. Starting

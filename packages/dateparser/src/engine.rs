@@ -80,6 +80,7 @@ pub fn date_data(
     let raw = outcome::extract_text(text)?;
     let options = options::read_options(&settings)?;
     guard::check(py)?;
+    guard::check_parser(parser)?;
     let cleaner = clean::cleaner()?;
     let zones = zones::zones(py)?;
     let sanitized = with_chars(py, &[&raw], |chars| cleaner.sanitize(chars, &raw))?;

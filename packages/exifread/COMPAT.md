@@ -7,7 +7,7 @@ downloads them, and `conftest.py` explains how to get them.
 
 ## Known differences
 
-- **Version.** `__version__` describes the port. `__upstream_version__` is the version it matches.
+- **Version.** `__version__` is `"3.5.1"`, as in the original. `__oxiport_version__` is the version of the port.
 - **Command line.** The command is `oxiport-exifread` instead of `EXIF.py`.
 - **HEIC files.** The original keeps some data from the last HEIC or AVIF file it read and may use it for a damaged one.
   The port starts fresh for every file and raises `KeyError` if that data is missing.
@@ -15,12 +15,10 @@ downloads them, and `conftest.py` explains how to get them.
   port raises `BadSize`.
 - **Log records.** Messages, levels, order and the logger name (`exifread`) are the same. They are logged after the file
   is read, and fields such as `funcName` and `lineno` differ.
-- **Replaced internals.** Entries you add or change in the tag dictionaries, such as `EXIF_TAGS`, are used. Assigning
-  a new dictionary to one of those names, or replacing methods of `ExifHeader` or `IfdTag`, has no effect on files that
-  Rust handles.
 - **Changing files.** If something else changes the file while it is being read, the port may use the older content.
-- **Leftover names.** The module does not have the original's `Dict` import or its private `_extract_xmp_data`, which
-  is now `original.extract_xmp_data`.
+
+`tests/test_programs.py` runs programs that change the library with the original and with the port, and compares what
+they print.
 
 ## Untrusted files
 
@@ -34,5 +32,8 @@ These give the same results using the original Python code, so they are not fast
 - file objects other than opened files, `io.BytesIO` and `tempfile` files, and any subclass of them
 - photos with a tag that runs a function you added to a tag dictionary
 - logging at the DEBUG level
+- everything while a program has a function, class, method or tag dictionary of the library replaced
 - files that make the original raise an error
 - uncompressed TIFF thumbnails
+- everything in all interpreters but the first that uses the library, in programs with subinterpreters such as
+  `mod_wsgi`, because they cannot share the compiled part

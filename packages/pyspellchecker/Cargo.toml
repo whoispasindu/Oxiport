@@ -1,6 +1,6 @@
 [package]
 name = "oxiport-pyspellchecker"
-version = "0.1.0"
+version = "0.1.1"
 description = "Rust core of oxiport-pyspellchecker"
 license = "MIT"
 publish = false

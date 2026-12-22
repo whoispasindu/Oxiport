@@ -26,7 +26,7 @@ from collections import OrderedDict
 from decimal import Decimal
 from functools import wraps
 
-from ._core import cardinal
+from ._fast import cardinal
 from .compat import to_s
 from .currency import parse_currency_parts, prefix_currency
 

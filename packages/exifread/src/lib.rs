@@ -11,6 +11,7 @@ use pyo3::types::{PyDict, PyList, PyString};
 
 mod find;
 mod header;
+mod home;
 mod makernote;
 mod source;
 mod text;
@@ -227,5 +228,6 @@ fn rewind_best_effort(py: Python<'_>, fh: &Bound<'_, PyAny>, start_pos: i64) {
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Reader>()?;
-    Ok(())
+    m.add_function(wrap_pyfunction!(home::is_home, m)?)?;
+    m.add("__version__", env!("CARGO_PKG_VERSION"))
 }

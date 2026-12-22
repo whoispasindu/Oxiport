@@ -18,10 +18,9 @@
       "output": "'corrected'",
       "upstreamTests": { "passed": 59, "total": 59 },
       "differences": [
-        "When several corrections are equally common, the port may pick a different one. The original's pick also changes between runs.",
-        "edit_distance_2 returns the same strings in another order.",
-        "Version and author fields describe the port. __upstream_version__ is the version it matches.",
-        "Direct edits to word_frequency.dictionary are noticed by its size and last key, so one rare pattern of edits can be missed. Methods such as add and remove are always noticed.",
+        "When several corrections are equally common, which one you get changes between runs, as in the original.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original.",
+        "Programs that replace methods of the library get the original's results, at the original's speed.",
         "Hard corrections use a search index, roughly 10 MB for English. Building it takes about 50 ms the first time."
       ],
       "license": "MIT",
@@ -49,7 +48,7 @@
         "For some numbers in Amharic the original never returns. The port raises NotImplementedError.",
         "Each language is loaded when you first use it, not all at import.",
         "The command is called oxiport-num2words and needs the cli extra.",
-        "Changes made inside a few of a language's internal tables after its first use are not noticed."
+        "After a program changes the words of a language, the original Python code writes that language."
       ],
       "license": "LGPL-2.1-or-later",
       "credit": "The API, the language rules and the Python code come from num2words by Taro Ogawa, Savoir-faire Linux and its contributors."
@@ -73,9 +72,9 @@
       "upstreamTests": { "passed": 17, "total": 17 },
       "differences": [
         "Words you already looked up are not faster. Both libraries keep them in memory.",
-        "Version fields describe the port. __upstream_version__ is the version it matches.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original.",
         "HyphDict.patterns is built when you first read it. After that, new words use the original Python code.",
-        "Replacing the module's internal parsing helpers has no effect on what Rust handles.",
+        "Programs that replace the module's parsing helpers get the original's results, at the original's speed.",
         "It also runs on Python 3.9 and 3.10. The original needs 3.11."
       ],
       "license": "GPL-2.0-or-later, LGPL-2.1-or-later or MPL-1.1",
@@ -100,9 +99,9 @@
       "upstreamTests": { "passed": 31, "total": 31 },
       "differences": [
         "Custom file classes, DEBUG logging and files that raise an error use the original Python code, so they are not faster.",
-        "Version fields describe the port. __upstream_version__ is the version it matches.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original.",
         "The command is oxiport-exifread instead of EXIF.py.",
-        "Changes to entries in the tag dictionaries are used. Replacing a whole dictionary or internal methods has no effect on what Rust handles.",
+        "Changes to entries in the tag dictionaries are used. Replacing a whole dictionary or a method gives the original's results, at the original's speed.",
         "A damaged HEIC file that makes the original loop forever raises an error."
       ],
       "license": "BSD-3-Clause",
@@ -127,9 +126,9 @@
       "upstreamTests": { "passed": 273, "total": 273 },
       "differences": [
         "Words that are not plain ASCII, text longer than 200 characters, subclasses of engine and user rules with regular expressions use the original Python code, so they are not faster.",
-        "Version fields describe the port. __upstream_version__ is the version it matches.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original.",
         "The first call that needs the original code loads typeguard, which takes about 0.3 seconds once. The original pays for it at import.",
-        "Replacing a method on the engine class after import has no effect on what Rust handles. Make a subclass instead.",
+        "Programs that replace methods of engine get the original's results, at the original's speed.",
         "Reading one of the module's word tables switches the whole program to the original code, so changes to the tables work.",
         "It also runs on Python 3.9. The original needs 3.10."
       ],
@@ -157,8 +156,8 @@
         "Making events in Python and reading their fields uses the original Python code, so only reading and writing files is faster.",
         "Free/busy lines and unusual lines use the original Python code, so they are not faster.",
         "Objects made by the original library are not the same classes. Use one of the two in a program, not both.",
-        "Replacing a method on a single object, instead of on its class, has no effect on what Rust handles.",
-        "__version__ stays 7.3.3, because the library writes it into calendars. The command line tool is called oxiport-icalendar."
+        "Programs that replace functions or methods of the library get the original's results, at the original's speed.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original. The command line tool is called oxiport-icalendar."
       ],
       "license": "BSD-2-Clause",
       "credit": "The API and the Python code come from icalendar by the Plone Foundation and the icalendar contributors."
@@ -186,7 +185,7 @@
         "Texts with the Turkish letter İ use the original Python code and take about 10% longer than before.",
         "Importing the library takes as long as before.",
         "Changing the language data after a language was first used has no effect on what Rust handles.",
-        "__version__ stays 1.5.1, the version it matches. The command line tool is called oxiport-dateparser-download."
+        "__oxiport_version__ is the version of the port. __version__ is that of the original. The command line tool is called oxiport-dateparser-download."
       ],
       "license": "BSD-3-Clause",
       "credit": "The API, the language data and the Python code come from dateparser by Scrapinghub and the dateparser contributors."
@@ -214,7 +213,7 @@
         "Documents can be nested up to 200 deep. The original stops at about 60.",
         "Subclasses of JSON5Encoder work, but use the original Python code.",
         "Starting Python and importing the library takes as long as before.",
-        "Version fields describe the port. __upstream_version__ is the version it matches. The command line tool is called oxiport-json5."
+        "__oxiport_version__ is the version of the port. __version__ is that of the original. The command line tool is called oxiport-json5."
       ],
       "license": "Apache-2.0",
       "credit": "The API and the Python code come from json5 by Dirk Pranke and contributors."
@@ -239,10 +238,10 @@
       "differences": [
         "parse gains less than split and format, because it still builds a Python object for every token.",
         "Lexers with your own rules, right_margin, and identifier_case with letters outside ASCII use the original Python code.",
-        "Replacing internal functions or classes of the library at run time is not noticed. Adding keywords is.",
+        "Programs that replace functions or classes of the library get the original's results, at the original's speed.",
         "Starting Python and importing the library takes as long as before.",
         "The original has ended maintenance. The port matches its last release, 0.6.1.",
-        "__version__ describes the port. __upstream_version__ is the version it matches. The command line tool is called oxiport-sqlformat."
+        "__oxiport_version__ is the version of the port. __version__ is that of the original. The command line tool is called oxiport-sqlformat."
       ],
       "license": "BSD-3-Clause",
       "credit": "The API and the Python code come from sqlparse by Andi Albrecht and contributors."

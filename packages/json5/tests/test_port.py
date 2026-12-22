@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import copy
 import math
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
 import oxiport_json5 as json5
+from oxiport_json5 import lib
 
 
 def test_lone_surrogates_from_escapes() -> None:
@@ -316,3 +318,9 @@ def test_duplicate_key_with_surrogate_in_message() -> None:
     with pytest.raises(ValueError) as error:
         json5.dumps({"1": 1, Key(1): 2}, quote_keys=True, allow_duplicate_keys=False)
     assert str(error.value) == "duplicate key \ud800"
+
+
+def test_copies_do_not_look_like_changes_to_the_library():
+    copy.copy(json5.JSON5Encoder())
+    assert lib._encoder_class._contents.are_same()
+    assert lib._parser_class._contents.are_same()

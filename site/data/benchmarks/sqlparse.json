@@ -5,17 +5,17 @@
   "date": "2026-12-22",
   "note": "Median times, the lower of two runs. The query has about 160 characters. Starting Python alone takes about 50 ms of the start measurement.",
   "results": [
-    { "name": "Split one query", "original_ms": 0.412, "port_ms": 0.0062, "speedup": 66 },
-    { "name": "Split a script of 100 queries", "original_ms": 44.5, "port_ms": 0.252, "speedup": 177 },
-    { "name": "Format one query", "original_ms": 1.68, "port_ms": 0.029, "speedup": 58 },
-    { "name": "Format a script of 100 queries", "original_ms": 182, "port_ms": 2.29, "speedup": 79 },
-    { "name": "Format an INSERT with 500 rows", "original_ms": 96.5, "port_ms": 2.35, "speedup": 41 },
-    { "name": "Upper-case the keywords of one query", "original_ms": 0.441, "port_ms": 0.0089, "speedup": 50 },
-    { "name": "Upper-case the keywords of 100 queries", "original_ms": 48.8, "port_ms": 0.288, "speedup": 170 },
-    { "name": "Parse one query", "original_ms": 1.35, "port_ms": 0.0462, "speedup": 29 },
-    { "name": "Parse a script of 100 queries", "original_ms": 136, "port_ms": 6.25, "speedup": 22 },
-    { "name": "List the tokens of 100 queries", "original_ms": 32.4, "port_ms": 1.29, "speedup": 25 },
-    { "name": "Upper-case a name with ö (Python code)", "original_ms": 0.0483, "port_ms": 0.028, "speedup": 1.7 },
-    { "name": "Start Python and import the library", "original_ms": 131, "port_ms": 134, "speedup": 1 }
+    { "name": "Split one query", "original_ms": 0.417, "port_ms": 0.0076, "speedup": 55 },
+    { "name": "Split a script of 100 queries", "original_ms": 47.3, "port_ms": 0.257, "speedup": 184 },
+    { "name": "Format one query", "original_ms": 1.69, "port_ms": 0.0341, "speedup": 49 },
+    { "name": "Format a script of 100 queries", "original_ms": 179, "port_ms": 2.38, "speedup": 75 },
+    { "name": "Format an INSERT with 500 rows", "original_ms": 97.2, "port_ms": 1.62, "speedup": 60 },
+    { "name": "Upper-case the keywords of one query", "original_ms": 0.434, "port_ms": 0.0132, "speedup": 33 },
+    { "name": "Upper-case the keywords of 100 queries", "original_ms": 47.9, "port_ms": 0.307, "speedup": 156 },
+    { "name": "Parse one query", "original_ms": 1.31, "port_ms": 0.0483, "speedup": 27 },
+    { "name": "Parse a script of 100 queries", "original_ms": 139, "port_ms": 6.4, "speedup": 22 },
+    { "name": "List the tokens of 100 queries", "original_ms": 32.7, "port_ms": 1.27, "speedup": 26 },
+    { "name": "Upper-case a name with ö (Python code)", "original_ms": 0.0484, "port_ms": 0.0343, "speedup": 1.4 },
+    { "name": "Start Python and import the library", "original_ms": 126, "port_ms": 131, "speedup": 1 }
   ]
 }

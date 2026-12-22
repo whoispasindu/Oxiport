@@ -7,14 +7,16 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
 import pkgutil
 import string
+import sys
 import typing
 import unicodedata
 from collections import Counter
 from collections.abc import Iterable
 
-from oxiport_pyspellchecker import _core
+from oxiport_pyspellchecker import _core, _live
 from oxiport_pyspellchecker.utils import KeyT, PathOrStr, _parse_into_words, ensure_unicode, load_file, write_file
 
 
@@ -204,7 +206,7 @@ class SpellChecker:
                 self._distance,
             )
             if found is not NotImplemented:
-                return found
+                return self._in_original_order(word, found) if found and _IS_ORDER_FIXED else found
 
         res = list(self.edit_distance_1(word))
         tmp = self.known(res)
@@ -255,9 +257,10 @@ class SpellChecker:
         Returns:
             set: The set of strings that are edit distance one from the provided word"""
         tmp_word = ensure_unicode(word).lower() if not self._case_sensitive else ensure_unicode(word)
-        edits = self._run_core(_core.edit_distance_1, tmp_word, self._word_frequency._letters)
-        if edits is not NotImplemented:
-            return edits
+        if not _IS_ORDER_FIXED:
+            edits = self._run_core(_core.edit_distance_1, tmp_word, self._word_frequency._letters)
+            if edits is not NotImplemented:
+                return edits
         if self._check_if_should_check(tmp_word) is False:
             return {tmp_word}
         letters = self._word_frequency.letters
@@ -277,9 +280,10 @@ class SpellChecker:
         Returns:
             set: The set of strings that are edit distance two from the provided word"""
         word = ensure_unicode(word).lower() if not self._case_sensitive else ensure_unicode(word)
-        edits = self._run_core(_core.edit_distance_2, word, self._word_frequency._letters)
-        if edits is not NotImplemented:
-            return edits
+        if not _IS_ORDER_FIXED:
+            edits = self._run_core(_core.edit_distance_2, word, self._word_frequency._letters)
+            if edits is not NotImplemented:
+                return edits
         return [e2 for e1 in self.edit_distance_1(word) for e2 in self.edit_distance_1(e1)]
 
     def __edit_distance_alt(self, words: typing.Iterable[KeyT]) -> list[str]:
@@ -322,15 +326,31 @@ class SpellChecker:
 
         return True
 
+    def _in_original_order(self, word: str, found: set[str]) -> set[str]:
+        """Return an equal set that also has the order of the original's set."""
+        edits = list(self.edit_distance_1(word))
+        near = [edit for edit in edits if edit in found]
+        if near:
+            return self.known(near)
+        missing = set(found)
+        for edit in edits:
+            if missing and _core.is_near(edit, missing) and self._check_if_should_check(edit):
+                near += [other for other in self.known(self.edit_distance_1(edit)) if other in found]
+                missing.difference_update(near)
+        return self.known(near)
+
     def _is_customised(self) -> bool:
         cls = type(self)
-        return any(getattr(cls, name) is not method for name, method in _ALGORITHM.items())
+        return bool(_live.replaced) or any(getattr(cls, name) is not method for name, method in _ALGORITHM.items())
 
     def _run_core(self, function: typing.Callable, value: typing.Any, corpus: typing.Any) -> typing.Any:
         if self._is_customised():
             return NotImplemented
         return function(value, corpus, self._case_sensitive, self._word_frequency._longest_word_length)
 
+
+_HASH_SEED = "random" if sys.flags.ignore_environment else os.environ.get("PYTHONHASHSEED")
+_IS_ORDER_FIXED = (_HASH_SEED or "random") != "random"
 
 _ALGORITHM = {
     name: getattr(SpellChecker, name)
@@ -406,6 +426,7 @@ class WordFrequency:
 
         Note:
             Not settable"""
+        self._index.expose()
         return self._dictionary
 
     @property

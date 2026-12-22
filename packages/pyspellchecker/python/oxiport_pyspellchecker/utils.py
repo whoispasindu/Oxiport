@@ -10,7 +10,7 @@ import typing
 import warnings
 from pathlib import Path
 
-from oxiport_pyspellchecker.info import __upstream_version__
+from oxiport_pyspellchecker.info import __version__
 
 KeyT = typing.Union[str, bytes]
 PathOrStr = typing.Union[Path, str]
@@ -26,7 +26,7 @@ def fail_after(version: str) -> typing.Callable:
     def decorator_wrapper(func):
         @functools.wraps(func)
         def test_inner(*args, **kwargs):
-            if [int(x) for x in version.split(".")] <= [int(x) for x in __upstream_version__.split(".")]:
+            if [int(x) for x in version.split(".")] <= [int(x) for x in __version__.split(".")]:
                 msg = (
                     f"The function {func.__name__} must be fully removed as it is deprecated"
                     f" and must be removed by version {version}"

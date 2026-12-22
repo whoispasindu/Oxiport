@@ -20,6 +20,7 @@ import math
 import re
 import unicodedata
 from collections import OrderedDict, defaultdict
+from types import BuiltinFunctionType, FunctionType
 from typing import (
     IO,
     Any,
@@ -33,7 +34,7 @@ from typing import (
     Union,
 )
 
-from oxiport_json5 import _core
+from oxiport_json5 import _core, _live
 from oxiport_json5.parser import Parser
 
 # Used when encoding keys, below.
@@ -296,21 +297,34 @@ def parse(
     if not s:
         raise ValueError('Empty strings are not legal JSON5')
     start = start or 0
-    result = _core.parse(
-        s,
-        start,
-        {'strict': bool(strict), 'consume_trailing': bool(consume_trailing)},
-        {
-            'object_hook': object_hook or None,
-            'object_pairs_hook': object_pairs_hook or None,
-            'parse_float': parse_float or None,
-            'parse_int': parse_int or None,
-            'parse_constant': parse_constant or None,
-            'allow_duplicate_keys': bool(allow_duplicate_keys),
-        },
-    )
-    if result is not None:
-        return result
+    if not _parser_class.is_changed() and _have_fixed_truth(
+        strict,
+        consume_trailing,
+        object_hook,
+        object_pairs_hook,
+        parse_float,
+        parse_int,
+        parse_constant,
+        allow_duplicate_keys,
+    ):
+        result = _core.parse(
+            s,
+            start,
+            {
+                'strict': bool(strict),
+                'consume_trailing': bool(consume_trailing),
+            },
+            {
+                'object_hook': object_hook or None,
+                'object_pairs_hook': object_pairs_hook or None,
+                'parse_float': parse_float or None,
+                'parse_int': parse_int or None,
+                'parse_constant': parse_constant or None,
+                'allow_duplicate_keys': bool(allow_duplicate_keys),
+            },
+        )
+        if result is not None:
+            return result
 
     parser = Parser(s, '<string>', pos=start)
     ast, err, pos = parser.parse(
@@ -551,7 +565,20 @@ def dumps(
     """
 
     cls = cls or JSON5Encoder
-    if cls is JSON5Encoder and vars(JSON5Encoder) == _ORIGINAL_ENCODER:
+    if (
+        cls is JSON5Encoder
+        and not _encoder_class.is_changed()
+        and _have_fixed_truth(
+            skipkeys,
+            ensure_ascii,
+            check_circular,
+            allow_nan,
+            sort_keys,
+            quote_keys,
+            trailing_commas,
+            allow_duplicate_keys,
+        )
+    ):
         cls = _FastEncoder
     enc = cls(
         skipkeys=skipkeys,
@@ -1026,7 +1053,19 @@ class JSON5Encoder:
         return _reserved_word_re.match(key) is not None
 
 
-_ORIGINAL_ENCODER = dict(vars(JSON5Encoder))
+_SIMPLE_TYPES = frozenset(
+    [bool, int, str, type(None), type, FunctionType, BuiltinFunctionType]
+)
+
+
+def _have_fixed_truth(*options):
+    """Tell whether it makes no difference how often the options are checked."""
+    return _SIMPLE_TYPES.issuperset(map(type, options)) or not any(
+        hasattr(kind, '__bool__') or hasattr(kind, '__len__')
+        for kind in set(map(type, options)) - _SIMPLE_TYPES
+    )
+
+
 _NATIVE_TYPES = frozenset(
     [dict, OrderedDict, defaultdict, list, tuple, str]
 )
@@ -1058,3 +1097,8 @@ class _FastEncoder(JSON5Encoder):
 
 def _raise_type_error(obj) -> Any:
     raise TypeError(f'{obj!r} is not JSON5 serializable')
+
+
+_live.watch_modules(__name__, Parser.__module__)
+_encoder_class = _live.WatchedClass(JSON5Encoder)
+_parser_class = _live.WatchedClass(Parser)

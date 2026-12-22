@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "oxiport-num2words"
-version = "0.2.0"
+version = "0.2.1"
 description = "Rust-powered drop-in replacement for num2words"
 readme = "README.md"
 license = "LGPL-2.1-or-later"

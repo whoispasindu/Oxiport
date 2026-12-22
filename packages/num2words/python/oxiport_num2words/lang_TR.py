@@ -860,4 +860,6 @@ class Num2Word_TR(Num2Word_Base):
 
 use_rust(Num2Word_TR, "tr", ["to_cardinal"],
          helpers=["verify_cardinal", "to_splitnum"],
+         fields=("ZERO", "CARDINAL_ONES", "CARDINAL_TENS", "HUNDREDS",
+                 "CARDINAL_HUNDRED", "CARDINAL_TRIPLETS"),
          choose=lambda self: 0 if self.MAXVAL == 10 ** 21 - 1 else None)

@@ -258,7 +258,7 @@ def test_original_icalendar_not_imported() -> None:
 
 
 def test_versions() -> None:
-    assert importlib.metadata.version("oxiport-icalendar") == "0.1.0"
+    assert icalendar.__oxiport_version__ == importlib.metadata.version("oxiport-icalendar")
     assert icalendar.__version__ == "7.3.3"
 
 

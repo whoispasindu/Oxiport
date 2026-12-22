@@ -25,18 +25,18 @@ The command-line tool is `oxiport-json5` or `python -m oxiport_json5`.
 
 | Operation | json5 | oxiport | Speedup |
 | --- | ---: | ---: | ---: |
-| Read a 26-line config with comments | 3.32 ms | 0.0048 ms | 692x |
-| Read 30 KB of records | 393 ms | 0.464 ms | 848x |
-| Read 25 KB of long strings | 104 ms | 0.0272 ms | 3822x |
-| Read 1,000 numbers | 58.1 ms | 0.109 ms | 534x |
-| Find the error in a broken config | 3.02 ms | 0.0039 ms | 775x |
-| Write the config with indent=2 | 0.0362 ms | 0.0064 ms | 5.7x |
-| Write 212 records | 3.51 ms | 0.409 ms | 8.6x |
-| Write 100 strings with PREFER_SINGLE | 0.418 ms | 0.0141 ms | 30x |
-| Write 100 records with dates and default=str | 0.778 ms | 0.286 ms | 2.7x |
-| Write 200 OrderedDicts | 0.985 ms | 0.142 ms | 6.9x |
-| Start Python and read the config | 88.6 ms | 87 ms | 1x |
-| Write one number | 0.001 ms | 0.0014 ms | 0.71x |
+| Read a 26-line config with comments | 3.31 ms | 0.0076 ms | 435x |
+| Read 30 KB of records | 415 ms | 0.418 ms | 994x |
+| Read 25 KB of long strings | 100 ms | 0.0288 ms | 3486x |
+| Read 1,000 numbers | 62.1 ms | 0.11 ms | 567x |
+| Find the error in a broken config | 3.33 ms | 0.0067 ms | 497x |
+| Write the config with indent=2 | 0.0365 ms | 0.007 ms | 5.2x |
+| Write 212 records | 3.71 ms | 0.43 ms | 8.6x |
+| Write 100 strings with PREFER_SINGLE | 0.428 ms | 0.0146 ms | 29x |
+| Write 100 records with dates and default=str | 0.83 ms | 0.312 ms | 2.7x |
+| Write 200 OrderedDicts | 1.01 ms | 0.154 ms | 6.6x |
+| Start Python and read the config | 88.8 ms | 87 ms | 1x |
+| Write one number | 0.001 ms | 0.0018 ms | 0.56x |
 
 Measured on an Intel Core i5-13420H, Windows 11, CPython 3.12.15, json5 0.17.3, on Dec 21, 2026. Run `pytest bench` to
 measure it yourself. Both libraries ran on the same processor cores, and the table shows the lower of two runs. Starting

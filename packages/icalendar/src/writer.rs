@@ -8,7 +8,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict, PyList, PyString, PyTuple, PyType};
 
 use crate::output::{self, UtcZones};
-use crate::state::State;
+use crate::state::{State, has_own};
 use crate::{params, text};
 
 const MAX_DEPTH: usize = 10_000;
@@ -109,6 +109,10 @@ impl<'py> Writer<'py> {
         }
         comp.py().check_signals()?;
         if !comp.is_instance_of::<PyDict>() || !self.check_comp_type(&comp.get_type())? {
+            return Ok(false);
+        }
+        let py = comp.py();
+        if has_own(comp, &[intern!(py, "sorted_keys"), intern!(py, "keys")])? {
             return Ok(false);
         }
         let Some(name) = read_comp_name(comp)? else {
@@ -354,6 +358,14 @@ fn can_write_root(state: &State, component: &Bound<'_, PyAny>) -> PyResult<bool>
     if !same_method(&cls, intern!(py, "content_line"), &m.content_line)?
         || !same_method(&cls, intern!(py, "content_lines"), &m.content_lines)?
         || !same_method(&cls, intern!(py, "property_items"), &m.property_items)?
+        || has_own(
+            component,
+            &[
+                intern!(py, "content_line"),
+                intern!(py, "content_lines"),
+                intern!(py, "property_items"),
+            ],
+        )?
     {
         return Ok(false);
     }

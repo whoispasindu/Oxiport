@@ -11,7 +11,15 @@ use pyo3::types::{PyBool, PyDict, PyFloat, PyInt, PyList, PySet, PyString, PyTyp
 use crate::engine::{self, Count, Engine, Modes, Rule};
 use crate::numbers::Style;
 
-static ENGINE: PyOnceLock<Py<PyType>> = PyOnceLock::new();
+/// The `engine` class as the package defines it.
+struct Original {
+    class: Py<PyType>,
+    contents: Py<PyAny>,
+    size: usize,
+    methods: Vec<(Py<PyString>, Py<PyAny>)>,
+}
+
+static ENGINE: PyOnceLock<Original> = PyOnceLock::new();
 static ORIGINAL: AtomicBool = AtomicBool::new(false);
 static KEYS: PyOnceLock<Vec<Py<PyString>>> = PyOnceLock::new();
 
@@ -28,6 +36,23 @@ const ENGINE_ATTRS: [&str; 11] = [
     "thegender",
     "_engine__number_args",
 ];
+
+/// The methods that other methods call, those for plurals first.
+const METHODS: [&str; 5] = [
+    "plural",
+    "plural_noun",
+    "plural_verb",
+    "plural_adj",
+    "number_to_words",
+];
+
+/// Which of [`METHODS`] the original's code would call.
+#[derive(Clone, Copy)]
+pub enum Calls {
+    Nothing,
+    Plurals,
+    Numbers,
+}
 
 const GENDERS: [&str; 6] = [
     "neuter",
@@ -89,20 +114,54 @@ pub const ARTICLE: Need = Need {
     ..NONE
 };
 
-pub fn register(class: &Bound<'_, PyType>) {
-    ENGINE.get_or_init(class.py(), || class.clone().unbind());
+pub fn register(class: &Bound<'_, PyType>) -> PyResult<()> {
+    let py = class.py();
+    let contents = class.getattr(intern!(py, "__dict__"))?;
+    let method = |name| {
+        let name = PyString::intern(py, name);
+        Ok((name.clone().unbind(), class.getattr(name)?.unbind()))
+    };
+    let original = Original {
+        class: class.clone().unbind(),
+        size: contents.len()?,
+        contents: contents.unbind(),
+        methods: METHODS.into_iter().map(method).collect::<PyResult<_>>()?,
+    };
+    ENGINE.get_or_init(py, || original);
+    Ok(())
+}
+
+/// Tell whether the class has the package's own methods, as far as the called ones go.
+fn is_own(class: &Bound<'_, PyType>, original: &Original, calls: Calls) -> PyResult<bool> {
+    let py = class.py();
+    if original.contents.bind(py).len()? != original.size {
+        return Ok(false);
+    }
+    let methods = match calls {
+        Calls::Nothing => &[],
+        Calls::Plurals => original.methods.get(..4).unwrap_or_default(),
+        Calls::Numbers => original.methods.get(4..).unwrap_or_default(),
+    };
+    for (name, method) in methods {
+        if !class.getattr(name.bind(py))?.is(method) {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 pub fn use_original() {
     ORIGINAL.store(true, Ordering::Relaxed);
 }
 
-pub fn engine_dict<'py>(py: Python<'py>, obj: &Bound<'py, PyAny>) -> Option<Bound<'py, PyDict>> {
+pub fn engine_dict<'py>(obj: &Bound<'py, PyAny>, calls: Calls) -> Option<Bound<'py, PyDict>> {
+    let py = obj.py();
     if ORIGINAL.load(Ordering::Relaxed) {
         return None;
     }
-    let class = ENGINE.get(py)?;
-    if !obj.get_type().is(class.bind(py).as_any()) {
+    let original = ENGINE.get(py)?;
+    let class = original.class.bind(py);
+    if !obj.get_type().is(class.as_any()) || !is_own(class, original, calls).ok()? {
         return None;
     }
     let dict = obj
@@ -132,7 +191,12 @@ pub fn load<'py>(
     need: Need,
 ) -> Option<(Engine, Option<Bound<'py, PyInt>>)> {
     let py = obj.py();
-    let dict = engine_dict(py, obj)?;
+    let calls = if need.preserve {
+        Calls::Plurals
+    } else {
+        Calls::Nothing
+    };
+    let dict = engine_dict(obj, calls)?;
     let modes = read_modes(py, &dict)?;
     let persistent = read_persistent(py, &dict)?;
     let default = persistent
@@ -175,6 +239,26 @@ pub fn load<'py>(
         },
     };
     Some((engine, persistent))
+}
+
+/// Leave the private attributes that `number_to_words` changes as the original does.
+pub fn remember_number(
+    dict: &Bound<'_, PyDict>,
+    andword: &Bound<'_, PyAny>,
+    zero: &Bound<'_, PyAny>,
+    one: &Bound<'_, PyAny>,
+    mill_count: Option<usize>,
+) -> PyResult<()> {
+    let py = dict.py();
+    let args = PyDict::new(py);
+    args.set_item(intern!(py, "andword"), andword)?;
+    args.set_item(intern!(py, "zero"), zero)?;
+    args.set_item(intern!(py, "one"), one)?;
+    dict.set_item(intern!(py, "_engine__number_args"), args)?;
+    match mill_count {
+        Some(count) => dict.set_item(intern!(py, "mill_count"), count),
+        None => Ok(()),
+    }
 }
 
 fn read_bool(dict: &Bound<'_, PyDict>, key: &Bound<'_, PyString>) -> Option<bool> {

@@ -3,7 +3,7 @@
 use pyo3::intern;
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
-use pyo3::types::{PyDict, PyString};
+use pyo3::types::{PyDict, PyList, PyString};
 
 use crate::stop::{Step, Stop};
 
@@ -16,7 +16,20 @@ struct WatchedEntry {
 
 struct Guard {
     entries: Vec<WatchedEntry>,
+    lists: Vec<(Py<PyList>, Py<PyList>)>,
+    objects: Vec<Py<PyDict>>,
+    parser_methods: Vec<Py<PyString>>,
 }
+
+/// The objects that do the work, which have no attributes of their own.
+const OBJECTS: [(&str, &str); 3] = [
+    ("oxiport_dateparser.date_parser", "date_parser"),
+    (
+        "oxiport_dateparser.freshness_date_parser",
+        "freshness_date_parser",
+    ),
+    ("oxiport_dateparser.parser", "time_parser"),
+];
 
 const WATCHED: &[(&str, &str, &[&str])] = &[
     (
@@ -347,9 +360,14 @@ pub fn record(py: Python<'_>) -> PyResult<()> {
 
 /// Declines unless every recorded object is still the one that Rust stands in for.
 pub fn check(py: Python<'_>) -> Step<()> {
-    let untouched = GUARD
-        .get(py)
-        .is_some_and(|guard| guard.entries.iter().all(|entry| entry_untouched(py, entry)));
+    let untouched = GUARD.get(py).is_some_and(|guard| {
+        guard.entries.iter().all(|entry| entry_untouched(py, entry))
+            && guard.objects.iter().all(|dict| dict.bind(py).is_empty())
+            && guard
+                .lists
+                .iter()
+                .all(|(list, copy)| list.bind(py).eq(copy).unwrap_or(false))
+    });
     if untouched {
         Ok(())
     } else {
@@ -357,13 +375,62 @@ pub fn check(py: Python<'_>) -> Step<()> {
     }
 }
 
+/// Declines if a method that Rust stands in for was replaced on this one `DateDataParser`.
+pub fn check_parser(parser: &Bound<'_, PyAny>) -> Step<()> {
+    let py = parser.py();
+    let guard = GUARD.get(py).ok_or(Stop::Decline)?;
+    let attributes = parser.getattr(intern!(py, "__dict__"))?;
+    let attributes = attributes.cast::<PyDict>().map_err(|_| Stop::Decline)?;
+    for name in &guard.parser_methods {
+        if attributes.contains(name)? {
+            return Err(Stop::Decline);
+        }
+    }
+    Ok(())
+}
+
 fn build(py: Python<'_>) -> PyResult<Guard> {
     let mut entries = Vec::with_capacity(WATCHED.len() + 1);
+    let mut lists = Vec::new();
+    let mut parser_methods = Vec::new();
     for &(module_name, class_name, names) in WATCHED {
-        entries.push(load_entry(py, module_name, class_name, names)?);
+        let entry = load_entry(py, module_name, class_name, names)?;
+        if class_name == "DateDataParser" {
+            parser_methods.extend(entry.items.iter().map(|(name, _)| name.clone_ref(py)));
+        } else if class_name.is_empty() {
+            lists.extend(public_lists(py, &entry)?);
+        }
+        entries.push(entry);
     }
     entries.push(load_parsers(py)?);
-    Ok(Guard { entries })
+    let mut objects = Vec::with_capacity(OBJECTS.len());
+    for (module_name, name) in OBJECTS {
+        let object = py.import(module_name)?.getattr(name)?;
+        let attributes = object.getattr(intern!(py, "__dict__"))?;
+        objects.push(attributes.cast_into::<PyDict>()?.unbind());
+    }
+    Ok(Guard {
+        entries,
+        lists,
+        objects,
+        parser_methods,
+    })
+}
+
+/// Finds the lists that a program can change, and copies them.
+fn public_lists(py: Python<'_>, entry: &WatchedEntry) -> PyResult<Vec<(Py<PyList>, Py<PyList>)>> {
+    let mut lists = Vec::new();
+    for (name, value) in &entry.items {
+        let Some(value) = value else { continue };
+        if name.bind(py).to_cow()?.starts_with('_') {
+            continue;
+        }
+        if let Ok(list) = value.bind(py).cast_exact::<PyList>() {
+            let copy = list.get_slice(0, list.len());
+            lists.push((list.clone().unbind(), copy.unbind()));
+        }
+    }
+    Ok(lists)
 }
 
 /// Records `names` in a module or class. A built-in that the module does not redefine must stay so.

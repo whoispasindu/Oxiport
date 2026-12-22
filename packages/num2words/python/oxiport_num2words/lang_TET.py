@@ -256,4 +256,5 @@ class Num2Word_TET(Num2Word_EU):
 use_rust(Num2Word_TET, "tet", ["to_cardinal"],
          helpers=["splitnum", "merge", "clean", "title", "ho_result",
                   "remove_ho"],
+         fields=("hundreds",),
          has_cards=True, choose=lambda self: 0 if getattr(self, "count", 0) >= 1 else 1)

@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 
 import oxiport_sqlparse as sqlparse
-from oxiport_sqlparse import _core, fast, keywords, lexer
+from oxiport_sqlparse import _core, _live, fast, keywords, lexer
 from oxiport_sqlparse import tokens as T
 
 QUERY = "select a, b from t where a = 1; select 2"
@@ -43,8 +43,8 @@ def format_in_rust(sql: str, **options: Any) -> str | None:
 
 
 def test_versions() -> None:
-    assert sqlparse.__version__ == version("oxiport-sqlparse")
-    assert sqlparse.__upstream_version__ == "0.6.1"
+    assert sqlparse.__oxiport_version__ == version("oxiport-sqlparse")
+    assert sqlparse.__version__ == sqlparse.__upstream_version__ == "0.6.1"
 
 
 def test_never_imports_the_original() -> None:
@@ -259,3 +259,8 @@ def test_command_line() -> None:
 
 def test_core_returns_none_for_unknown_keywords() -> None:
     assert _core.Lexicon.build([{"FOO": "not a token type"}]) is None
+
+
+def test_copies_do_not_look_like_changes_to_the_library() -> None:
+    copy.copy(sqlparse.parse("select 1")[0].tokens[0])
+    assert _live._same.are_same(len(_live._contents))

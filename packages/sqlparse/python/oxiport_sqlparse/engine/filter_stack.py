@@ -41,7 +41,8 @@ class FilterStack:
             raise SQLParseError('Maximum recursion depth exceeded') from err
 
     def _statements(self, sql, encoding):
-        lexicon = None if self.preprocess else fast.lexicon()
+        lexicon = None if self.preprocess else fast.lexicon(
+            is_splitting=not self._grouping)
         if lexicon is not None:
             sql, encoding = lexer.read_text(sql, encoding), None
             found = _core.statements(sql, lexicon)

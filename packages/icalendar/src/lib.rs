@@ -1,5 +1,6 @@
 //! Rust core of `oxiport-icalendar`.
 
+mod home;
 pub mod line;
 pub mod moment;
 mod output;
@@ -13,11 +14,11 @@ mod writer;
 
 use pyo3::intern;
 use pyo3::prelude::*;
-use pyo3::types::{PyBytes, PyList, PyString, PyType};
+use pyo3::types::{PyBytes, PyList, PySet, PyString, PyType};
 
 #[pyfunction]
-fn prepare(py: Python<'_>) -> PyResult<()> {
-    state::prepare(py)
+fn prepare(replaced: &Bound<'_, PySet>) -> PyResult<()> {
+    state::prepare(replaced)
 }
 
 #[pyfunction]
@@ -73,6 +74,15 @@ fn fold_line(py: Python<'_>, line: &Bound<'_, PyAny>) -> PyResult<Option<Py<PySt
 
 #[pymodule]
 mod _core {
+    use pyo3::prelude::*;
+
+    #[pymodule_export]
+    use super::home::is_home;
     #[pymodule_export]
     use super::{fold_line, prepare, read, split_lines, write};
+
+    #[pymodule_init]
+    fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {
+        module.add("__version__", env!("CARGO_PKG_VERSION"))
+    }
 }

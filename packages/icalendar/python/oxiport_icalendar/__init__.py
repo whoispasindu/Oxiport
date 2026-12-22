@@ -1,4 +1,16 @@
-from oxiport_icalendar import _core
+import sys
+
+try:
+    from oxiport_icalendar import _core
+
+    if not _core.is_home():
+        from oxiport_icalendar import _plain as _core
+except ImportError as error:
+    if "subinterpreter" not in str(error):
+        raise
+    from oxiport_icalendar import _plain as _core
+
+from oxiport_icalendar import _live
 from oxiport_icalendar.alarms import (
     Alarms,
     AlarmTime,
@@ -99,7 +111,17 @@ from oxiport_icalendar.timezone import is_utc, use_pytz, use_zoneinfo
 
 from .version import __version__, __version_tuple__, version, version_tuple
 
-_core.prepare()
+__oxiport_version__ = _core.__version__
+__upstream_version__ = __version__
+
+_live.watch_modules(
+    *(
+        name
+        for name in sys.modules
+        if name.startswith(f"{__name__}.") and "._" not in name
+    )
+)
+_core.prepare(_live.replaced)
 
 __all__ = [
     "BUSYTYPE",

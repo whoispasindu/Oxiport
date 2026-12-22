@@ -10,7 +10,7 @@ extend-exclude = [
     "packages/dateparser/python/oxiport_dateparser",
     "packages/dateparser/tests/upstream_scripts",
     "packages/exifread/python/oxiport_exifread/{core,tags}",
-    "packages/exifread/python/oxiport_exifread/{__main__,cli,exif_log,original,serialize,utils}.py",
+    "packages/exifread/python/oxiport_exifread/{__main__,cli,exif_log,serialize,utils}.py",
     "packages/icalendar/python/oxiport_icalendar",
     "packages/inflect/python/oxiport_inflect/{original,_types}.py",
     "packages/json5/python/oxiport_json5",

@@ -160,7 +160,7 @@ def mutated_sample_strategy(draw: st.DrawFn) -> bytes:
 
 
 def test_upstream_version():
-    assert getattr(port, "__upstream_version__", port.__version__) == original.__version__
+    assert port.__version__ == port.__upstream_version__ == original.__version__
 
 
 @pytest.mark.parametrize("name", sorted(SAMPLES))

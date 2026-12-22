@@ -10,7 +10,7 @@ use pyo3::types::{
     PyTimeAccess,
 };
 
-use crate::state::State;
+use crate::state::{State, has_own};
 use crate::{moment, rule, text};
 
 const MAX_CACHED_ZONES: usize = 64;
@@ -63,10 +63,12 @@ pub fn write<'py>(
         write_text(value, false, out)
     } else if kind.is(types.uri.bind(py)) || kind.is(types.address.bind(py)) {
         write_raw_str(value, false, out)
-    } else if kind.is(types.integer.bind(py)) {
-        write_int(value, out)
     } else if kind.is(types.moment.bind(py)) {
         write_ddd_types(state, value, zones, out)
+    } else if has_own(value, &[intern!(py, "to_ical")])? {
+        Ok(false)
+    } else if kind.is(types.integer.bind(py)) {
+        write_int(value, out)
     } else if kind.is(types.moments.bind(py)) {
         write_ddd_list(state, value, zones, out)
     } else if kind.is(types.category.bind(py)) {
@@ -207,6 +209,9 @@ fn write_ddd_types<'py>(
     out: &mut String,
 ) -> PyResult<bool> {
     let py = value.py();
+    if has_own(value, &[intern!(py, "to_ical")])? {
+        return Ok(false);
+    }
     let Some(dt) = get_attr_opt(value, intern!(py, "dt"))? else {
         return Ok(false);
     };

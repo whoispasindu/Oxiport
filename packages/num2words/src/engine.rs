@@ -34,6 +34,16 @@ impl Engine {
         matches!(self.rule, Rule::Icelandic { .. } | Rule::Romanian(_))
     }
 
+    /// The converter attribute whose words the rule copied.
+    pub fn copied_table(&self) -> Option<&'static str> {
+        match self.rule {
+            Rule::Indic { .. } => Some("modifiers"),
+            Rule::Portuguese { .. } => Some("hundreds"),
+            Rule::Tajik { .. } => Some("low_numwords"),
+            _ => None,
+        }
+    }
+
     /// Writes `number` in words, or returns `None` if the original code has to do it.
     pub fn cardinal(&self, number: u128, live: &Live) -> Option<String> {
         if self.limit.is_some_and(|limit| number >= limit) {
