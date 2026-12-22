@@ -64,6 +64,8 @@ def test_subinterpreters(kind: str, order: str):
     code = WORK.replace("LIB", "oxiport_xmltodict") + "__import__('sys').stdout.flush()"
     if kind == "isolated" and sys.version_info < (3, 13):
         pytest.skip("Python's own XML parser does not support this here")
+    if kind == "isolated" and order == "other main other" and sys.version_info < (3, 14):
+        pytest.skip("Python 3.13 itself crashes at the end of such a program if it imports datetime")
     first, second, third, rest = run("-c", INTERPRETERS, code, kind, order).split(b"=====")
     assert first.count(b"\n") > 10
     assert first.strip() == second.strip() == third.strip()
