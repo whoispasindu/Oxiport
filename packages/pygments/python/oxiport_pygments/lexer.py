@@ -11,9 +11,8 @@
 import re
 import sys
 import time
-from types import MethodType
 
-from oxiport_pygments import _core
+from oxiport_pygments import _fast
 from oxiport_pygments.filter import apply_filters, Filter
 from oxiport_pygments.filters import get_filter_by_name
 from oxiport_pygments.token import Error, Text, Other, Whitespace, _TokenType
@@ -268,10 +267,16 @@ class Lexer(metaclass=LexerMeta):
         """
         text = self._preprocess_lexer_input(text)
 
+        pairs = _fast.Pairs(self, text)
+
         def streamer():
+            tokens = pairs.get()
+            if tokens is not None:
+                yield from tokens
+                return
             for _, t, v in self.get_tokens_unprocessed(text):
                 yield t, v
-        stream = _fast_pairs(self, text) or streamer()
+        stream = streamer()
         if not unfiltered:
             stream = apply_filters(stream, self.filters, self)
         return stream
@@ -384,12 +389,6 @@ class _PseudoMatch:
         return {}
 
 
-def _note(function, kind, *data):
-    """Tell the Rust code what a function does. Copies of the note on other functions do not count."""
-    function._oxiport_note = function, kind, data
-    return function
-
-
 def bygroups(*args):
     """
     Callback that yields multiple actions for each group in the match.
@@ -413,7 +412,7 @@ def bygroups(*args):
                             yield item
         if ctx:
             ctx.pos = match.end()
-    return _note(callback, 'bygroups', *args)
+    return _fast.note(callback, 'bygroups', *args)
 
 
 class _This:
@@ -474,8 +473,8 @@ def using(_other, **kwargs):
                 yield i + s, t, v
             if ctx:
                 ctx.pos = match.end()
-    return _note(callback, 'using', None if _other is this else _other, kwargs,
-                 gt_kwargs.get('stack', ('root',)))
+    return _fast.note(callback, 'using', None if _other is this else _other, kwargs,
+                      gt_kwargs.get('stack', ('root',)))
 
 
 class default:
@@ -516,34 +515,23 @@ class _TokenDefs(dict):
         return _TokenDefs, (dict(self),)
 
 
+_KINDS = Error, Text, Whitespace, _TokenType
+
+
 def _table_of(lexer):
     """Return the table of a lexer, or None if only Python can run its rules."""
     tokendefs = getattr(lexer, '_tokens', None)
-    if type(tokendefs) is not _TokenDefs:
+    if type(tokendefs) is not _TokenDefs or (Error, Text, Whitespace, _TokenType) != _KINDS:
         return None
     if tokendefs.prepared != tokendefs:
-        tokendefs.table = _core.prepare(tokendefs)
+        tokendefs.table = _fast.core.prepare(tokendefs)
         tokendefs.prepared = {state: rules[:] for state, rules in tokendefs.items()}
     return tokendefs.table
 
 
-def _fast_pairs(lexer, text):
-    """Return the types and texts of the tokens, or None if only Python can lex the text."""
-    method = lexer.get_tokens_unprocessed
-    if type(method) is not MethodType or method.__self__ is not lexer:
-        return None
-    function, kind, data = getattr(method.__func__, '_oxiport_note', (None, None, None))
-    if function is not method.__func__ or kind != 'tokens':
-        return None
-    return data[0](lexer, text, True)
-
-
-def _standard_tokens(lexer, text, pairs):
-    return _core.tokens(lexer, text, ('root',), None, pairs)
-
-
-def _extended_tokens(lexer, text, pairs):
-    return _core.tokens(lexer, None, None, LexerContext(text, 0), pairs)
+def _is_current(tokendefs, table):
+    """Whether a table still has the rules that it was made from."""
+    return tokendefs.table is table and tokendefs.prepared == tokendefs
 
 
 class RegexLexerMeta(LexerMeta):
@@ -556,7 +544,7 @@ class RegexLexerMeta(LexerMeta):
         """Preprocess the regular expression component of a token definition."""
         if isinstance(regex, Future):
             regex = regex.get()
-        return _core.Rule(regex, rflags)
+        return _fast.core.Rule(regex, rflags)
 
     def _process_token(cls, token):
         """Preprocess the token component of a token definition."""
@@ -621,7 +609,7 @@ class RegexLexerMeta(LexerMeta):
                 continue
             if isinstance(tdef, default):
                 new_state = cls._process_new_state(tdef.state, unprocessed, processed)
-                tokens.append((_core.Rule('', 0), None, new_state))
+                tokens.append((_fast.core.Rule('', 0), None, new_state))
                 continue
 
             assert type(tdef) is tuple, f"wrong rule def {tdef!r}"
@@ -754,63 +742,7 @@ class RegexLexer(Lexer, metaclass=RegexLexerMeta):
 
         ``stack`` is the initial stack (default: ``['root']``)
         """
-        return _core.tokens(self, text, stack) or self._python_tokens(text, stack)
-
-    def _python_tokens(self, text, stack):
-        pos = 0
-        tokendefs = self._tokens
-        statestack = list(stack)
-        statetokens = tokendefs[statestack[-1]]
-        while 1:
-            for rexmatch, action, new_state in statetokens:
-                m = rexmatch(text, pos)
-                if m:
-                    if action is not None:
-                        if type(action) is _TokenType:
-                            yield pos, action, m.group()
-                        else:
-                            yield from action(self, m)
-                    pos = m.end()
-                    if new_state is not None:
-                        # state transition
-                        if isinstance(new_state, tuple):
-                            for state in new_state:
-                                if state == '#pop':
-                                    if len(statestack) > 1:
-                                        statestack.pop()
-                                elif state == '#push':
-                                    statestack.append(statestack[-1])
-                                else:
-                                    statestack.append(state)
-                        elif isinstance(new_state, int):
-                            # pop, but keep at least one state on the stack
-                            # (random code leading to unexpected pops should
-                            # not allow exceptions)
-                            if abs(new_state) >= len(statestack):
-                                del statestack[1:]
-                            else:
-                                del statestack[new_state:]
-                        elif new_state == '#push':
-                            statestack.append(statestack[-1])
-                        else:
-                            assert False, f"wrong state def: {new_state!r}"
-                        statetokens = tokendefs[statestack[-1]]
-                    break
-            else:
-                # We are here only if all state tokens have been considered
-                # and there was not a match on any of them.
-                try:
-                    if text[pos] == '\n':
-                        # at EOL, reset state to "root"
-                        statestack = ['root']
-                        statetokens = tokendefs['root']
-                        yield pos, Whitespace, '\n'
-                        pos += 1
-                        continue
-                    yield pos, Error, text[pos]
-                    pos += 1
-                except IndexError:
-                    break
+        yield from _fast.core.tokens(self, text, stack) or _python_tokens(self._tokens, self, text, stack)
 
 
 class LexerContext:
@@ -838,71 +770,158 @@ class ExtendedRegexLexer(RegexLexer):
         Split ``text`` into (tokentype, text) pairs.
         If ``context`` is given, use this lexer context instead.
         """
-        if not context:
-            context = LexerContext(text, 0)
-        return (_core.tokens(self, None, None, context)
-                or self._python_context_tokens(context, context.text))
+        held = [context or LexerContext(text, 0)]
+        del context
+        tokens = _fast.core.context_tokens(self, held)
+        if tokens is None:
+            tokens = _python_context_tokens(self._tokens, self, held[0].text, held[0])
+        yield from tokens
 
-    def _python_context_tokens(self, ctx, text):
-        tokendefs = self._tokens
-        statetokens = tokendefs[ctx.stack[-1]]
-        while 1:
-            for rexmatch, action, new_state in statetokens:
-                m = rexmatch(text, ctx.pos, ctx.end)
-                if m:
-                    if action is not None:
-                        if type(action) is _TokenType:
-                            yield ctx.pos, action, m.group()
-                            ctx.pos = m.end()
-                        else:
-                            yield from action(self, m, ctx)
-                            if not new_state:
-                                # altered the state stack?
-                                statetokens = tokendefs[ctx.stack[-1]]
-                    # CAUTION: callback must set ctx.pos!
-                    if new_state is not None:
-                        # state transition
-                        if isinstance(new_state, tuple):
-                            for state in new_state:
-                                if state == '#pop':
-                                    if len(ctx.stack) > 1:
-                                        ctx.stack.pop()
-                                elif state == '#push':
-                                    ctx.stack.append(ctx.stack[-1])
-                                else:
-                                    ctx.stack.append(state)
-                        elif isinstance(new_state, int):
-                            # see RegexLexer for why this check is made
-                            if abs(new_state) >= len(ctx.stack):
-                                del ctx.stack[1:]
+
+def _python_tokens(tokendefs, lexer, text, stack, pos=0, statetokens=None):
+    """The loop of the original, for what the Rust code leaves to Python."""
+    statestack = list(stack)
+    if statetokens is None:
+        statetokens = tokendefs[statestack[-1]]
+    while 1:
+        for rexmatch, action, new_state in statetokens:
+            m = rexmatch(text, pos)
+            if m:
+                if action is not None:
+                    if type(action) is _TokenType:
+                        yield pos, action, m.group()
+                    else:
+                        yield from action(lexer, m)
+                pos = m.end()
+                if new_state is not None:
+                    # state transition
+                    if isinstance(new_state, tuple):
+                        for state in new_state:
+                            if state == '#pop':
+                                if len(statestack) > 1:
+                                    statestack.pop()
+                            elif state == '#push':
+                                statestack.append(statestack[-1])
                             else:
-                                del ctx.stack[new_state:]
-                        elif new_state == '#push':
-                            ctx.stack.append(ctx.stack[-1])
+                                statestack.append(state)
+                    elif isinstance(new_state, int):
+                        # pop, but keep at least one state on the stack
+                        # (random code leading to unexpected pops should
+                        # not allow exceptions)
+                        if abs(new_state) >= len(statestack):
+                            del statestack[1:]
                         else:
-                            assert False, f"wrong state def: {new_state!r}"
-                        statetokens = tokendefs[ctx.stack[-1]]
+                            del statestack[new_state:]
+                    elif new_state == '#push':
+                        statestack.append(statestack[-1])
+                    else:
+                        assert False, f"wrong state def: {new_state!r}"
+                    statetokens = tokendefs[statestack[-1]]
+                break
+        else:
+            # We are here only if all state tokens have been considered
+            # and there was not a match on any of them.
+            try:
+                if text[pos] == '\n':
+                    # at EOL, reset state to "root"
+                    statestack = ['root']
+                    statetokens = tokendefs['root']
+                    yield pos, Whitespace, '\n'
+                    pos += 1
+                    continue
+                yield pos, Error, text[pos]
+                pos += 1
+            except IndexError:
+                break
+
+
+def _python_context_tokens(tokendefs, lexer, text, ctx, new_state=None):
+    """The loop of the original with a context, after a rule that leads to a new state."""
+    if new_state is not None:
+        _change_state(ctx, new_state)
+    statetokens = tokendefs[ctx.stack[-1]]
+    while 1:
+        for rexmatch, action, new_state in statetokens:
+            m = rexmatch(text, ctx.pos, ctx.end)
+            if m:
+                if action is not None:
+                    if type(action) is _TokenType:
+                        yield ctx.pos, action, m.group()
+                        ctx.pos = m.end()
+                    else:
+                        yield from action(lexer, m, ctx)
+                        if not new_state:
+                            # altered the state stack?
+                            statetokens = tokendefs[ctx.stack[-1]]
+                # CAUTION: callback must set ctx.pos!
+                if new_state is not None:
+                    # state transition
+                    if isinstance(new_state, tuple):
+                        for state in new_state:
+                            if state == '#pop':
+                                if len(ctx.stack) > 1:
+                                    ctx.stack.pop()
+                            elif state == '#push':
+                                ctx.stack.append(ctx.stack[-1])
+                            else:
+                                ctx.stack.append(state)
+                    elif isinstance(new_state, int):
+                        # see RegexLexer for why this check is made
+                        if abs(new_state) >= len(ctx.stack):
+                            del ctx.stack[1:]
+                        else:
+                            del ctx.stack[new_state:]
+                    elif new_state == '#push':
+                        ctx.stack.append(ctx.stack[-1])
+                    else:
+                        assert False, f"wrong state def: {new_state!r}"
+                    statetokens = tokendefs[ctx.stack[-1]]
+                break
+        else:
+            try:
+                if ctx.pos >= ctx.end:
                     break
-            else:
-                try:
-                    if ctx.pos >= ctx.end:
-                        break
-                    if text[ctx.pos] == '\n':
-                        # at EOL, reset state to "root"
-                        ctx.stack = ['root']
-                        statetokens = tokendefs['root']
-                        yield ctx.pos, Text, '\n'
-                        ctx.pos += 1
-                        continue
-                    yield ctx.pos, Error, text[ctx.pos]
+                if text[ctx.pos] == '\n':
+                    # at EOL, reset state to "root"
+                    ctx.stack = ['root']
+                    statetokens = tokendefs['root']
+                    yield ctx.pos, Text, '\n'
                     ctx.pos += 1
-                except IndexError:
-                    break
+                    continue
+                yield ctx.pos, Error, text[ctx.pos]
+                ctx.pos += 1
+            except IndexError:
+                break
+
+
+def _change_state(ctx, new_state):
+    """Do the state transition of a rule."""
+    if isinstance(new_state, int):
+        if abs(new_state) >= len(ctx.stack):
+            del ctx.stack[1:]
+        else:
+            del ctx.stack[new_state:]
+        return
+    for state in new_state if isinstance(new_state, tuple) else (new_state,):
+        if state == '#push':
+            ctx.stack.append(ctx.stack[-1])
+        elif state != '#pop':
+            ctx.stack.append(state)
+        elif len(ctx.stack) > 1:
+            ctx.stack.pop()
+
+
+def _standard_pairs(lexer, text, is_pairs):
+    return _fast.core.tokens(lexer, text, ('root',), is_pairs)
+
+
+def _extended_pairs(lexer, text, is_pairs):
+    return _fast.core.context_tokens(lexer, [LexerContext(text, 0)], is_pairs)
 
 
 _standard_loop = RegexLexer.get_tokens_unprocessed
-_note(_standard_loop, 'tokens', _standard_tokens)
-_note(ExtendedRegexLexer.get_tokens_unprocessed, 'tokens', _extended_tokens)
+_fast.note(_standard_loop, 'tokens', _standard_pairs)
+_fast.note(ExtendedRegexLexer.get_tokens_unprocessed, 'tokens', _extended_pairs)
 
 
 def do_insertions(insertions, tokens):

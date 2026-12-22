@@ -31,23 +31,23 @@ Rich and IPython import `pygments` by themselves, so they keep using the origina
 
 | Operation | Pygments | oxiport | Speedup |
 | --- | ---: | ---: | ---: |
-| Python file to HTML | 32.7 ms | 1.39 ms | 24x |
-| JavaScript file to HTML | 21.3 ms | 1.45 ms | 15x |
-| C file to HTML | 35.4 ms | 7.16 ms | 4.9x |
-| JSON file to HTML | 4.61 ms | 0.415 ms | 11x |
-| YAML file to HTML | 10.6 ms | 1.09 ms | 9.8x |
-| HTML file to HTML | 7.05 ms | 1.03 ms | 6.8x |
-| Shell session to HTML | 13.8 ms | 4.58 ms | 3x |
-| Python file to a terminal, 16 colors | 33.9 ms | 1.12 ms | 30x |
-| Python file to a terminal, 256 colors | 34.6 ms | 1.15 ms | 30x |
-| Python file to LaTeX | 47.4 ms | 16.1 ms | 2.9x |
-| List the tokens of a Python file | 30.1 ms | 1.6 ms | 19x |
-| Python snippet of 11 lines to HTML | 0.546 ms | 0.0386 ms | 14x |
-| One line of Python to HTML | 0.0146 ms | 0.008 ms | 1.8x |
-| Tiny HTTP request to HTML | 0.013 ms | 0.0188 ms | 0.69x |
-| List the tokens of a Delphi file (Python code) | 9.06 ms | 9.22 ms | 1x |
-| Guess the language (Python code) | 0.779 ms | 0.789 ms | 1x |
-| Start Python and highlight one line | 114 ms | 132 ms | 0.86x |
+| Python file to HTML | 32 ms | 1.35 ms | 24x |
+| JavaScript file to HTML | 21.1 ms | 1.41 ms | 15x |
+| C file to HTML | 34.5 ms | 7.21 ms | 4.8x |
+| JSON file to HTML | 4.65 ms | 0.432 ms | 11x |
+| YAML file to HTML | 10.2 ms | 1.08 ms | 9.5x |
+| HTML file to HTML | 6.82 ms | 0.97 ms | 7x |
+| Shell session to HTML | 14.2 ms | 5.12 ms | 2.8x |
+| Python file to a terminal, 16 colors | 33.2 ms | 1.12 ms | 30x |
+| Python file to a terminal, 256 colors | 34.6 ms | 1.18 ms | 29x |
+| Python file to LaTeX | 46.5 ms | 16 ms | 2.9x |
+| List the tokens of a Python file | 31.2 ms | 1.74 ms | 18x |
+| Python snippet of 11 lines to HTML | 0.547 ms | 0.0403 ms | 14x |
+| One line of Python to HTML | 0.0142 ms | 0.0089 ms | 1.6x |
+| Tiny HTTP request to HTML | 0.0127 ms | 0.021 ms | 0.6x |
+| List the tokens of a Delphi file (Python code) | 3.98 ms | 3.99 ms | 1x |
+| Guess the language (Python code) | 0.794 ms | 0.809 ms | 1x |
+| Start Python and highlight one line | 122 ms | 135 ms | 0.91x |
 
 Measured on an Intel Core i5-13420H, Windows 11, CPython 3.12.15, Pygments 2.21.0, on Dec 22, 2026. Run `pytest bench` to
 measure it yourself. Both libraries ran on the same processor cores, and the table shows the lower of two runs. Starting
@@ -55,7 +55,7 @@ Python alone takes about 50 ms.
 
 Lexers gain less when they contain Python functions of their own, such as C and shell sessions. A few have no rules at
 all, such as Delphi, and run at the original's speed. A text of a few words in one of those languages can take some
-microseconds longer than before, and the first highlight after starting Python takes about 20 ms longer. Formatters
+microseconds longer than before, and the first highlight after starting Python takes about 15 ms longer. Formatters
 other than HTML and terminal are the original Python code, and so is guessing the language.
 
 ## Compatibility

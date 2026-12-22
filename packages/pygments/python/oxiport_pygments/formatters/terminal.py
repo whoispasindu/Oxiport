@@ -8,11 +8,11 @@
     :license: BSD, see LICENSE for details.
 """
 
-from oxiport_pygments._core import Breaks
-from oxiport_pygments.formatter import Formatter, overrides, write_colors
+from oxiport_pygments import _fast
+from oxiport_pygments.formatter import Formatter
 from oxiport_pygments.token import Keyword, Name, Comment, String, Error, \
     Number, Operator, Generic, Token, Whitespace
-from oxiport_pygments.console import ansiformat, codes
+from oxiport_pygments.console import ansiformat
 from oxiport_pygments.util import get_choice_opt
 
 
@@ -106,17 +106,14 @@ class TerminalFormatter(Formatter):
             colors = self.colorscheme.get(ttype)
         return colors[self.darkbg]
 
-    def _marks(self, ttype):
-        """Return the texts before and after a colored token."""
-        color = self._get_color(ttype)
-        if not color:
-            return None
-        reset = codes['reset']
-        return ansiformat(color, '')[:-len(reset)], reset
-
     def format_unencoded(self, tokensource, outfile):
-        if not overrides(self, TerminalFormatter, '_get_color'):
-            tokensource = write_colors(self, tokensource, outfile, self._marks, Breaks.Any)
+        def marks(ttype):
+            color = self._get_color(ttype)
+            before, _, after = ansiformat(color, '\0').partition('\0') if color else ('', '', '')
+            return (before, after) if color else None
+
+        if ansiformat is _ORIGINALS[0] and _fast.is_method(self._get_color, _ORIGINALS[1]):
+            tokensource = _fast.write_colors(self, tokensource, outfile, marks, _fast.core.Breaks.Any)
         if self.linenos:
             self._write_lineno(outfile)
 
@@ -136,3 +133,6 @@ class TerminalFormatter(Formatter):
 
         if self.linenos:
             outfile.write("\n")
+
+
+_ORIGINALS = ansiformat, TerminalFormatter._get_color

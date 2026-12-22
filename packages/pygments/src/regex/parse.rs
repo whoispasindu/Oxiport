@@ -37,6 +37,8 @@ struct Parser<'a> {
     depth: usize,
     /// The number of groups before the look behind that is being read.
     groups_before_look: Option<usize>,
+    /// Whether groups inside of a negative look keep their matches, as they do before Python 3.12.
+    has_leaks: bool,
     /// An error while Python was asked about a character.
     error: Cell<Option<PyErr>>,
     /// The sets for the special letters, once they are needed.
@@ -45,7 +47,7 @@ struct Parser<'a> {
 
 impl Pattern {
     /// Parse a pattern, or return None if only `re` supports it.
-    pub fn parse(source: &str, flags: i32) -> PyResult<Option<Self>> {
+    pub fn parse(py: Python<'_>, source: &str, flags: i32) -> PyResult<Option<Self>> {
         if flags & !KNOWN_FLAGS != 0 {
             return Ok(None);
         }
@@ -58,6 +60,7 @@ impl Pattern {
             open: Vec::new(),
             depth: 0,
             groups_before_look: None,
+            has_leaks: py.version_info() < (3, 12),
             special: Default::default(),
             error: Cell::new(None),
         };

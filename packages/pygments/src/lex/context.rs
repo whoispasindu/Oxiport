@@ -1,6 +1,7 @@
 //! Keeps the `LexerContext` of an `ExtendedRegexLexer` in step with the engine.
 
 use pyo3::prelude::*;
+use pyo3::sync::PyOnceLock;
 use pyo3::types::{PyList, PySlice};
 
 use super::engine::{Call, Frame};
@@ -15,9 +16,15 @@ const STATES_PER_LOAD: usize = 16;
 /// A context object, and what to do once a function of a rule is done with it.
 pub struct Context {
     pub object: Py<PyAny>,
-    waiting: Option<Vec<Move>>,
+    waiting: Option<Waiting>,
     /// The levels of the YAML lexer, if they are not in the object.
     pub levels: Option<Levels>,
+}
+
+/// How a rule goes on after its function.
+struct Waiting {
+    moves: Vec<Move>,
+    new_state: Py<PyAny>,
 }
 
 /// What a context says about the position and the states.
@@ -30,12 +37,19 @@ pub struct Situation {
 }
 
 impl Context {
-    pub fn new(object: &Bound<'_, PyAny>, is_yaml: bool) -> Self {
+    pub fn new(object: Bound<'_, PyAny>, levels: Option<Levels>) -> Self {
         Self {
-            object: object.clone().unbind(),
+            object: object.unbind(),
             waiting: None,
-            levels: is_yaml.then(Levels::default),
+            levels,
         }
+    }
+
+    /// Whether no Python code can see the object, so that it does not have to be up to date all the time.
+    #[expect(deprecated, reason = "the other way to count needs unsafe code")]
+    pub fn is_hidden(&self, py: Python<'_>) -> PyResult<bool> {
+        let object = self.object.bind(py);
+        Ok(object.get_refcnt() == 1 && object.getattr("stack")?.get_refcnt() == 2)
     }
 
     pub fn text<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
@@ -117,8 +131,11 @@ impl Context {
     }
 
     /// Note that a function of a rule is running.
-    pub fn wait_for(&mut self, ready: &Ready) {
-        self.waiting = Some(ready.moves.clone());
+    pub fn wait_for(&mut self, ready: &Ready, new_state: Py<PyAny>) {
+        self.waiting = Some(Waiting {
+            moves: ready.moves.clone(),
+            new_state,
+        });
     }
 
     /// Take over what a function has changed. Return a call that does the rest if only Python can.
@@ -128,29 +145,29 @@ impl Context {
         text: &str,
         positions: &Positions,
     ) -> PyResult<Option<Call>> {
-        let Some(moves) = self.waiting.take() else {
+        let Some(waiting) = self.waiting.take() else {
             return Ok(None);
         };
         Python::attach(|py| {
             let table = frame.table.clone_ref(py);
             let table = table.get();
-            if let Some(now) = self.read(py, table)? {
+            if self.is_hidden(py)?
+                && let Some(now) = self.read(py, table)?
+            {
                 frame.end = positions.byte(text, now.end);
                 frame.at = positions.byte(text, now.at);
                 frame.stack = now.stack;
                 frame.below = now.below;
                 let is_inside = positions.character(text, frame.at) == now.at;
-                if is_inside && self.raise(py, frame, &moves)? {
-                    for step in moves {
+                if is_inside && self.raise(py, frame, &waiting.moves)? {
+                    for step in waiting.moves {
                         step.apply(&mut frame.stack);
                     }
                     return Ok(None);
                 }
             }
-            for step in moves {
-                step.apply_in_python(&self.object.bind(py).getattr("stack")?, table)?;
-            }
-            self.call_for_rest(py, frame).map(Some)
+            self.call_for_rest(py, frame, Some(waiting.new_state))
+                .map(Some)
         })
     }
 
@@ -158,16 +175,27 @@ impl Context {
     pub fn hand_over(&self, frame: &Frame, text: &str, positions: &Positions) -> PyResult<Call> {
         Python::attach(|py| {
             self.write(py, frame, text, positions)?;
-            self.call_for_rest(py, frame)
+            self.call_for_rest(py, frame, None)
         })
     }
 
-    fn call_for_rest(&self, py: Python<'_>, frame: &Frame) -> PyResult<Call> {
-        let arguments = (self.object.bind(py), frame.text.as_ref()).into_pyobject(py)?;
+    fn call_for_rest(
+        &self,
+        py: Python<'_>,
+        frame: &Frame,
+        new_state: Option<Py<PyAny>>,
+    ) -> PyResult<Call> {
+        static LOOP: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
+        let function = LOOP.import(py, "oxiport_pygments.lexer", "_python_context_tokens")?;
+        let rules = frame.table.get().source.bind(py);
+        let text = frame.text.as_ref();
+        let object = self.object.bind(py);
+        let arguments = (rules, &frame.lexer, text, object, new_state).into_pyobject(py)?;
         Ok(Call {
-            function: frame.lexer.getattr(py, "_python_context_tokens")?,
+            function: function.clone().unbind(),
             arguments: arguments.unbind(),
             offset: 0,
+            is_direct: true,
         })
     }
 }
@@ -180,21 +208,5 @@ impl Move {
             Self::PushSame | Self::Push(_) => 0,
         });
         popped.fold(1, usize::saturating_add)
-    }
-
-    fn apply_in_python(self, stack: &Bound<'_, PyAny>, table: &Table) -> PyResult<()> {
-        let py = stack.py();
-        match self {
-            Self::Pop(count) => {
-                let keep = stack.len()?.saturating_sub(count).max(1);
-                let rest = PySlice::new(py, keep.cast_signed(), isize::MAX, 1);
-                stack.del_item(rest)
-            }
-            Self::PushSame => {
-                let last = stack.get_item(-1)?;
-                stack.call_method1("append", (last,)).map(drop)
-            }
-            Self::Push(state) => stack.call_method1("append", (table.name(state),)).map(drop),
-        }
     }
 }

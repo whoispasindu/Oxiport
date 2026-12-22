@@ -30,6 +30,14 @@ impl Source {
         Ok(Self::Other(tokens.try_iter()?.unbind()))
     }
 
+    /// Whether the next token is there without running any Python code.
+    pub fn is_ready(&self, py: Python<'_>) -> bool {
+        match self {
+            Self::Own(tokens) => tokens.bind(py).try_borrow().is_ok_and(|own| own.is_ready()),
+            Self::Other(_) => false,
+        }
+    }
+
     /// Call `write` with the type and the text of the next token.
     pub fn next<'py>(
         &self,

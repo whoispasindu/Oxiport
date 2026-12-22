@@ -99,6 +99,8 @@ impl Using {
             end: part.end,
             at: part.start,
             depth: parent.depth + 1,
+            checked: 0,
+            has_moved: false,
             text: None,
         })
     }

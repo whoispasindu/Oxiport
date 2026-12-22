@@ -14,9 +14,9 @@ mod _core {
     use pyo3::prelude::*;
 
     #[pymodule_export]
-    use crate::format::{Breaks, HtmlLines, terminal_text};
+    use crate::format::{Breaks, HtmlLines, write_terminal};
     #[pymodule_export]
-    use crate::lex::{Rule, Table, Tokens, json_tokens, prepare, tokens};
+    use crate::lex::{Rule, Table, Tokens, context_tokens, json_tokens, prepare, tokens};
 
     #[pymodule_init]
     fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {

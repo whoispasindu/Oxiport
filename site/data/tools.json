@@ -273,8 +273,8 @@
         "Very short texts in a few languages, and starting Python, take slightly longer than before.",
         "Formatters other than HTML and terminal, and guessing the language, use the original Python code.",
         "Sphinx, Rich and IPython import pygments themselves and keep using the original. Token types of the two packages do not mix.",
-        "Replacing helper functions inside a module at run time is not noticed. Your own lexers, subclasses and replaced methods work as before.",
-        "__version__ describes the port. __upstream_version__ is the version it matches. The command line tool is called oxiport-pygmentize."
+        "Your own lexers, filters, subclasses and replaced functions work as before.",
+        "The command line tool is called oxiport-pygmentize. __version__ stays 2.21.0, the version it matches."
       ],
       "license": "BSD-2-Clause",
       "credit": "The API, the lexers, the styles and the Python code come from Pygments by Georg Brandl, Matthäus Chajdas and contributors."

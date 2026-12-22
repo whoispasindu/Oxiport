@@ -1,7 +1,8 @@
 //! Runs one rule, in Rust or with Python's `re`, and starts Python functions.
 
 use pyo3::prelude::*;
-use pyo3::types::PyString;
+use pyo3::sync::PyOnceLock;
+use pyo3::types::{PyList, PyString};
 
 use super::engine::{Call, Engine, Frame};
 use super::rule::Rule;
@@ -55,11 +56,8 @@ impl Engine {
         let start = self.positions.character(&self.text, frame.start);
         let at = self.positions.character(&self.text, frame.at) - start;
         let end = self.positions.character(&self.text, frame.end) - start;
-        let part = self.text.get(frame.start..frame.end).unwrap_or_default();
-        let text = frame
-            .text
-            .get_or_insert_with(|| PyString::new(py, part).into_any().unbind());
-        rule.compiled(py)?.call1((text.bind(py), at, end))
+        let text = self.part(py, frame);
+        rule.compiled(py)?.call1((text, at, end))
     }
 
     /// Prepare to call the function of a rule that has just matched.
@@ -81,6 +79,56 @@ impl Engine {
             function: ready.function.clone_ref(py),
             arguments: arguments.unbind(),
             offset: self.positions.character(&self.text, frame.start),
+            is_direct: frame.depth == 0,
         })
+    }
+
+    /// After a function has run, look for changed rules. Return a call that goes on with them.
+    pub fn check_rules(&mut self, frame: &mut Frame) -> PyResult<Option<Call>> {
+        static IS_CURRENT: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
+        static LOOP: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
+        frame.checked = self.calls;
+        Python::attach(|py| {
+            let table = frame.table.clone_ref(py);
+            let rules = table.get().source.bind(py);
+            let is_current = IS_CURRENT.import(py, "oxiport_pygments.lexer", "_is_current")?;
+            if is_current.call1((rules, &table))?.is_truthy()? {
+                return Ok(None);
+            }
+            if let Some(context) = self.context_of(frame) {
+                return context
+                    .hand_over(frame, &self.text, &self.positions)
+                    .map(Some);
+            }
+            let start = self.positions.character(&self.text, frame.start);
+            let at = self.positions.character(&self.text, frame.at) - start;
+            let names: Vec<_> = frame
+                .stack
+                .iter()
+                .map(|&state| table.get().name(state))
+                .collect();
+            let names = PyList::new(py, names)?;
+            let last = frame.stack.last().filter(|_| !frame.has_moved);
+            let last = last.and_then(|&state| table.get().state(state));
+            let last = last.map(|state| state.source.clone_ref(py));
+            let text = self.part(py, frame);
+            let arguments = (rules, &frame.lexer, text, names, at, last).into_pyobject(py)?;
+            let function = LOOP.import(py, "oxiport_pygments.lexer", "_python_tokens")?;
+            Ok(Some(Call {
+                function: function.clone().unbind(),
+                arguments: arguments.unbind(),
+                offset: start,
+                is_direct: frame.depth == 0,
+            }))
+        })
+    }
+
+    /// The text of the frame as a Python string.
+    fn part<'py>(&self, py: Python<'py>, frame: &mut Frame) -> Bound<'py, PyAny> {
+        let part = self.text.get(frame.start..frame.end).unwrap_or_default();
+        let text = frame
+            .text
+            .get_or_insert_with(|| PyString::new(py, part).into_any().unbind());
+        text.bind(py).clone()
     }
 }

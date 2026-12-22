@@ -23,8 +23,8 @@
 #    black-on-while, so colors like "white background" need to be converted
 #    to "white background, black foreground", etc...
 
-from oxiport_pygments._core import Breaks
-from oxiport_pygments.formatter import Formatter, write_colors
+from oxiport_pygments import _fast
+from oxiport_pygments.formatter import Formatter
 from oxiport_pygments.console import codes
 from oxiport_pygments.style import ansicolors
 
@@ -250,18 +250,17 @@ class Terminal256Formatter(Formatter):
     def format(self, tokensource, outfile):
         return Formatter.format(self, tokensource, outfile)
 
-    def _marks(self, ttype):
-        """Return the escape sequences around a token."""
-        while ttype:
-            try:
-                on, off = self.style_string[str(ttype)]
-                return on, off
-            except KeyError:
-                ttype = ttype.parent
-        return None
-
     def format_unencoded(self, tokensource, outfile):
-        tokensource = write_colors(self, tokensource, outfile, self._marks, Breaks.Newline)
+        def marks(ttype):
+            while ttype:
+                try:
+                    on, off = self.style_string[str(ttype)]
+                    return on, off
+                except KeyError:
+                    ttype = ttype.parent
+            return None
+
+        tokensource = _fast.write_colors(self, tokensource, outfile, marks, _fast.core.Breaks.Newline)
         if self.linenos:
             self._write_lineno(outfile)
 

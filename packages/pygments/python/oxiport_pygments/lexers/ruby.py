@@ -94,16 +94,16 @@ class RubyLexer(ExtendedRegexLexer):
     def gen_rubystrings_rules():
         def intp_regex_callback(self, match, ctx):
             yield match.start(1), String.Regex, match.group(1)  # begin
-            nctx = LexerContext(match.group(3), 0, ['interpolated-regex'])
-            for i, t, v in self.get_tokens_unprocessed(context=nctx):
+            for i, t, v in self.get_tokens_unprocessed(
+                    context=LexerContext(match.group(3), 0, ['interpolated-regex'])):
                 yield match.start(3)+i, t, v
             yield match.start(4), String.Regex, match.group(4)  # end[mixounse]*
             ctx.pos = match.end()
 
         def intp_string_callback(self, match, ctx):
             yield match.start(1), String.Other, match.group(1)
-            nctx = LexerContext(match.group(3), 0, ['interpolated-string'])
-            for i, t, v in self.get_tokens_unprocessed(context=nctx):
+            for i, t, v in self.get_tokens_unprocessed(
+                    context=LexerContext(match.group(3), 0, ['interpolated-string'])):
                 yield match.start(3)+i, t, v
             yield match.start(4), String.Other, match.group(4)  # end
             ctx.pos = match.end()

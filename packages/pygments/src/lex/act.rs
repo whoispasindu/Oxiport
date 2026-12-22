@@ -129,9 +129,13 @@ impl Engine {
 
     /// Let Python run the function of a rule.
     fn call(&mut self, ready: &Ready, mut frame: Frame) -> PyResult<Next> {
-        let call = Python::attach(|py| self.prepare_call(py, ready, &mut frame))?;
+        let (call, new_state) = Python::attach(|py| {
+            let call = self.prepare_call(py, ready, &mut frame)?;
+            PyResult::Ok((call, ready.new_state.clone_ref(py)))
+        })?;
+        self.calls += 1;
         if let Some(context) = self.context.as_mut().filter(|_| frame.depth == 0) {
-            context.wait_for(ready);
+            context.wait_for(ready, new_state);
         } else {
             self.go_on(ready, &mut frame);
         }

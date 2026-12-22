@@ -9,29 +9,21 @@ exceptions, error messages, tokens and outputs match Pygments 2.21.0.
 
 ## Known differences
 
-- **Version.** `__version__` describes the port. `__upstream_version__` is `"2.21.0"`, the version it matches.
-- **Command.** The command-line tool is `oxiport-pygmentize` or `python -m oxiport_pygments`.
+- **Command.** The command-line tool is `oxiport-pygmentize` or `python -m oxiport_pygments`, so that both packages can be
+  installed next to each other.
 - **Other tools.** Sphinx, Rich, IPython and others import `pygments` themselves and keep using the original. Token
   types of the two packages are different objects, so do not mix lexers of one with filters or formatters of the other.
   Plugins from the entry points `pygments.lexers`, `pygments.formatters`, `pygments.styles` and `pygments.filters` are
   found, but they are written for the original. For example, the LaTeX formatter cannot format their tokens.
-- **Token iterators.** `get_tokens_unprocessed` returns a `Tokens` object instead of a generator. It has `close`, but
-  not `send` and `throw`. The same goes for `_format_lines` of the HTML formatter. Errors for wrong arguments can come
-  at the call instead of at the first token.
-- **Reading ahead.** Tokens are found in batches of 64 to 4096. Your own functions in rules still run in order and only
-  when you reach their token. A `LexerContext` that you pass in is up to date while such a function runs and at the end,
-  not after every token.
-- **Changes during a run.** Rules that a function adds to `_tokens` count from the next text on. So do changes to
-  `span_element_openers` or `style_string` for token types that were already written.
-- **Monkeypatching.** Replacing a method of a lexer or formatter works as before. Replacing a helper function inside a
-  module, such as `formatters.html._escape` or `formatters.terminal.ansiformat`, is not noticed.
-- **Odd contexts.** If a function replaces `ctx.stack` with a tuple and its rule then pops a state, the error can come one
-  step earlier. Changes to a `LexerContext` between two tokens, outside of such a function, are not noticed.
-- **Terminal output to `StringIO`** is written at the end in one piece.
-- **Subinterpreters.** The compiled part does not load in subinterpreters, such as those that `mod_wsgi` can use. This is
-  a limit of PyO3.
-- **Python 3.9 to 3.11.** `re` in some of these versions can report a group that ends before it starts, for patterns
-  such as `(a|b)*?c`. The port reports what newer versions do.
+- **Hidden changes.** Your own functions, subclasses, contexts and replaced methods or helpers work as in the original,
+  also in the middle of a text. Not noticed until the next text are changes that the code reading the tokens makes to the
+  private `_tokens` of the lexer, and changes to the private tables of a formatter (`span_element_openers`,
+  `style_string`) or to its `colorscheme` for token types that were already written.
+- **Python 3.9 to 3.11.** A bug in `re` of these versions can report a group that ends before it starts, for a group that
+  is repeated inside of a repeated group. The port reports what newer versions do. In random tests this happened about
+  once in a million matches.
+
+`__version__` is `"2.21.0"`, the version that the port matches. `__oxiport_version__` is the version of the port.
 
 ## Slower paths
 
@@ -43,5 +35,8 @@ These give the same results using the original Python code, so they run at about
 - `guess_lexer`, filters, `DelegatingLexer` (its two lexers run in Rust) and `regex_opt`
 - patterns with conditional groups `(?(1)a|b)`, lone surrogates, very large counts or deep nesting, and texts with lone
   surrogates. 12 of the 41,046 rules of the built-in lexers are such patterns.
+- a `LexerContext` that you pass in and keep, because it has to be up to date after every token
+- subinterpreters, which cannot load the compiled part, so the original code does everything there
+- on Python 3.9 to 3.11, patterns with a group inside of `(?!...)` or `(?<!...)`
 - a match that needs more than about a million steps back
 - functions in rules that call their lexer again more than 16 levels deep

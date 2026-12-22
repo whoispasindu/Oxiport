@@ -73,6 +73,23 @@ impl Indent {
     }
 }
 
+impl Levels {
+    /// The levels of a new context of the YAML lexer, or None for any other context.
+    pub fn of(context: &Bound<'_, PyAny>) -> PyResult<Option<Self>> {
+        let class = context.get_type();
+        if class.name()? != "YamlLexerContext" || class.module()? != "oxiport_pygments.lexers.data"
+        {
+            return Ok(None);
+        }
+        let new = Self::default();
+        let is_new = context.getattr("indent_stack")?.eq(&new.outer)?
+            && context.getattr("indent")?.eq(new.now)?
+            && context.getattr("next_indent")?.eq(new.next)?
+            && context.getattr("block_scalar_indent")?.eq(new.scalar)?;
+        Ok(is_new.then_some(new))
+    }
+}
+
 impl Default for Levels {
     fn default() -> Self {
         Self {

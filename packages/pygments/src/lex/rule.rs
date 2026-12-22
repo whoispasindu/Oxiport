@@ -58,7 +58,7 @@ impl Rule {
     #[new]
     fn new(pattern: &Bound<'_, PyAny>, flags: i32) -> PyResult<Self> {
         let source = pattern.extract::<String>().ok();
-        let parsed = source.map(|source| Pattern::parse(&source, flags));
+        let parsed = source.map(|source| Pattern::parse(pattern.py(), &source, flags));
         let rule = Self {
             pattern: pattern.clone().unbind(),
             flags,

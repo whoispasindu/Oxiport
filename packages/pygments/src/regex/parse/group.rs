@@ -75,16 +75,24 @@ impl<'a> Parser<'a> {
     }
 
     fn look(&mut self, negate: bool) -> Option<Node> {
+        let groups = self.groups;
         let node = self.inside()?;
         let back = 0;
+        if negate && self.has_leaks && self.groups > groups {
+            return None;
+        }
         Some(Node::Look(Box::new(Look { node, negate, back })))
     }
 
     fn look_back(&mut self, negate: bool) -> Option<Node> {
         let outer = self.groups_before_look;
-        self.groups_before_look = outer.or(Some(self.groups));
+        let groups = self.groups;
+        self.groups_before_look = outer.or(Some(groups));
         let node = self.inside()?;
         self.groups_before_look = outer;
+        if negate && self.has_leaks && self.groups > groups {
+            return None;
+        }
         let back = node.width()?;
         Some(Node::Look(Box::new(Look { node, negate, back })))
     }

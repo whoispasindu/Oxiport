@@ -16,5 +16,5 @@ mod table;
 mod yaml;
 
 pub use rule::Rule;
-pub use stream::{Piece, Tokens, is_running, json_tokens, tokens};
+pub use stream::{Piece, Tokens, context_tokens, is_running, json_tokens, tokens};
 pub use table::{Table, prepare};

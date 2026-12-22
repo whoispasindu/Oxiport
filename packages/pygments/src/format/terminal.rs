@@ -15,20 +15,25 @@ pub enum Breaks {
     Any,
 }
 
-/// Write tokens with colors. Return the text and, if only Python can write the rest, the tokens that are left.
+/// Write tokens with colors to a file. Return the tokens that are left if only Python can write the rest.
 ///
-/// An error of the token source comes back too, because the text before it has to be written first.
+/// Whenever other Python code can run, everything before is in the file already.
 #[pyfunction]
-pub fn terminal_text<'py>(
+pub fn write_terminal<'py>(
     tokens: &Bound<'py, PyAny>,
+    file: &Bound<'py, PyAny>,
     styles: Py<PyAny>,
     breaks: Breaks,
-) -> PyResult<(String, Option<Bound<'py, PyAny>>, Option<PyErr>)> {
+) -> PyResult<Option<Bound<'py, PyAny>>> {
     let py = tokens.py();
     let source = Source::new(tokens)?;
     let mut styles = Styles::new(styles);
     let mut out = String::new();
     loop {
+        if !out.is_empty() && !source.is_ready(py) {
+            file.call_method1("write", (&out,))?;
+            out.clear();
+        }
         let next = source.next(py, |kind, text| {
             match (styles.marks(py, kind)?, breaks) {
                 (Some(marks), Breaks::Newline) => add_split(text, &marks, &mut out),
@@ -37,11 +42,10 @@ pub fn terminal_text<'py>(
             }
             Ok(())
         });
-        match next {
-            Ok(Next::Token) => {}
-            Ok(Next::Done) => return Ok((out, None, None)),
-            Ok(Next::Odd(item)) => return Ok((out, Some(source.rest(&item)?), None)),
-            Err(error) => return Ok((out, None, Some(error))),
+        match next? {
+            Next::Token => {}
+            Next::Done => return Ok(None),
+            Next::Odd(item) => return source.rest(&item).map(Some),
         }
     }
 }

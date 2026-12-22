@@ -41,6 +41,10 @@ pub struct Frame {
     pub at: usize,
     /// How many lexers this one is inside of.
     pub depth: usize,
+    /// How many functions had run when the rules were compared with the table.
+    pub checked: usize,
+    /// Whether the last rule changed the state.
+    pub has_moved: bool,
     /// The part as a Python string, once it is needed.
     pub text: Option<Py<PyAny>>,
 }
@@ -66,6 +70,8 @@ pub struct Call {
     pub arguments: Py<PyTuple>,
     /// What to add to the positions of its tokens.
     pub offset: usize,
+    /// Whether the original gives out its tokens as they are.
+    pub is_direct: bool,
 }
 
 /// The kinds that the engine uses by itself.
@@ -102,6 +108,8 @@ pub struct Engine {
     pub children: Children,
     pub tasks: Vec<Task>,
     kinds: OwnKinds,
+    /// How many functions have run in Python.
+    pub calls: usize,
     /// How many rules have matched in this run.
     rounds: usize,
 }
@@ -121,6 +129,7 @@ impl Engine {
             children: Children::default(),
             tasks: frame.into_iter().map(Task::Lex).collect(),
             kinds,
+            calls: 0,
             rounds: 0,
         }
     }
@@ -138,6 +147,11 @@ impl Engine {
                     if let Some(context) = &mut self.context
                         && let Some(rest) =
                             context.update(&mut frame, &self.text, &self.positions)?
+                    {
+                        return Ok(Pause::Call(rest));
+                    }
+                    if frame.checked < self.calls
+                        && let Some(rest) = self.check_rules(&mut frame)?
                     {
                         return Ok(Pause::Call(rest));
                     }
@@ -287,6 +301,7 @@ impl Engine {
         if let Some((_, end)) = self.group(frame, 0).filter(|_| is_done) {
             frame.at = end;
         }
+        frame.has_moved = !ready.moves.is_empty();
         for step in &ready.moves {
             step.apply(&mut frame.stack);
         }

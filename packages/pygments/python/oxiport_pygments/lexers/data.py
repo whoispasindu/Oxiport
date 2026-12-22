@@ -8,8 +8,8 @@
     :license: BSD, see LICENSE for details.
 """
 
-from oxiport_pygments import _core
-from oxiport_pygments.lexer import _note, Lexer, ExtendedRegexLexer, LexerContext, \
+from oxiport_pygments import _fast
+from oxiport_pygments.lexer import Lexer, ExtendedRegexLexer, LexerContext, \
     include, bygroups
 from oxiport_pygments.token import Comment, Error, Keyword, Literal, Name, Number, \
     Punctuation, String, Whitespace
@@ -49,7 +49,7 @@ class YamlLexer(ExtendedRegexLexer):
                 return
             yield match.start(), token_class, text
             context.pos = match.end()
-        return _note(callback, 'indent', 'something', token_class, token_class.Error)
+        return _fast.note(callback, 'indent', 'something', token_class, token_class.Error)
 
     def reset_indent(token_class):
         """Reset the indentation levels."""
@@ -61,7 +61,7 @@ class YamlLexer(ExtendedRegexLexer):
             context.block_scalar_indent = None
             yield match.start(), token_class, text
             context.pos = match.end()
-        return _note(callback, 'indent', 'reset', token_class, token_class.Error)
+        return _fast.note(callback, 'indent', 'reset', token_class, token_class.Error)
 
     def save_indent(token_class, start=False):
         """Save a possible indentation level."""
@@ -83,7 +83,7 @@ class YamlLexer(ExtendedRegexLexer):
             if extra:
                 yield match.start()+len(text), token_class.Error, extra
             context.pos = match.end()
-        return _note(callback, 'indent', 'start' if start else 'save', token_class, token_class.Error)
+        return _fast.note(callback, 'indent', 'start' if start else 'save', token_class, token_class.Error)
 
     def set_indent(token_class, implicit=False):
         """Set the previously saved indentation level."""
@@ -96,7 +96,7 @@ class YamlLexer(ExtendedRegexLexer):
                 context.next_indent += len(text)
             yield match.start(), token_class, text
             context.pos = match.end()
-        return _note(callback, 'indent', 'set implicit' if implicit else 'set', token_class, token_class.Error)
+        return _fast.note(callback, 'indent', 'set implicit' if implicit else 'set', token_class, token_class.Error)
 
     def set_block_scalar_indent(token_class):
         """Set an explicit indentation level for a block scalar."""
@@ -113,7 +113,7 @@ class YamlLexer(ExtendedRegexLexer):
             if text:
                 yield match.start(), token_class, text
                 context.pos = match.end()
-        return _note(callback, 'indent', 'scalar header', token_class, token_class.Error)
+        return _fast.note(callback, 'indent', 'scalar header', token_class, token_class.Error)
 
     def parse_block_scalar_empty_line(indent_token_class, content_token_class):
         """Process an empty line in a block scalar."""
@@ -130,7 +130,7 @@ class YamlLexer(ExtendedRegexLexer):
                 yield (match.start()+context.block_scalar_indent,
                        content_token_class, content)
             context.pos = match.end()
-        return _note(callback, 'indent', 'scalar empty', indent_token_class, content_token_class)
+        return _fast.note(callback, 'indent', 'scalar empty', indent_token_class, content_token_class)
 
     def parse_block_scalar_indent(token_class):
         """Process indentation spaces in a block scalar."""
@@ -150,7 +150,7 @@ class YamlLexer(ExtendedRegexLexer):
             if text:
                 yield match.start(), token_class, text
                 context.pos = match.end()
-        return _note(callback, 'indent', 'scalar line', token_class, token_class.Error)
+        return _fast.note(callback, 'indent', 'scalar line', token_class, token_class.Error)
 
     def parse_plain_scalar_indent(token_class):
         """Process indentation spaces in a plain scalar."""
@@ -163,7 +163,7 @@ class YamlLexer(ExtendedRegexLexer):
             if text:
                 yield match.start(), token_class, text
                 context.pos = match.end()
-        return _note(callback, 'indent', 'plain line', token_class, token_class.Error)
+        return _fast.note(callback, 'indent', 'plain line', token_class, token_class.Error)
 
     tokens = {
         # the root rules
@@ -430,20 +430,15 @@ class YamlLexer(ExtendedRegexLexer):
 
     def get_tokens_unprocessed(self, text=None, context=None):
         if context is None:
-            tokens = _yaml_tokens(self, text, False)
-            if tokens is not None:
-                return tokens
             context = YamlLexerContext(text, 0)
         return super().get_tokens_unprocessed(text, context)
 
 
-def _yaml_tokens(lexer, text, pairs):
-    if type(lexer) is not YamlLexer:
-        return None
-    return _core.tokens(lexer, None, None, YamlLexerContext(text, 0), pairs, True)
+def _yaml_pairs(lexer, text, is_pairs):
+    return _fast.core.context_tokens(lexer, [YamlLexerContext(text, 0)], is_pairs)
 
 
-_note(YamlLexer.get_tokens_unprocessed, 'tokens', _yaml_tokens)
+_fast.note(YamlLexer.get_tokens_unprocessed, 'tokens', _yaml_pairs)
 
 
 class JsonLexer(Lexer):
@@ -481,251 +476,253 @@ class JsonLexer(Lexer):
 
     def get_tokens_unprocessed(self, text):
         """Parse JSON data."""
-        return _json_tokens(self, text, False) or self._python_tokens(text)
+        yield from _json_tokens(self, text, False) or _python_json(self, text)
 
-    def _python_tokens(self, text):
-        in_string = False
-        in_escape = False
-        in_unicode_escape = 0
-        in_whitespace = False
-        in_constant = False
-        in_number = False
-        in_float = False
-        in_punctuation = False
-        in_comment_single = False
-        in_comment_multiline = False
-        expecting_second_comment_opener = False  # // or /*
-        expecting_second_comment_closer = False  # */
 
-        start = 0
+def _python_json(lexer, text):
+    """The loop of the original, for what the Rust code leaves to Python."""
+    in_string = False
+    in_escape = False
+    in_unicode_escape = 0
+    in_whitespace = False
+    in_constant = False
+    in_number = False
+    in_float = False
+    in_punctuation = False
+    in_comment_single = False
+    in_comment_multiline = False
+    expecting_second_comment_opener = False  # // or /*
+    expecting_second_comment_closer = False  # */
 
-        # The queue is used to store data that may need to be tokenized
-        # differently based on what follows. In particular, JSON object
-        # keys are tokenized differently than string values, but cannot
-        # be distinguished until punctuation is encountered outside the
-        # string.
-        #
-        # A ":" character after the string indicates that the string is
-        # an object key; any other character indicates the string is a
-        # regular string value.
-        #
-        # The queue holds tuples that contain the following data:
-        #
-        #     (start_index, token_type, text)
-        #
-        # By default the token type of text in double quotes is
-        # String.Double. The token type will be replaced if a colon
-        # is encountered after the string closes.
-        #
-        queue = []
+    start = 0
 
-        for stop, character in enumerate(text):
-            if in_string:
-                if in_unicode_escape:
-                    if character in self.hexadecimals:
-                        in_unicode_escape -= 1
-                        if not in_unicode_escape:
-                            in_escape = False
-                    else:
-                        in_unicode_escape = 0
-                        in_escape = False
+    # The queue is used to store data that may need to be tokenized
+    # differently based on what follows. In particular, JSON object
+    # keys are tokenized differently than string values, but cannot
+    # be distinguished until punctuation is encountered outside the
+    # string.
+    #
+    # A ":" character after the string indicates that the string is
+    # an object key; any other character indicates the string is a
+    # regular string value.
+    #
+    # The queue holds tuples that contain the following data:
+    #
+    #     (start_index, token_type, text)
+    #
+    # By default the token type of text in double quotes is
+    # String.Double. The token type will be replaced if a colon
+    # is encountered after the string closes.
+    #
+    queue = []
 
-                elif in_escape:
-                    if character == 'u':
-                        in_unicode_escape = 4
-                    else:
-                        in_escape = False
-
-                elif character == '\\':
-                    in_escape = True
-
-                elif character == '"':
-                    queue.append((start, String.Double, text[start:stop + 1]))
-                    in_string = False
-                    in_escape = False
-                    in_unicode_escape = 0
-
-                continue
-
-            elif in_whitespace:
-                if character in self.whitespaces:
-                    continue
-
-                if queue:
-                    queue.append((start, Whitespace, text[start:stop]))
-                else:
-                    yield start, Whitespace, text[start:stop]
-                in_whitespace = False
-                # Fall through so the new character can be evaluated.
-
-            elif in_constant:
-                if character in self.constants:
-                    continue
-
-                yield start, Keyword.Constant, text[start:stop]
-                in_constant = False
-                # Fall through so the new character can be evaluated.
-
-            elif in_number:
-                if character in self.integers:
-                    continue
-                elif character in self.floats:
-                    in_float = True
-                    continue
-
-                if in_float:
-                    yield start, Number.Float, text[start:stop]
-                else:
-                    yield start, Number.Integer, text[start:stop]
-                in_number = False
-                in_float = False
-                # Fall through so the new character can be evaluated.
-
-            elif in_punctuation:
-                if character in self.punctuations:
-                    continue
-
-                yield start, Punctuation, text[start:stop]
-                in_punctuation = False
-                # Fall through so the new character can be evaluated.
-
-            elif in_comment_single:
-                if character != '\n':
-                    continue
-
-                if queue:
-                    queue.append((start, Comment.Single, text[start:stop]))
-                else:
-                    yield start, Comment.Single, text[start:stop]
-
-                in_comment_single = False
-                # Fall through so the new character can be evaluated.
-
-            elif in_comment_multiline:
-                if character == '*':
-                    expecting_second_comment_closer = True
-                elif expecting_second_comment_closer:
-                    expecting_second_comment_closer = False
-                    if character == '/':
-                        if queue:
-                            queue.append((start, Comment.Multiline, text[start:stop + 1]))
-                        else:
-                            yield start, Comment.Multiline, text[start:stop + 1]
-
-                        in_comment_multiline = False
-
-                continue
-
-            elif expecting_second_comment_opener:
-                expecting_second_comment_opener = False
-                if character == '/':
-                    in_comment_single = True
-                    continue
-                elif character == '*':
-                    in_comment_multiline = True
-                    continue
-
-                # Exhaust the queue. Accept the existing token types.
-                yield from queue
-                queue.clear()
-
-                yield start, Error, text[start:stop]
-                # Fall through so the new character can be evaluated.
-
-            start = stop
-
-            if character == '"':
-                in_string = True
-
-            elif character in self.whitespaces:
-                in_whitespace = True
-
-            elif character in {'f', 'n', 't'}:  # The first letters of true|false|null
-                # Exhaust the queue. Accept the existing token types.
-                yield from queue
-                queue.clear()
-
-                in_constant = True
-
-            elif character in self.integers:
-                # Exhaust the queue. Accept the existing token types.
-                yield from queue
-                queue.clear()
-
-                in_number = True
-
-            elif character == ':':
-                # Yield from the queue. Replace string token types.
-                for _start, _token, _text in queue:
-                    # There can be only three types of tokens before a ':':
-                    # Whitespace, Comment, or a quoted string.
-                    #
-                    # If it's a quoted string we emit Name.Tag.
-                    # Otherwise, we yield the original token.
-                    #
-                    # In all other cases this would be invalid JSON,
-                    # but this is not a validating JSON lexer, so it's OK.
-                    if _token is String.Double:
-                        yield _start, Name.Tag, _text
-                    else:
-                        yield _start, _token, _text
-                queue.clear()
-
-                in_punctuation = True
-
-            elif character in self.punctuations:
-                # Exhaust the queue. Accept the existing token types.
-                yield from queue
-                queue.clear()
-
-                in_punctuation = True
-
-            elif character == '/':
-                # This is the beginning of a comment.
-                expecting_second_comment_opener = True
-
-            else:
-                # Exhaust the queue. Accept the existing token types.
-                yield from queue
-                queue.clear()
-
-                yield start, Error, character
-
-        # Yield any remaining text.
-        yield from queue
+    for stop, character in enumerate(text):
         if in_string:
-            yield start, Error, text[start:]
-        elif in_float:
-            yield start, Number.Float, text[start:]
-        elif in_number:
-            yield start, Number.Integer, text[start:]
-        elif in_constant:
-            yield start, Keyword.Constant, text[start:]
+            if in_unicode_escape:
+                if character in lexer.hexadecimals:
+                    in_unicode_escape -= 1
+                    if not in_unicode_escape:
+                        in_escape = False
+                else:
+                    in_unicode_escape = 0
+                    in_escape = False
+
+            elif in_escape:
+                if character == 'u':
+                    in_unicode_escape = 4
+                else:
+                    in_escape = False
+
+            elif character == '\\':
+                in_escape = True
+
+            elif character == '"':
+                queue.append((start, String.Double, text[start:stop + 1]))
+                in_string = False
+                in_escape = False
+                in_unicode_escape = 0
+
+            continue
+
         elif in_whitespace:
-            yield start, Whitespace, text[start:]
+            if character in lexer.whitespaces:
+                continue
+
+            if queue:
+                queue.append((start, Whitespace, text[start:stop]))
+            else:
+                yield start, Whitespace, text[start:stop]
+            in_whitespace = False
+            # Fall through so the new character can be evaluated.
+
+        elif in_constant:
+            if character in lexer.constants:
+                continue
+
+            yield start, Keyword.Constant, text[start:stop]
+            in_constant = False
+            # Fall through so the new character can be evaluated.
+
+        elif in_number:
+            if character in lexer.integers:
+                continue
+            elif character in lexer.floats:
+                in_float = True
+                continue
+
+            if in_float:
+                yield start, Number.Float, text[start:stop]
+            else:
+                yield start, Number.Integer, text[start:stop]
+            in_number = False
+            in_float = False
+            # Fall through so the new character can be evaluated.
+
         elif in_punctuation:
-            yield start, Punctuation, text[start:]
+            if character in lexer.punctuations:
+                continue
+
+            yield start, Punctuation, text[start:stop]
+            in_punctuation = False
+            # Fall through so the new character can be evaluated.
+
         elif in_comment_single:
-            yield start, Comment.Single, text[start:]
+            if character != '\n':
+                continue
+
+            if queue:
+                queue.append((start, Comment.Single, text[start:stop]))
+            else:
+                yield start, Comment.Single, text[start:stop]
+
+            in_comment_single = False
+            # Fall through so the new character can be evaluated.
+
         elif in_comment_multiline:
-            yield start, Error, text[start:]
+            if character == '*':
+                expecting_second_comment_closer = True
+            elif expecting_second_comment_closer:
+                expecting_second_comment_closer = False
+                if character == '/':
+                    if queue:
+                        queue.append((start, Comment.Multiline, text[start:stop + 1]))
+                    else:
+                        yield start, Comment.Multiline, text[start:stop + 1]
+
+                    in_comment_multiline = False
+
+            continue
+
         elif expecting_second_comment_opener:
-            yield start, Error, text[start:]
+            expecting_second_comment_opener = False
+            if character == '/':
+                in_comment_single = True
+                continue
+            elif character == '*':
+                in_comment_multiline = True
+                continue
+
+            # Exhaust the queue. Accept the existing token types.
+            yield from queue
+            queue.clear()
+
+            yield start, Error, text[start:stop]
+            # Fall through so the new character can be evaluated.
+
+        start = stop
+
+        if character == '"':
+            in_string = True
+
+        elif character in lexer.whitespaces:
+            in_whitespace = True
+
+        elif character in {'f', 'n', 't'}:  # The first letters of true|false|null
+            # Exhaust the queue. Accept the existing token types.
+            yield from queue
+            queue.clear()
+
+            in_constant = True
+
+        elif character in lexer.integers:
+            # Exhaust the queue. Accept the existing token types.
+            yield from queue
+            queue.clear()
+
+            in_number = True
+
+        elif character == ':':
+            # Yield from the queue. Replace string token types.
+            for _start, _token, _text in queue:
+                # There can be only three types of tokens before a ':':
+                # Whitespace, Comment, or a quoted string.
+                #
+                # If it's a quoted string we emit Name.Tag.
+                # Otherwise, we yield the original token.
+                #
+                # In all other cases this would be invalid JSON,
+                # but this is not a validating JSON lexer, so it's OK.
+                if _token is String.Double:
+                    yield _start, Name.Tag, _text
+                else:
+                    yield _start, _token, _text
+            queue.clear()
+
+            in_punctuation = True
+
+        elif character in lexer.punctuations:
+            # Exhaust the queue. Accept the existing token types.
+            yield from queue
+            queue.clear()
+
+            in_punctuation = True
+
+        elif character == '/':
+            # This is the beginning of a comment.
+            expecting_second_comment_opener = True
+
+        else:
+            # Exhaust the queue. Accept the existing token types.
+            yield from queue
+            queue.clear()
+
+            yield start, Error, character
+
+    # Yield any remaining text.
+    yield from queue
+    if in_string:
+        yield start, Error, text[start:]
+    elif in_float:
+        yield start, Number.Float, text[start:]
+    elif in_number:
+        yield start, Number.Integer, text[start:]
+    elif in_constant:
+        yield start, Keyword.Constant, text[start:]
+    elif in_whitespace:
+        yield start, Whitespace, text[start:]
+    elif in_punctuation:
+        yield start, Punctuation, text[start:]
+    elif in_comment_single:
+        yield start, Comment.Single, text[start:]
+    elif in_comment_multiline:
+        yield start, Error, text[start:]
+    elif expecting_second_comment_opener:
+        yield start, Error, text[start:]
 
 
-def _json_sets(lexer):
-    return (lexer.integers, lexer.floats, lexer.constants, lexer.hexadecimals,
-            lexer.punctuations, lexer.whitespaces)
+def _json_rules(lexer):
+    return (lexer.integers, lexer.floats, lexer.constants, lexer.hexadecimals, lexer.punctuations, lexer.whitespaces,
+            Comment, Error, Keyword, Name, Number, Punctuation, String, Whitespace)
 
 
-_STANDARD_SETS = tuple(map(frozenset, _json_sets(JsonLexer)))
+_JSON_RULES = tuple(frozenset(rule) if type(rule) is set else rule for rule in _json_rules(JsonLexer))
 
 
-def _json_tokens(lexer, text, pairs):
-    return _core.json_tokens(text, pairs) if _json_sets(lexer) == _STANDARD_SETS else None
+def _json_tokens(lexer, text, is_pairs):
+    return _fast.core.json_tokens(text, is_pairs) if _json_rules(lexer) == _JSON_RULES else None
 
 
-_note(JsonLexer.get_tokens_unprocessed, 'tokens', _json_tokens)
+_fast.note(JsonLexer.get_tokens_unprocessed, 'tokens', _json_tokens)
 
 
 class JsonBareObjectLexer(JsonLexer):

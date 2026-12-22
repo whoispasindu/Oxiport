@@ -15,8 +15,8 @@ import os.path
 from io import StringIO
 from html import escape as _escape
 
-from oxiport_pygments import _core
-from oxiport_pygments.formatter import Formatter, overrides
+from oxiport_pygments import _fast
+from oxiport_pygments.formatter import Formatter
 from oxiport_pygments.token import Token, Text, STANDARD_TYPES
 from oxiport_pygments.util import get_bool_opt, get_int_opt, get_list_opt, html_escape
 
@@ -833,97 +833,20 @@ class HtmlFormatter(Formatter):
         Just format the tokens, without any wrapping tags.
         Yield individual lines.
         """
-        if (self.tagsfile or type(self.span_element_openers) is not dict
-                or overrides(self, HtmlFormatter, '_translate_parts')):
-            return self._python_lines(tokensource)
+        openers = self.span_element_openers
+        if ((_escape, HtmlFormatter._translate_parts) != _ORIGINALS or self.tagsfile or type(openers) is not dict
+                or type(self.lineseparator) is not str or not _fast.is_method(self._translate_parts, _ORIGINALS[1])):
+            yield from _python_lines(self, openers, tokensource)
+            return
 
         def marks(ttype):
-            cspan = self._span_opener(ttype)
+            cspan = openers[ttype] if ttype in openers else _add_opener(self, openers, ttype)
             return cspan, cspan and '</span>'
 
-        return _core.HtmlLines(tokensource, marks, self.lineseparator,
-                               self._python_lines)
+        def rest(*args):
+            return _python_lines(self, openers, *args)
 
-    def _span_opener(self, ttype):
-        """Return the opening tag of a token type."""
-        try:
-            return self.span_element_openers[ttype]
-        except KeyError:
-            pass
-        title = ' title="{}"'.format('.'.join(ttype)) if self.debug_token_types else ''
-        if self.noclasses:
-            css_style = self._get_css_inline_styles(ttype)
-            if css_style:
-                css_style = self.class2style[css_style][0]
-                cspan = f'<span style="{css_style}"{title}>'
-            else:
-                cspan = ''
-        else:
-            css_class = self._get_css_classes(ttype)
-            if css_class:
-                cspan = f'<span class="{css_class}"{title}>'
-            else:
-                cspan = ''
-        self.span_element_openers[ttype] = cspan
-        return cspan
-
-    def _python_lines(self, tokensource, lspan='', line=None):
-        lsep = self.lineseparator
-        tagsfile = self.tagsfile
-        translate = self._translate_parts
-
-        line = [] if line is None else [line]
-        for ttype, value in tokensource:
-            cspan = self._span_opener(ttype)
-            parts = translate(value)
-
-            if tagsfile and ttype in Token.Name:
-                filename, linenumber = self._lookup_ctag(value)
-                if linenumber:
-                    base, filename = os.path.split(filename)
-                    if base:
-                        base += '/'
-                    filename, extension = os.path.splitext(filename)
-                    url = self.tagurlformat % {'path': base, 'fname': filename,
-                                               'fext': extension}
-                    parts[0] = "<a href=\"%s#%s-%d\">%s" % \
-                        (url, self.lineanchors, linenumber, parts[0])
-                    parts[-1] = parts[-1] + "</a>"
-
-            # for all but the last line (skipped entirely for single-line
-            # tokens, which are the common case, to avoid the parts[:-1] slice)
-            if len(parts) > 1:
-                for part in parts[:-1]:
-                    if line:
-                        # Also check for part being non-empty, so we avoid
-                        # creating empty <span> tags
-                        if lspan != cspan and part:
-                            line.extend(((lspan and '</span>'), cspan, part,
-                                         (cspan and '</span>'), lsep))
-                        else:  # both are the same, or the current part was empty
-                            line.extend((part, (lspan and '</span>'), lsep))
-                        yield 1, ''.join(line)
-                        line = []
-                    elif part:
-                        yield 1, ''.join((cspan, part, (cspan and '</span>'), lsep))
-                    else:
-                        yield 1, lsep
-            # for the last line
-            last = parts[-1]
-            if line and last:
-                if lspan != cspan:
-                    line.extend(((lspan and '</span>'), cspan, last))
-                    lspan = cspan
-                else:
-                    line.append(last)
-            elif last:
-                line = [cspan, last]
-                lspan = cspan
-            # else we neither have to open a new span nor set lspan
-
-        if line:
-            line.extend(((lspan and '</span>'), lsep))
-            yield 1, ''.join(line)
+        yield from _fast.core.HtmlLines(_fast.source(tokensource), marks, self.lineseparator, rest)
 
     def _lookup_ctag(self, token):
         entry = ctags.TagEntry()
@@ -1006,3 +929,89 @@ class HtmlFormatter(Formatter):
 
         for t, piece in source:
             outfile.write(piece)
+
+
+_ORIGINALS = _escape, HtmlFormatter._translate_parts
+
+
+def _add_opener(formatter, openers, ttype):
+    """Remember and return the opening tag of a token type."""
+    title = ' title="{}"'.format('.'.join(ttype)) if formatter.debug_token_types else ''
+    if formatter.noclasses:
+        css_style = formatter._get_css_inline_styles(ttype)
+        if css_style:
+            css_style = formatter.class2style[css_style][0]
+            cspan = f'<span style="{css_style}"{title}>'
+        else:
+            cspan = ''
+    else:
+        css_class = formatter._get_css_classes(ttype)
+        if css_class:
+            cspan = f'<span class="{css_class}"{title}>'
+        else:
+            cspan = ''
+    openers[ttype] = cspan
+    return cspan
+
+
+def _python_lines(formatter, openers, tokensource, lspan='', line=None):
+    """Format the tokens with the original code, starting with an open tag and a part of a line."""
+    lsep = formatter.lineseparator
+    tagsfile = formatter.tagsfile
+    translate = formatter._translate_parts
+
+    line = [] if line is None else [line]
+    for ttype, value in tokensource:
+        try:
+            cspan = openers[ttype]
+        except KeyError:
+            cspan = _add_opener(formatter, openers, ttype)
+        parts = translate(value)
+
+        if tagsfile and ttype in Token.Name:
+            filename, linenumber = formatter._lookup_ctag(value)
+            if linenumber:
+                base, filename = os.path.split(filename)
+                if base:
+                    base += '/'
+                filename, extension = os.path.splitext(filename)
+                url = formatter.tagurlformat % {'path': base, 'fname': filename,
+                                           'fext': extension}
+                parts[0] = "<a href=\"%s#%s-%d\">%s" % \
+                    (url, formatter.lineanchors, linenumber, parts[0])
+                parts[-1] = parts[-1] + "</a>"
+
+        # for all but the last line (skipped entirely for single-line
+        # tokens, which are the common case, to avoid the parts[:-1] slice)
+        if len(parts) > 1:
+            for part in parts[:-1]:
+                if line:
+                    # Also check for part being non-empty, so we avoid
+                    # creating empty <span> tags
+                    if lspan != cspan and part:
+                        line.extend(((lspan and '</span>'), cspan, part,
+                                     (cspan and '</span>'), lsep))
+                    else:  # both are the same, or the current part was empty
+                        line.extend((part, (lspan and '</span>'), lsep))
+                    yield 1, ''.join(line)
+                    line = []
+                elif part:
+                    yield 1, ''.join((cspan, part, (cspan and '</span>'), lsep))
+                else:
+                    yield 1, lsep
+        # for the last line
+        last = parts[-1]
+        if line and last:
+            if lspan != cspan:
+                line.extend(((lspan and '</span>'), cspan, last))
+                lspan = cspan
+            else:
+                line.append(last)
+        elif last:
+            line = [cspan, last]
+            lspan = cspan
+        # else we neither have to open a new span nor set lspan
+
+    if line:
+        line.extend(((lspan and '</span>'), lsep))
+        yield 1, ''.join(line)

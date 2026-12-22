@@ -14,7 +14,7 @@ import shutil
 import argparse
 from textwrap import dedent
 
-from oxiport_pygments import __upstream_version__, highlight
+from oxiport_pygments import __version__, highlight
 from oxiport_pygments.util import ClassNotFound, OptionError, docstring_headline, \
     guess_decode, guess_decode_from_terminal, terminal_encoding, \
     UnclosingTextIOWrapper
@@ -185,7 +185,7 @@ def main_inner(parser, argns):
         return 0
 
     if argns.V:
-        print(f'Pygments version {__upstream_version__}, (c) 2006-present by Georg Brandl, Matthäus '
+        print(f'Pygments version {__version__}, (c) 2006-present by Georg Brandl, Matthäus '
               'Chajdas and contributors.')
         return 0
 

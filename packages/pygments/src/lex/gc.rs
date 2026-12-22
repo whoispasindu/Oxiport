@@ -12,6 +12,10 @@ type Visited = Result<(), PyTraverseError>;
 
 impl Table {
     pub fn traverse(&self, visit: &PyVisit<'_>) -> Visited {
+        visit.call(&self.source)?;
+        for state in self.states() {
+            visit.call(&state.source)?;
+        }
         for ready in self.rules() {
             visit.call(&ready.rule)?;
             visit.call(&ready.function)?;

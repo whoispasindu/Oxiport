@@ -16,7 +16,9 @@ from typing import Any
 import pytest
 
 import oxiport_pygments as pygments
-from oxiport_pygments import _core
+import oxiport_pygments.lexer
+import oxiport_pygments.lexers
+from oxiport_pygments import _core, _fast
 from oxiport_pygments.formatters import HtmlFormatter, TerminalFormatter
 from oxiport_pygments.lexer import (
     ExtendedRegexLexer,
@@ -37,8 +39,8 @@ def run_python(script: str, *options: str) -> subprocess.CompletedProcess[str]:
 
 
 def test_versions() -> None:
-    assert pygments.__version__ == version("oxiport-pygments")
-    assert pygments.__upstream_version__ == "2.21.0"
+    assert pygments.__version__ == "2.21.0"
+    assert pygments.__oxiport_version__ == version("oxiport-pygments")
 
 
 def test_never_imports_the_original() -> None:
@@ -62,7 +64,41 @@ def test_command() -> None:
 
 @pytest.mark.parametrize("lexer", [PythonLexer(), JsonLexer(), YamlLexer()])
 def test_tokens_come_from_rust(lexer: Any) -> None:
-    assert type(lexer.get_tokens_unprocessed("a: 1\n")) is _core.Tokens
+    assert type(_fast.source(lexer.get_tokens("a: 1\n"))) is _core.Tokens
+
+
+@pytest.mark.parametrize("name", ["PythonLexer", "RubyLexer", "YamlLexer", "MarkdownLexer", "BashSessionLexer"])
+def test_nothing_falls_back_to_the_original_loops(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    def fail(*arguments: object) -> None:
+        raise AssertionError("the original loop runs")
+
+    monkeypatch.setattr(oxiport_pygments.lexer, "_python_tokens", fail)
+    monkeypatch.setattr(oxiport_pygments.lexer, "_python_context_tokens", fail)
+    text = "x = \"a#{b}\"\n/a#{c}/ =~ d\n# e\n$ f 'g'\n- h: [1, 2]\n"
+    assert list(getattr(pygments.lexers, name)().get_tokens(text))
+
+
+def test_subinterpreters() -> None:
+    script = """
+try:
+    import _interpreters as interpreters
+except ImportError:
+    import _xxsubinterpreters as interpreters
+
+code = '''if True:
+    from oxiport_pygments import highlight, lexers, formatters
+    texts = {"python": "a = [1] $", "json": "[1]", "yaml": "a: 1", "ruby": "/a/", "pycon": ">>> 1"}
+    for name, text in texts.items():
+        for make in (formatters.HtmlFormatter, formatters.TerminalFormatter, formatters.Terminal256Formatter):
+            print(repr(highlight(text, lexers.get_lexer_by_name(name), make())), flush=True)
+'''
+exec(code)
+print("---", flush=True)
+interpreters.run_string(interpreters.create(), code)
+"""
+    result = run_python(script)
+    here, _, inside = result.stdout.partition("---\n")
+    assert here and here == inside, result.stderr
 
 
 def test_nearly_every_lexer_uses_rust() -> None:

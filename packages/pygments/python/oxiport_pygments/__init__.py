@@ -26,9 +26,10 @@
 """
 from io import StringIO, BytesIO
 
-from oxiport_pygments._core import __version__
+from oxiport_pygments import _fast
 
-__upstream_version__ = '2.21.0'
+__version__ = '2.21.0'
+__oxiport_version__ = _fast.core.__version__
 __docformat__ = 'restructuredtext'
 
 __all__ = ['lex', 'format', 'highlight']

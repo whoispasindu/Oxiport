@@ -3,6 +3,7 @@
 use std::collections::VecDeque;
 use std::sync::Arc;
 
+use pyo3::exceptions::PyStopIteration;
 use pyo3::prelude::*;
 use pyo3::types::PyIterator;
 use pyo3::{PyTraverseError, PyVisit};
@@ -77,6 +78,14 @@ impl HtmlLines {
     fn __next__<'py>(this: &Bound<'py, Self>) -> PyResult<Option<Bound<'py, PyAny>>> {
         let mut lines = this.try_borrow_mut().map_err(|_| is_running())?;
         lines.next(this.py())
+    }
+
+    /// Go on like `__next__`. The value is ignored, as in the original.
+    fn send<'py>(
+        this: &Bound<'py, Self>,
+        _value: &Bound<'py, PyAny>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        Self::__next__(this)?.ok_or_else(|| PyStopIteration::new_err(()))
     }
 }
 

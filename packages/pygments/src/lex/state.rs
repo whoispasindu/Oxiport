@@ -12,6 +12,8 @@ use crate::regex::Dispatch;
 
 /// The rules of a state.
 pub struct State {
+    /// The list that the rules come from.
+    pub source: Py<PyList>,
     pub rules: Vec<Ready>,
     dispatch: OnceLock<Dispatch>,
 }
@@ -23,6 +25,8 @@ pub struct Ready {
     /// The function of the action, for when only Python can run it.
     pub function: Py<PyAny>,
     pub moves: Vec<Move>,
+    /// The moves as the original writes them.
+    pub new_state: Py<PyAny>,
 }
 
 /// A change of the stack of states.
@@ -40,11 +44,13 @@ impl State {
         table: &Table,
         types: &Types<'py>,
     ) -> PyResult<Option<Self>> {
+        let source = rules.clone().unbind();
         let rules = rules
             .iter()
             .map(|rule| Ready::read(&rule, table, types))
             .collect::<PyResult<Option<_>>>()?;
         Ok(rules.map(|rules| Self {
+            source,
             rules,
             dispatch: OnceLock::new(),
         }))
@@ -92,6 +98,7 @@ impl Ready {
         let Ok(rule) = rule.cast_into_exact::<Rule>() else {
             return Ok(None);
         };
+        let new_state = moves.clone().unbind();
         let Some(moves) = Move::read(&moves, table)? else {
             return Ok(None);
         };
@@ -100,6 +107,7 @@ impl Ready {
             function: function.unbind(),
             rule: rule.unbind(),
             moves,
+            new_state,
         }))
     }
 }

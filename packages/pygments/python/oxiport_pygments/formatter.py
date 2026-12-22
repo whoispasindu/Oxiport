@@ -9,29 +9,9 @@
 """
 
 import codecs
-from io import StringIO
 
-from oxiport_pygments import _core
 from oxiport_pygments.util import get_bool_opt
 from oxiport_pygments.styles import get_style_by_name
-
-
-def overrides(formatter, base, name):
-    """Whether a formatter has its own version of a method of a class."""
-    method = getattr(formatter, name)
-    return getattr(method, '__func__', None) is not base.__dict__[name]
-
-
-def write_colors(formatter, tokensource, outfile, marks, breaks):
-    """Write the tokens with Rust code if possible. Return the tokens that are left."""
-    if formatter.linenos or type(outfile) is not StringIO:
-        return tokensource
-    text, rest, error = _core.terminal_text(tokensource, marks, breaks)
-    outfile.write(text)
-    if error is not None:
-        raise error
-    return rest or ()
-
 
 __all__ = ['Formatter']
 

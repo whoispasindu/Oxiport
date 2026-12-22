@@ -6,4 +6,4 @@ mod styles;
 mod terminal;
 
 pub use html::HtmlLines;
-pub use terminal::{Breaks, terminal_text};
+pub use terminal::{Breaks, write_terminal};
