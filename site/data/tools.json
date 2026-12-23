@@ -474,7 +474,7 @@
       "does": "Extract the main text from web pages",
       "status": "built",
       "package": "oxiport-trafilatura",
-      "published": false,
+      "published": true,
       "pitch": "Finds the real text of a web page and leaves out menus, ads and footers. The original walks through the page many times in Python, and compares its result with two other methods. The port does all of that in Rust on its own copy of the page, and gives exactly the same text.",
       "swap": {
         "before": "import trafilatura",
