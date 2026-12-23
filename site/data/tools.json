@@ -500,7 +500,7 @@
       "does": "Generate realistic fake data for tests",
       "status": "built",
       "package": "oxiport-faker",
-      "published": false,
+      "published": true,
       "pitch": "Makes up names, addresses, companies and text for tests, in more than 100 locales. Most of them come from patterns such as street name plus building number. The port fills in those patterns and writes the lorem text in Rust, and the same seed gives exactly the same data.",
       "swap": {
         "before": "from faker import Faker",
