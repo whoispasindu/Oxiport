@@ -1,0 +1,22 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "json-repair 0.64.10",
+  "date": "2026-12-24",
+  "note": "Median times, the lower of two runs, for texts of 3 to 13 KB. Starting Python alone takes about 37 ms of the start measurement.",
+  "results": [
+    { "name": "load of a file, missing quotes and commas", "original_ms": 10.8, "port_ms": 0.204, "speedup": 53 },
+    { "name": "loads without any quotes", "original_ms": 5.74, "port_ms": 0.121, "speedup": 47 },
+    { "name": "loads with single quotes", "original_ms": 8.95, "port_ms": 0.295, "speedup": 30 },
+    { "name": "loads with missing quotes and commas", "original_ms": 4.62, "port_ms": 0.206, "speedup": 22 },
+    { "name": "repair_json with missing quotes and commas", "original_ms": 4.63, "port_ms": 0.213, "speedup": 22 },
+    { "name": "repair_json with logging=True", "original_ms": 4.92, "port_ms": 0.261, "speedup": 19 },
+    { "name": "loads of text that is cut off", "original_ms": 3.81, "port_ms": 0.259, "speedup": 15 },
+    { "name": "loads of a chat answer with JSON in it", "original_ms": 1.04, "port_ms": 0.0862, "speedup": 12 },
+    { "name": "loads of 49 characters", "original_ms": 0.027, "port_ms": 0.0035, "speedup": 7.7 },
+    { "name": "repair_json of valid JSON", "original_ms": 0.134, "port_ms": 0.135, "speedup": 0.99 },
+    { "name": "loads of valid JSON", "original_ms": 0.0599, "port_ms": 0.0625, "speedup": 0.96 },
+    { "name": "loads with a schema", "original_ms": 9.05, "port_ms": 9.04, "speedup": 1 },
+    { "name": "Start Python and import the library", "original_ms": 164, "port_ms": 163, "speedup": 1 }
+  ]
+}
