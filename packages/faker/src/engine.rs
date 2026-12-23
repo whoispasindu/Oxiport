@@ -66,10 +66,10 @@ impl Engine {
 #[pymethods]
 impl Engine {
     #[new]
-    fn new(py: Python<'_>, not_mine: Py<PyAny>) -> PyResult<Self> {
+    fn new(not_mine: Py<PyAny>, breathe: &Bound<'_, PyAny>) -> PyResult<Self> {
         Ok(Self {
             known: Known::new(),
-            random: Originals::new(py)?,
+            random: Originals::new(breathe)?,
             shapes: Shapes::new(),
             not_mine,
         })

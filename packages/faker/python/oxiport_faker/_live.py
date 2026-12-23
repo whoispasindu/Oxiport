@@ -16,7 +16,12 @@ except ImportError as error:
         raise
     from oxiport_faker import _plain as _core
 
-rust = _core.Engine(NOT_MINE)
+
+def breathe() -> None:
+    """Do nothing. Rust calls it in long loops, because Python lets other threads run at every call."""
+
+
+rust = _core.Engine(NOT_MINE, breathe)
 rust.learn_shapes(_models.MODELS, _models.METHOD)
 
 __version__ = _core.__version__

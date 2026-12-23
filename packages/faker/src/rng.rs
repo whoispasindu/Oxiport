@@ -39,10 +39,13 @@ impl Draw {
 pub struct Originals {
     class: Py<PyType>,
     methods: Vec<(Py<PyString>, Py<PyAny>)>,
+    breathe: Py<PyAny>,
 }
 
 impl Originals {
-    pub fn new(py: Python<'_>) -> PyResult<Self> {
+    /// `breathe` is an empty Python function. Python lets other threads run when it is called.
+    pub fn new(breathe: &Bound<'_, PyAny>) -> PyResult<Self> {
+        let py = breathe.py();
         let class = py
             .import("random")?
             .getattr("Random")?
@@ -57,6 +60,7 @@ impl Originals {
         Ok(Self {
             class: class.unbind(),
             methods,
+            breathe: breathe.clone().unbind(),
         })
     }
 
@@ -88,6 +92,7 @@ impl Originals {
         }
         Ok(Some(Rng {
             random: random.clone(),
+            breathe: self.breathe.bind(py).clone(),
             draws: Cell::new(0),
         }))
     }
@@ -96,6 +101,7 @@ impl Originals {
 /// An accepted `random.Random`.
 pub struct Rng<'py> {
     random: Bound<'py, PyAny>,
+    breathe: Bound<'py, PyAny>,
     draws: Cell<u32>,
 }
 
@@ -104,18 +110,20 @@ impl<'py> Rng<'py> {
         self.random.py()
     }
 
-    /// Let other threads run now and then, as Python does.
-    fn pause(&self) {
+    /// Let other threads run now and then. Releasing the lock here instead would restart the time they wait before they
+    /// ask for it.
+    fn pause(&self) -> PyResult<()> {
         const EVERY: u32 = 4096;
         self.draws.set((self.draws.get() + 1) % EVERY);
         if self.draws.get() == 0 {
-            self.py().detach(|| ());
+            self.breathe.call0()?;
         }
+        Ok(())
     }
 
     /// `random.random()`.
     pub fn float(&self) -> PyResult<f64> {
-        self.pause();
+        self.pause()?;
         self.random
             .call_method0(intern!(self.py(), "random"))?
             .extract()
@@ -123,7 +131,7 @@ impl<'py> Rng<'py> {
 
     /// `random._randbelow(n)` for a positive `n`.
     pub fn below(&self, n: u64) -> PyResult<u64> {
-        self.pause();
+        self.pause()?;
         let bits = u64::BITS - n.leading_zeros();
         loop {
             let drawn: u64 = self

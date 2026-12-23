@@ -14,7 +14,7 @@ __version__ = version("oxiport-faker")
 class Engine:
     """Leaves everything to Python."""
 
-    def __init__(self, not_mine: object) -> None:
+    def __init__(self, not_mine: object, breathe: object = None) -> None:
         self._not_mine = not_mine
 
     def learn_methods(self, *args: Any) -> None:
