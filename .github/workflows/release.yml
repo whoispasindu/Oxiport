@@ -17,11 +17,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   package:
     runs-on: ubuntu-latest
     outputs:
       packages: ${{ steps.plan.outputs.packages }}
+      oldest: ${{ steps.plan.outputs.oldest }}
       publish: ${{ steps.plan.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -91,7 +96,7 @@ jobs:
       matrix:
         package: ${{ fromJSON(needs.package.outputs.packages) }}
         runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-latest, windows-latest]
-        python: ["3.9", "3.15"]
+        python: [oldest, "3.15"]
     defaults:
       run:
         shell: bash
@@ -132,7 +137,7 @@ jobs:
         if: env.PACKAGE == 'pygments'
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: ${{ contains(fromJSON('["humanize", "xmltodict"]'), matrix.package) && contains(fromJSON('["3.9", "3.10"]'), matrix.python) && '3.11' || matrix.python == '3.9' && contains(fromJSON('["chardet", "dateparser", "icalendar", "sqlparse", "tabulate", "tldextract"]'), matrix.package) && '3.10' || matrix.python }}
+          python-version: ${{ matrix.python == 'oldest' && fromJSON(needs.package.outputs.oldest)[matrix.package] || matrix.python }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: dist-${{ matrix.package }}-*
