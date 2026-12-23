@@ -327,18 +327,20 @@ fn r_Suffix_Verb_Step2a(m: &mut Machine) -> Step<bool> {
         return Ok(false);
     }
     m.bra = m.cursor;
-    if among_var == 1 {
-        if m.len() < 4 {
-            return Ok(false);
+    match among_var {
+        1 => {
+            if m.len() < 4 {
+                return Ok(false);
+            }
+            m.slice_from("")?;
         }
-        m.slice_from("")?;
-    } else {
-        if among_var == 2 {
+        2 => {
             if m.len() < 5 {
                 return Ok(false);
             }
             m.slice_from("")?;
-        } else {
+        }
+        _ => {
             if m.len() < 6 {
                 return Ok(false);
             }
@@ -459,18 +461,20 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                                     break 'lab3_14;
                                 }
                                 m.bra = m.cursor;
-                                if among_var == 1 {
-                                    if m.len() < 4 {
-                                        break 'lab3_14;
+                                match among_var {
+                                    1 => {
+                                        if m.len() < 4 {
+                                            break 'lab3_14;
+                                        }
+                                        m.slice_from("")?;
                                     }
-                                    m.slice_from("")?;
-                                } else {
-                                    if among_var == 2 {
+                                    2 => {
                                         if m.len() < 5 {
                                             break 'lab3_14;
                                         }
                                         m.slice_from("")?;
-                                    } else {
+                                    }
+                                    _ => {
                                         if m.len() < 6 {
                                             break 'lab3_14;
                                         }
@@ -576,18 +580,20 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                                 break 'lab3_23;
                             }
                             m.bra = m.cursor;
-                            if among_var == 1 {
-                                if m.len() < 4 {
-                                    break 'lab3_23;
+                            match among_var {
+                                1 => {
+                                    if m.len() < 4 {
+                                        break 'lab3_23;
+                                    }
+                                    m.slice_from("")?;
                                 }
-                                m.slice_from("")?;
-                            } else {
-                                if among_var == 2 {
+                                2 => {
                                     if m.len() < 5 {
                                         break 'lab3_23;
                                     }
                                     m.slice_from("")?;
-                                } else {
+                                }
+                                _ => {
                                     if m.len() < 6 {
                                         break 'lab3_23;
                                     }
@@ -710,33 +716,34 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 break 'lab1_34;
             }
             m.ket = m.cursor;
-            if among_var == 1 {
-                if m.len() < 4 {
-                    m.cursor = v_16;
-                    break 'lab1_34;
+            match among_var {
+                1 => {
+                    if m.len() < 4 {
+                        m.cursor = v_16;
+                        break 'lab1_34;
+                    }
+                    m.slice_from("أ")?;
                 }
-                m.slice_from("أ")?;
-            } else {
-                if among_var == 2 {
+                2 => {
                     if m.len() < 4 {
                         m.cursor = v_16;
                         break 'lab1_34;
                     }
                     m.slice_from("آ")?;
-                } else {
-                    if among_var == 3 {
-                        if m.len() < 4 {
-                            m.cursor = v_16;
-                            break 'lab1_34;
-                        }
-                        m.slice_from("ا")?;
-                    } else {
-                        if m.len() < 4 {
-                            m.cursor = v_16;
-                            break 'lab1_34;
-                        }
-                        m.slice_from("إ")?;
+                }
+                3 => {
+                    if m.len() < 4 {
+                        m.cursor = v_16;
+                        break 'lab1_34;
                     }
+                    m.slice_from("ا")?;
+                }
+                _ => {
+                    if m.len() < 4 {
+                        m.cursor = v_16;
+                        break 'lab1_34;
+                    }
+                    m.slice_from("إ")?;
                 }
             }
         }
@@ -795,25 +802,26 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                     break 'lab1_39;
                 }
                 m.ket = m.cursor;
-                if among_var == 1 {
-                    if m.len() < 4 {
-                        break 'lab1_39;
+                match among_var {
+                    1 => {
+                        if m.len() < 4 {
+                            break 'lab1_39;
+                        }
+                        m.slice_from("")?;
                     }
-                    m.slice_from("")?;
-                } else {
-                    if among_var == 2 {
+                    2 => {
                         if m.len() < 4 {
                             break 'lab1_39;
                         }
                         m.slice_from("ب")?;
-                    } else {
-                        if among_var == 3 {
-                            if m.len() < 4 {
-                                break 'lab1_39;
-                            }
-                            m.slice_from("ك")?;
-                        }
                     }
+                    3 => {
+                        if m.len() < 4 {
+                            break 'lab1_39;
+                        }
+                        m.slice_from("ك")?;
+                    }
+                    _ => {}
                 }
                 break 'repeat37;
             }
@@ -830,33 +838,34 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                     break 'lab1_40;
                 }
                 m.ket = m.cursor;
-                if among_var == 1 {
-                    if m.len() < 5 {
-                        m.cursor = v_19;
-                        break 'lab1_40;
+                match among_var {
+                    1 => {
+                        if m.len() < 5 {
+                            m.cursor = v_19;
+                            break 'lab1_40;
+                        }
+                        m.slice_from("ي")?;
                     }
-                    m.slice_from("ي")?;
-                } else {
-                    if among_var == 2 {
+                    2 => {
                         if m.len() < 5 {
                             m.cursor = v_19;
                             break 'lab1_40;
                         }
                         m.slice_from("ت")?;
-                    } else {
-                        if among_var == 3 {
-                            if m.len() < 5 {
-                                m.cursor = v_19;
-                                break 'lab1_40;
-                            }
-                            m.slice_from("ن")?;
-                        } else {
-                            if m.len() < 5 {
-                                m.cursor = v_19;
-                                break 'lab1_40;
-                            }
-                            m.slice_from("أ")?;
+                    }
+                    3 => {
+                        if m.len() < 5 {
+                            m.cursor = v_19;
+                            break 'lab1_40;
                         }
+                        m.slice_from("ن")?;
+                    }
+                    _ => {
+                        if m.len() < 5 {
+                            m.cursor = v_19;
+                            break 'lab1_40;
+                        }
+                        m.slice_from("أ")?;
                     }
                 }
             }

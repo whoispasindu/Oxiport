@@ -173,10 +173,7 @@ class Stemmer:
         if isinstance(node, ast.AugAssign):
             return [self.step(node)]
         if isinstance(node, ast.If):
-            lines = [f"if {self.value(node.test)} {{", *self.block(node.body, loops, tries)]
-            if node.orelse:
-                lines += ["} else {", *self.block(node.orelse, loops, tries)]
-            return [*lines, "}"]
+            return self.choose(node, loops, tries)
         if isinstance(node, ast.Try):
             return self.attempt(node, loops, tries)
         if isinstance(node, ast.While):
@@ -196,6 +193,18 @@ class Stemmer:
         if isinstance(node, ast.Return):
             return [f"return Ok({self.value(node.value)});"]
         raise fail(node)
+
+    def choose(self, node: ast.If, loops: list[str], tries: list[tuple[str, str]]) -> list[str]:
+        name, arms, rest = numbered(node)
+        if len(arms) > 1:
+            lines = [f"match {self.value(name)} {{"]
+            for number, body in arms:
+                lines += [f"{number} => {{", *self.block(body, loops, tries), "}"]
+            return [*lines, "_ => {", *self.block(rest, loops, tries), "}", "}"]
+        lines = [f"if {self.value(node.test)} {{", *self.block(node.body, loops, tries)]
+        if node.orelse:
+            lines += ["} else {", *self.block(node.orelse, loops, tries)]
+        return [*lines, "}"]
 
     def label(self, prefix: str) -> str:
         self.labels += 1
@@ -358,6 +367,23 @@ def recursive(methods: list[ast.FunctionDef]) -> dict[str, set[str]]:
     for _ in names:
         calls = {name: found.union(*(calls[other] for other in found)) for name, found in calls.items()}
     return {name: {name, *found} for name, found in calls.items()}
+
+
+def numbered(node: ast.If) -> tuple[ast.Name | None, list[tuple[int, list[ast.stmt]]], list[ast.stmt]]:
+    """Read `if x == 1: ... elif x == 2: ... else: ...` as the variable, the numbers with their code, and the rest."""
+    name, arms, rest = None, [], [node]
+    while len(rest) == 1 and isinstance(rest[0], ast.If):
+        test = rest[0].test
+        if not (isinstance(test, ast.Compare) and isinstance(test.left, ast.Name) and isinstance(test.ops[0], ast.Eq)):
+            break
+        number = test.comparators[0]
+        is_number = len(test.ops) == 1 and isinstance(number, ast.Constant) and type(number.value) is int
+        if not is_number or (name and name.id != test.left.id) or number.value in dict(arms):
+            break
+        name = test.left
+        arms.append((number.value, rest[0].body))
+        rest = rest[0].orelse
+    return name, arms, rest
 
 
 def continues(statements: list[ast.stmt]) -> bool:

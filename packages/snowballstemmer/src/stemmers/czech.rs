@@ -252,10 +252,11 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
         }
         m.bra = m.cursor;
         m.limit_backward = v_5;
-        if among_var == 1 {
-            m.slice_from("")?;
-        } else {
-            if among_var == 2 {
+        match among_var {
+            1 => {
+                m.slice_from("")?;
+            }
+            2 => {
                 m.slice_from("")?;
                 v_6 = m.limit - m.cursor;
                 'lab1_6: {
@@ -264,105 +265,95 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                         break 'lab1_6;
                     }
                 }
-            } else {
-                if among_var == 3 {
-                    among_var = m.find_among_b(A_3)?;
-                    m.slice_from(pick(AS_3, among_var - 1)?)?;
-                } else {
-                    if among_var == 4 {
-                        v_7 = m.limit - m.cursor;
-                        if !m.out_grouping_b(&G_V)? {
-                            break 'lab0_5;
-                        }
-                        m.cursor = m.limit - v_7;
-                        'lab1_7: {
-                            if !m.eq_s_b("tř")? {
-                                break 'lab1_7;
-                            }
-                            break 'lab0_5;
-                        }
-                        m.slice_from("b")?;
-                    } else {
-                        if among_var == 5 {
-                            v_8 = m.limit - m.cursor;
-                            if !m.out_grouping_b(&G_V)? {
-                                break 'lab0_5;
-                            }
-                            m.cursor = m.limit - v_8;
-                            m.slice_from("")?;
-                            m.insert(m.cursor, m.cursor, "c")?;
-                            v_9 = m.limit - m.cursor;
-                            'lab1_8: {
-                                if !r_palatalise_e(m)? {
-                                    m.cursor = m.limit - v_9;
-                                    break 'lab1_8;
-                                }
-                            }
-                        } else {
-                            if among_var == 6 {
-                                v_10 = m.limit - m.cursor;
-                                if !m.out_grouping_b(&G_V)? {
-                                    break 'lab0_5;
-                                }
-                                m.cursor = m.limit - v_10;
-                                v_11 = m.limit - m.cursor;
-                                'lab1_9: {
-                                    if m.find_among_b(A_4)? == 0 {
-                                        break 'lab1_9;
-                                    }
-                                    break 'lab0_5;
-                                }
-                                m.cursor = m.limit - v_11;
-                                m.slice_from("k")?;
-                            } else {
-                                if among_var == 7 {
-                                    if m.cursor <= m.limit_backward
-                                        || m.char_at(m.cursor - 1)? != 'n'
-                                    {
-                                        break 'lab0_5;
-                                    }
-                                    m.cursor -= 1;
-                                    m.bra = m.cursor;
-                                    m.slice_from("ňk")?;
-                                } else {
-                                    if among_var == 8 {
-                                        v_12 = m.limit - m.cursor;
-                                        if !m.in_grouping_b(&G_ENV_ENDING)? {
-                                            break 'lab0_5;
-                                        }
-                                        m.cursor = m.limit - v_12;
-                                        m.slice_from("n")?;
-                                    } else {
-                                        if among_var == 9 {
-                                            if m.find_among_b(A_5)? == 0 {
-                                                break 'lab0_5;
-                                            }
-                                            m.slice_from("t")?;
-                                        } else {
-                                            if among_var == 10 {
-                                                if !m.in_grouping_b(&G_EV_ENDING)? {
-                                                    break 'lab0_5;
-                                                }
-                                                m.slice_from("v")?;
-                                            } else {
-                                                if among_var == 11 {
-                                                    m.slice_from("t")?;
-                                                } else {
-                                                    m.slice_from("")?;
-                                                    v_13 = m.limit - m.cursor;
-                                                    'lab1_10: {
-                                                        if !r_palatalise_i(m)? {
-                                                            m.cursor = m.limit - v_13;
-                                                            break 'lab1_10;
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+            }
+            3 => {
+                among_var = m.find_among_b(A_3)?;
+                m.slice_from(pick(AS_3, among_var - 1)?)?;
+            }
+            4 => {
+                v_7 = m.limit - m.cursor;
+                if !m.out_grouping_b(&G_V)? {
+                    break 'lab0_5;
+                }
+                m.cursor = m.limit - v_7;
+                'lab1_7: {
+                    if !m.eq_s_b("tř")? {
+                        break 'lab1_7;
+                    }
+                    break 'lab0_5;
+                }
+                m.slice_from("b")?;
+            }
+            5 => {
+                v_8 = m.limit - m.cursor;
+                if !m.out_grouping_b(&G_V)? {
+                    break 'lab0_5;
+                }
+                m.cursor = m.limit - v_8;
+                m.slice_from("")?;
+                m.insert(m.cursor, m.cursor, "c")?;
+                v_9 = m.limit - m.cursor;
+                'lab1_8: {
+                    if !r_palatalise_e(m)? {
+                        m.cursor = m.limit - v_9;
+                        break 'lab1_8;
+                    }
+                }
+            }
+            6 => {
+                v_10 = m.limit - m.cursor;
+                if !m.out_grouping_b(&G_V)? {
+                    break 'lab0_5;
+                }
+                m.cursor = m.limit - v_10;
+                v_11 = m.limit - m.cursor;
+                'lab1_9: {
+                    if m.find_among_b(A_4)? == 0 {
+                        break 'lab1_9;
+                    }
+                    break 'lab0_5;
+                }
+                m.cursor = m.limit - v_11;
+                m.slice_from("k")?;
+            }
+            7 => {
+                if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'n' {
+                    break 'lab0_5;
+                }
+                m.cursor -= 1;
+                m.bra = m.cursor;
+                m.slice_from("ňk")?;
+            }
+            8 => {
+                v_12 = m.limit - m.cursor;
+                if !m.in_grouping_b(&G_ENV_ENDING)? {
+                    break 'lab0_5;
+                }
+                m.cursor = m.limit - v_12;
+                m.slice_from("n")?;
+            }
+            9 => {
+                if m.find_among_b(A_5)? == 0 {
+                    break 'lab0_5;
+                }
+                m.slice_from("t")?;
+            }
+            10 => {
+                if !m.in_grouping_b(&G_EV_ENDING)? {
+                    break 'lab0_5;
+                }
+                m.slice_from("v")?;
+            }
+            11 => {
+                m.slice_from("t")?;
+            }
+            _ => {
+                m.slice_from("")?;
+                v_13 = m.limit - m.cursor;
+                'lab1_10: {
+                    if !r_palatalise_i(m)? {
+                        m.cursor = m.limit - v_13;
+                        break 'lab1_10;
                     }
                 }
             }

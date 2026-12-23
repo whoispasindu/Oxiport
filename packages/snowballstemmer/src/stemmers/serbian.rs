@@ -2494,397 +2494,303 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
             break 'lab0_31;
         }
         m.bra = m.cursor;
-        if among_var == 1 {
-            m.slice_from("loga")?;
-        } else {
-            if among_var == 2 {
+        match among_var {
+            1 => {
+                m.slice_from("loga")?;
+            }
+            2 => {
                 m.slice_from("peh")?;
-            } else {
-                if among_var == 3 {
-                    m.slice_from("vojka")?;
-                } else {
-                    if among_var == 4 {
-                        m.slice_from("bojka")?;
-                    } else {
-                        if among_var == 5 {
-                            m.slice_from("jak")?;
-                        } else {
-                            if among_var == 6 {
-                                m.slice_from("čajni")?;
-                            } else {
-                                if among_var == 7 {
-                                    if !B_no_diacritics {
-                                        break 'lab0_31;
-                                    }
-                                    m.slice_from("cajni")?;
-                                } else {
-                                    if among_var == 8 {
-                                        m.slice_from("erni")?;
-                                    } else {
-                                        if among_var == 9 {
-                                            m.slice_from("larni")?;
-                                        } else {
-                                            if among_var == 10 {
-                                                m.slice_from("esni")?;
-                                            } else {
-                                                if among_var == 11 {
-                                                    m.slice_from("anjca")?;
-                                                } else {
-                                                    if among_var == 12 {
-                                                        m.slice_from("ajca")?;
-                                                    } else {
-                                                        if among_var == 13 {
-                                                            m.slice_from("ljca")?;
-                                                        } else {
-                                                            if among_var == 14 {
-                                                                m.slice_from("ejca")?;
-                                                            } else {
-                                                                if among_var == 15 {
-                                                                    m.slice_from("ojca")?;
-                                                                } else {
-                                                                    if among_var == 16 {
-                                                                        m.slice_from("ajka")?;
-                                                                    } else {
-                                                                        if among_var == 17 {
-                                                                            m.slice_from("ojka")?;
-                                                                        } else {
-                                                                            if among_var == 18 {
-                                                                                m.slice_from(
-                                                                                    "šca",
-                                                                                )?;
-                                                                            } else {
-                                                                                if among_var == 19 {
-                                                                                    m.slice_from(
-                                                                                        "ing",
-                                                                                    )?;
-                                                                                } else {
-                                                                                    if among_var
-                                                                                        == 20
-                                                                                    {
-                                                                                        m.slice_from("tvenik")?;
-                                                                                    } else {
-                                                                                        if among_var
-                                                                                            == 21
-                                                                                        {
-                                                                                            m.slice_from("tetika")?;
-                                                                                        } else {
-                                                                                            if among_var == 22 {
-m.slice_from("nstva")?;
-} else {
-if among_var == 23 {
-m.slice_from("nik")?;
-} else {
-if among_var == 24 {
-m.slice_from("tik")?;
-} else {
-if among_var == 25 {
-m.slice_from("zik")?;
-} else {
-if among_var == 26 {
-m.slice_from("snik")?;
-} else {
-if among_var == 27 {
-m.slice_from("kusi")?;
-} else {
-if among_var == 28 {
-m.slice_from("kusni")?;
-} else {
-if among_var == 29 {
-m.slice_from("kustva")?;
-} else {
-if among_var == 30 {
-m.slice_from("dušni")?;
-} else {
-if among_var == 31 {
-if !B_no_diacritics {
-break 'lab0_31;
-}
-m.slice_from("dusni")?;
-} else {
-if among_var == 32 {
-m.slice_from("antni")?;
-} else {
-if among_var == 33 {
-m.slice_from("bilni")?;
-} else {
-if among_var == 34 {
-m.slice_from("tilni")?;
-} else {
-if among_var == 35 {
-m.slice_from("avilni")?;
-} else {
-if among_var == 36 {
-m.slice_from("silni")?;
-} else {
-if among_var == 37 {
-m.slice_from("gilni")?;
-} else {
-if among_var == 38 {
-m.slice_from("rilni")?;
-} else {
-if among_var == 39 {
-m.slice_from("nilni")?;
-} else {
-if among_var == 40 {
-m.slice_from("alni")?;
-} else {
-if among_var == 41 {
-m.slice_from("ozni")?;
-} else {
-if among_var == 42 {
-m.slice_from("ravi")?;
-} else {
-if among_var == 43 {
-m.slice_from("stavni")?;
-} else {
-if among_var == 44 {
-m.slice_from("pravni")?;
-} else {
-if among_var == 45 {
-m.slice_from("tivni")?;
-} else {
-if among_var == 46 {
-m.slice_from("sivni")?;
-} else {
-if among_var == 47 {
-m.slice_from("atni")?;
-} else {
-if among_var == 48 {
-m.slice_from("enta")?;
-} else {
-if among_var == 49 {
-m.slice_from("tetni")?;
-} else {
-if among_var == 50 {
-m.slice_from("pletni")?;
-} else {
-if among_var == 51 {
-m.slice_from("šavi")?;
-} else {
-if among_var == 52 {
-if !B_no_diacritics {
-break 'lab0_31;
-}
-m.slice_from("savi")?;
-} else {
-if among_var == 53 {
-m.slice_from("anta")?;
-} else {
-if among_var == 54 {
-m.slice_from("ačka")?;
-} else {
-if among_var == 55 {
-if !B_no_diacritics {
-break 'lab0_31;
-}
-m.slice_from("acka")?;
-} else {
-if among_var == 56 {
-m.slice_from("uška")?;
-} else {
-if among_var == 57 {
-if !B_no_diacritics {
-break 'lab0_31;
-}
-m.slice_from("uska")?;
-} else {
-if among_var == 58 {
-m.slice_from("atka")?;
-} else {
-if among_var == 59 {
-m.slice_from("etka")?;
-} else {
-if among_var == 60 {
-m.slice_from("itka")?;
-} else {
-if among_var == 61 {
-m.slice_from("otka")?;
-} else {
-if among_var == 62 {
-m.slice_from("utka")?;
-} else {
-if among_var == 63 {
-m.slice_from("eskna")?;
-} else {
-if among_var == 64 {
-m.slice_from("tični")?;
-} else {
-if among_var == 65 {
-if !B_no_diacritics {
-break 'lab0_31;
-}
-m.slice_from("ticni")?;
-} else {
-if among_var == 66 {
-m.slice_from("ojska")?;
-} else {
-if among_var == 67 {
-m.slice_from("esma")?;
-} else {
-if among_var == 68 {
-m.slice_from("metra")?;
-} else {
-if among_var == 69 {
-m.slice_from("centra")?;
-} else {
-if among_var == 70 {
-m.slice_from("istra")?;
-} else {
-if among_var == 71 {
-m.slice_from("osti")?;
-} else {
-if among_var == 72 {
-if !B_no_diacritics {
-break 'lab0_31;
-}
-m.slice_from("osti")?;
-} else {
-if among_var == 73 {
-m.slice_from("dba")?;
-} else {
-if among_var == 74 {
-m.slice_from("čka")?;
-} else {
-if among_var == 75 {
-m.slice_from("mca")?;
-} else {
-if among_var == 76 {
-m.slice_from("nca")?;
-} else {
-if among_var == 77 {
-m.slice_from("voljni")?;
-} else {
-if among_var == 78 {
-m.slice_from("anki")?;
-} else {
-if among_var == 79 {
-m.slice_from("vca")?;
-} else {
-if among_var == 80 {
-m.slice_from("sca")?;
-} else {
-if among_var == 81 {
-m.slice_from("rca")?;
-} else {
-if among_var == 82 {
-m.slice_from("alca")?;
-} else {
-if among_var == 83 {
-m.slice_from("elca")?;
-} else {
-if among_var == 84 {
-m.slice_from("olca")?;
-} else {
-if among_var == 85 {
-m.slice_from("njca")?;
-} else {
-if among_var == 86 {
-m.slice_from("ekta")?;
-} else {
-if among_var == 87 {
-m.slice_from("izma")?;
-} else {
-if among_var == 88 {
-m.slice_from("jebi")?;
-} else {
-if among_var == 89 {
-m.slice_from("baci")?;
-} else {
-if among_var == 90 {
-m.slice_from("ašni")?;
-} else {
-if !B_no_diacritics {
-break 'lab0_31;
-}
-m.slice_from("asni")?;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-                                                                                        }
-                                                                                    }
-                                                                                }
-                                                                            }
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+            }
+            3 => {
+                m.slice_from("vojka")?;
+            }
+            4 => {
+                m.slice_from("bojka")?;
+            }
+            5 => {
+                m.slice_from("jak")?;
+            }
+            6 => {
+                m.slice_from("čajni")?;
+            }
+            7 => {
+                if !B_no_diacritics {
+                    break 'lab0_31;
                 }
+                m.slice_from("cajni")?;
+            }
+            8 => {
+                m.slice_from("erni")?;
+            }
+            9 => {
+                m.slice_from("larni")?;
+            }
+            10 => {
+                m.slice_from("esni")?;
+            }
+            11 => {
+                m.slice_from("anjca")?;
+            }
+            12 => {
+                m.slice_from("ajca")?;
+            }
+            13 => {
+                m.slice_from("ljca")?;
+            }
+            14 => {
+                m.slice_from("ejca")?;
+            }
+            15 => {
+                m.slice_from("ojca")?;
+            }
+            16 => {
+                m.slice_from("ajka")?;
+            }
+            17 => {
+                m.slice_from("ojka")?;
+            }
+            18 => {
+                m.slice_from("šca")?;
+            }
+            19 => {
+                m.slice_from("ing")?;
+            }
+            20 => {
+                m.slice_from("tvenik")?;
+            }
+            21 => {
+                m.slice_from("tetika")?;
+            }
+            22 => {
+                m.slice_from("nstva")?;
+            }
+            23 => {
+                m.slice_from("nik")?;
+            }
+            24 => {
+                m.slice_from("tik")?;
+            }
+            25 => {
+                m.slice_from("zik")?;
+            }
+            26 => {
+                m.slice_from("snik")?;
+            }
+            27 => {
+                m.slice_from("kusi")?;
+            }
+            28 => {
+                m.slice_from("kusni")?;
+            }
+            29 => {
+                m.slice_from("kustva")?;
+            }
+            30 => {
+                m.slice_from("dušni")?;
+            }
+            31 => {
+                if !B_no_diacritics {
+                    break 'lab0_31;
+                }
+                m.slice_from("dusni")?;
+            }
+            32 => {
+                m.slice_from("antni")?;
+            }
+            33 => {
+                m.slice_from("bilni")?;
+            }
+            34 => {
+                m.slice_from("tilni")?;
+            }
+            35 => {
+                m.slice_from("avilni")?;
+            }
+            36 => {
+                m.slice_from("silni")?;
+            }
+            37 => {
+                m.slice_from("gilni")?;
+            }
+            38 => {
+                m.slice_from("rilni")?;
+            }
+            39 => {
+                m.slice_from("nilni")?;
+            }
+            40 => {
+                m.slice_from("alni")?;
+            }
+            41 => {
+                m.slice_from("ozni")?;
+            }
+            42 => {
+                m.slice_from("ravi")?;
+            }
+            43 => {
+                m.slice_from("stavni")?;
+            }
+            44 => {
+                m.slice_from("pravni")?;
+            }
+            45 => {
+                m.slice_from("tivni")?;
+            }
+            46 => {
+                m.slice_from("sivni")?;
+            }
+            47 => {
+                m.slice_from("atni")?;
+            }
+            48 => {
+                m.slice_from("enta")?;
+            }
+            49 => {
+                m.slice_from("tetni")?;
+            }
+            50 => {
+                m.slice_from("pletni")?;
+            }
+            51 => {
+                m.slice_from("šavi")?;
+            }
+            52 => {
+                if !B_no_diacritics {
+                    break 'lab0_31;
+                }
+                m.slice_from("savi")?;
+            }
+            53 => {
+                m.slice_from("anta")?;
+            }
+            54 => {
+                m.slice_from("ačka")?;
+            }
+            55 => {
+                if !B_no_diacritics {
+                    break 'lab0_31;
+                }
+                m.slice_from("acka")?;
+            }
+            56 => {
+                m.slice_from("uška")?;
+            }
+            57 => {
+                if !B_no_diacritics {
+                    break 'lab0_31;
+                }
+                m.slice_from("uska")?;
+            }
+            58 => {
+                m.slice_from("atka")?;
+            }
+            59 => {
+                m.slice_from("etka")?;
+            }
+            60 => {
+                m.slice_from("itka")?;
+            }
+            61 => {
+                m.slice_from("otka")?;
+            }
+            62 => {
+                m.slice_from("utka")?;
+            }
+            63 => {
+                m.slice_from("eskna")?;
+            }
+            64 => {
+                m.slice_from("tični")?;
+            }
+            65 => {
+                if !B_no_diacritics {
+                    break 'lab0_31;
+                }
+                m.slice_from("ticni")?;
+            }
+            66 => {
+                m.slice_from("ojska")?;
+            }
+            67 => {
+                m.slice_from("esma")?;
+            }
+            68 => {
+                m.slice_from("metra")?;
+            }
+            69 => {
+                m.slice_from("centra")?;
+            }
+            70 => {
+                m.slice_from("istra")?;
+            }
+            71 => {
+                m.slice_from("osti")?;
+            }
+            72 => {
+                if !B_no_diacritics {
+                    break 'lab0_31;
+                }
+                m.slice_from("osti")?;
+            }
+            73 => {
+                m.slice_from("dba")?;
+            }
+            74 => {
+                m.slice_from("čka")?;
+            }
+            75 => {
+                m.slice_from("mca")?;
+            }
+            76 => {
+                m.slice_from("nca")?;
+            }
+            77 => {
+                m.slice_from("voljni")?;
+            }
+            78 => {
+                m.slice_from("anki")?;
+            }
+            79 => {
+                m.slice_from("vca")?;
+            }
+            80 => {
+                m.slice_from("sca")?;
+            }
+            81 => {
+                m.slice_from("rca")?;
+            }
+            82 => {
+                m.slice_from("alca")?;
+            }
+            83 => {
+                m.slice_from("elca")?;
+            }
+            84 => {
+                m.slice_from("olca")?;
+            }
+            85 => {
+                m.slice_from("njca")?;
+            }
+            86 => {
+                m.slice_from("ekta")?;
+            }
+            87 => {
+                m.slice_from("izma")?;
+            }
+            88 => {
+                m.slice_from("jebi")?;
+            }
+            89 => {
+                m.slice_from("baci")?;
+            }
+            90 => {
+                m.slice_from("ašni")?;
+            }
+            _ => {
+                if !B_no_diacritics {
+                    break 'lab0_31;
+                }
+                m.slice_from("asni")?;
             }
         }
     }
@@ -2903,795 +2809,630 @@ m.slice_from("asni")?;
                 if I_p1 > m.cursor {
                     break 'lab1_34;
                 }
-                if among_var == 1 {
-                    m.slice_from("sk")?;
-                } else {
-                    if among_var == 2 {
+                match among_var {
+                    1 => {
+                        m.slice_from("sk")?;
+                    }
+                    2 => {
                         m.slice_from("šk")?;
-                    } else {
-                        if among_var == 3 {
-                            m.slice_from("stv")?;
-                        } else {
-                            if among_var == 4 {
-                                m.slice_from("štv")?;
-                            } else {
-                                if among_var == 5 {
-                                    m.slice_from("tanij")?;
-                                } else {
-                                    if among_var == 6 {
-                                        m.slice_from("manij")?;
-                                    } else {
-                                        if among_var == 7 {
-                                            m.slice_from("panij")?;
-                                        } else {
-                                            if among_var == 8 {
-                                                m.slice_from("ranij")?;
-                                            } else {
-                                                if among_var == 9 {
-                                                    m.slice_from("ganij")?;
-                                                } else {
-                                                    if among_var == 10 {
-                                                        m.slice_from("an")?;
-                                                    } else {
-                                                        if among_var == 11 {
-                                                            m.slice_from("in")?;
-                                                        } else {
-                                                            if among_var == 12 {
-                                                                m.slice_from("on")?;
-                                                            } else {
-                                                                if among_var == 13 {
-                                                                    m.slice_from("n")?;
-                                                                } else {
-                                                                    if among_var == 14 {
-                                                                        m.slice_from("ać")?;
-                                                                    } else {
-                                                                        if among_var == 15 {
-                                                                            m.slice_from("eć")?;
-                                                                        } else {
-                                                                            if among_var == 16 {
-                                                                                m.slice_from("uć")?;
-                                                                            } else {
-                                                                                if among_var == 17 {
-                                                                                    m.slice_from(
-                                                                                        "ugov",
-                                                                                    )?;
-                                                                                } else {
-                                                                                    if among_var
-                                                                                        == 18
-                                                                                    {
-                                                                                        m.slice_from("ug")?;
-                                                                                    } else {
-                                                                                        if among_var
-                                                                                            == 19
-                                                                                        {
-                                                                                            m.slice_from("log")?;
-                                                                                        } else {
-                                                                                            if among_var == 20 {
-m.slice_from("g")?;
-} else {
-if among_var == 21 {
-m.slice_from("rari")?;
-} else {
-if among_var == 22 {
-m.slice_from("oti")?;
-} else {
-if among_var == 23 {
-m.slice_from("si")?;
-} else {
-if among_var == 24 {
-m.slice_from("li")?;
-} else {
-if among_var == 25 {
-m.slice_from("uj")?;
-} else {
-if among_var == 26 {
-m.slice_from("caj")?;
-} else {
-if among_var == 27 {
-m.slice_from("čaj")?;
-} else {
-if among_var == 28 {
-m.slice_from("ćaj")?;
-} else {
-if among_var == 29 {
-m.slice_from("đaj")?;
-} else {
-if among_var == 30 {
-m.slice_from("laj")?;
-} else {
-if among_var == 31 {
-m.slice_from("raj")?;
-} else {
-if among_var == 32 {
-m.slice_from("bij")?;
-} else {
-if among_var == 33 {
-m.slice_from("cij")?;
-} else {
-if among_var == 34 {
-m.slice_from("dij")?;
-} else {
-if among_var == 35 {
-m.slice_from("lij")?;
-} else {
-if among_var == 36 {
-m.slice_from("nij")?;
-} else {
-if among_var == 37 {
-m.slice_from("mij")?;
-} else {
-if among_var == 38 {
-m.slice_from("žij")?;
-} else {
-if among_var == 39 {
-m.slice_from("gij")?;
-} else {
-if among_var == 40 {
-m.slice_from("fij")?;
-} else {
-if among_var == 41 {
-m.slice_from("pij")?;
-} else {
-if among_var == 42 {
-m.slice_from("rij")?;
-} else {
-if among_var == 43 {
-m.slice_from("sij")?;
-} else {
-if among_var == 44 {
-m.slice_from("tij")?;
-} else {
-if among_var == 45 {
-m.slice_from("zij")?;
-} else {
-if among_var == 46 {
-m.slice_from("nal")?;
-} else {
-if among_var == 47 {
-m.slice_from("ijal")?;
-} else {
-if among_var == 48 {
-m.slice_from("ozil")?;
-} else {
-if among_var == 49 {
-m.slice_from("olov")?;
-} else {
-if among_var == 50 {
-m.slice_from("ol")?;
-} else {
-if among_var == 51 {
-m.slice_from("lem")?;
-} else {
-if among_var == 52 {
-m.slice_from("ram")?;
-} else {
-if among_var == 53 {
-m.slice_from("ar")?;
-} else {
-if among_var == 54 {
-m.slice_from("dr")?;
-} else {
-if among_var == 55 {
-m.slice_from("er")?;
-} else {
-if among_var == 56 {
-m.slice_from("or")?;
-} else {
-if among_var == 57 {
-m.slice_from("es")?;
-} else {
-if among_var == 58 {
-m.slice_from("is")?;
-} else {
-if among_var == 59 {
-m.slice_from("taš")?;
-} else {
-if among_var == 60 {
-m.slice_from("naš")?;
-} else {
-if among_var == 61 {
-m.slice_from("jaš")?;
-} else {
-if among_var == 62 {
-m.slice_from("kaš")?;
-} else {
-if among_var == 63 {
-m.slice_from("baš")?;
-} else {
-if among_var == 64 {
-m.slice_from("gaš")?;
-} else {
-if among_var == 65 {
-m.slice_from("vaš")?;
-} else {
-if among_var == 66 {
-m.slice_from("eš")?;
-} else {
-if among_var == 67 {
-m.slice_from("iš")?;
-} else {
-if among_var == 68 {
-m.slice_from("ikat")?;
-} else {
-if among_var == 69 {
-m.slice_from("lat")?;
-} else {
-if among_var == 70 {
-m.slice_from("et")?;
-} else {
-if among_var == 71 {
-m.slice_from("est")?;
-} else {
-if among_var == 72 {
-m.slice_from("ist")?;
-} else {
-if among_var == 73 {
-m.slice_from("kst")?;
-} else {
-if among_var == 74 {
-m.slice_from("ost")?;
-} else {
-if among_var == 75 {
-m.slice_from("išt")?;
-} else {
-if among_var == 76 {
-m.slice_from("ova")?;
-} else {
-if among_var == 77 {
-m.slice_from("av")?;
-} else {
-if among_var == 78 {
-m.slice_from("ev")?;
-} else {
-if among_var == 79 {
-m.slice_from("iv")?;
-} else {
-if among_var == 80 {
-m.slice_from("ov")?;
-} else {
-if among_var == 81 {
-m.slice_from("mov")?;
-} else {
-if among_var == 82 {
-m.slice_from("lov")?;
-} else {
-if among_var == 83 {
-m.slice_from("el")?;
-} else {
-if among_var == 84 {
-m.slice_from("anj")?;
-} else {
-if among_var == 85 {
-m.slice_from("enj")?;
-} else {
-if among_var == 86 {
-m.slice_from("šnj")?;
-} else {
-if among_var == 87 {
-m.slice_from("en")?;
-} else {
-if among_var == 88 {
-m.slice_from("šn")?;
-} else {
-if among_var == 89 {
-m.slice_from("čin")?;
-} else {
-if among_var == 90 {
-m.slice_from("roši")?;
-} else {
-if among_var == 91 {
-m.slice_from("oš")?;
-} else {
-if among_var == 92 {
-m.slice_from("evit")?;
-} else {
-if among_var == 93 {
-m.slice_from("ovit")?;
-} else {
-if among_var == 94 {
-m.slice_from("ast")?;
-} else {
-if among_var == 95 {
-m.slice_from("k")?;
-} else {
-if among_var == 96 {
-m.slice_from("eva")?;
-} else {
-if among_var == 97 {
-m.slice_from("ava")?;
-} else {
-if among_var == 98 {
-m.slice_from("iva")?;
-} else {
-if among_var == 99 {
-m.slice_from("uva")?;
-} else {
-if among_var == 100 {
-m.slice_from("ir")?;
-} else {
-if among_var == 101 {
-m.slice_from("ač")?;
-} else {
-if among_var == 102 {
-m.slice_from("ača")?;
-} else {
-if among_var == 103 {
-m.slice_from("ni")?;
-} else {
-if among_var == 104 {
-m.slice_from("a")?;
-} else {
-if among_var == 105 {
-m.slice_from("ur")?;
-} else {
-if among_var == 106 {
-m.slice_from("astaj")?;
-} else {
-if among_var == 107 {
-m.slice_from("istaj")?;
-} else {
-if among_var == 108 {
-m.slice_from("ostaj")?;
-} else {
-if among_var == 109 {
-m.slice_from("aj")?;
-} else {
-if among_var == 110 {
-m.slice_from("asta")?;
-} else {
-if among_var == 111 {
-m.slice_from("ista")?;
-} else {
-if among_var == 112 {
-m.slice_from("osta")?;
-} else {
-if among_var == 113 {
-m.slice_from("ta")?;
-} else {
-if among_var == 114 {
-m.slice_from("inj")?;
-} else {
-if among_var == 115 {
-m.slice_from("as")?;
-} else {
-if among_var == 116 {
-m.slice_from("i")?;
-} else {
-if among_var == 117 {
-m.slice_from("luč")?;
-} else {
-if among_var == 118 {
-m.slice_from("jeti")?;
-} else {
-if among_var == 119 {
-m.slice_from("e")?;
-} else {
-if among_var == 120 {
-m.slice_from("at")?;
-} else {
-if among_var == 121 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("luc")?;
-} else {
-if among_var == 122 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("snj")?;
-} else {
-if among_var == 123 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("os")?;
-} else {
-if among_var == 124 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("ac")?;
-} else {
-if among_var == 125 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("ec")?;
-} else {
-if among_var == 126 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("uc")?;
-} else {
-if among_var == 127 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("rosi")?;
-} else {
-if among_var == 128 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("aca")?;
-} else {
-if among_var == 129 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("jas")?;
-} else {
-if among_var == 130 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("tas")?;
-} else {
-if among_var == 131 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("gas")?;
-} else {
-if among_var == 132 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("nas")?;
-} else {
-if among_var == 133 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("kas")?;
-} else {
-if among_var == 134 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("vas")?;
-} else {
-if among_var == 135 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("bas")?;
-} else {
-if among_var == 136 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("as")?;
-} else {
-if among_var == 137 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("cin")?;
-} else {
-if among_var == 138 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("astaj")?;
-} else {
-if among_var == 139 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("istaj")?;
-} else {
-if among_var == 140 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("ostaj")?;
-} else {
-if among_var == 141 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("asta")?;
-} else {
-if among_var == 142 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("ista")?;
-} else {
-if among_var == 143 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("osta")?;
-} else {
-if among_var == 144 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("ava")?;
-} else {
-if among_var == 145 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("eva")?;
-} else {
-if among_var == 146 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("iva")?;
-} else {
-if among_var == 147 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("uva")?;
-} else {
-if among_var == 148 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("ova")?;
-} else {
-if among_var == 149 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("jeti")?;
-} else {
-if among_var == 150 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("inj")?;
-} else {
-if among_var == 151 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("ist")?;
-} else {
-if among_var == 152 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("es")?;
-} else {
-if among_var == 153 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("et")?;
-} else {
-if among_var == 154 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("is")?;
-} else {
-if among_var == 155 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("ir")?;
-} else {
-if among_var == 156 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("ur")?;
-} else {
-if among_var == 157 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("uj")?;
-} else {
-if among_var == 158 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("ni")?;
-} else {
-if among_var == 159 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("sn")?;
-} else {
-if among_var == 160 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("ta")?;
-} else {
-if among_var == 161 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("a")?;
-} else {
-if among_var == 162 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("i")?;
-} else {
-if among_var == 163 {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("e")?;
-} else {
-if !B_no_diacritics {
-break 'lab1_34;
-}
-m.slice_from("n")?;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-                                                                                        }
-                                                                                    }
-                                                                                }
-                                                                            }
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                    }
+                    3 => {
+                        m.slice_from("stv")?;
+                    }
+                    4 => {
+                        m.slice_from("štv")?;
+                    }
+                    5 => {
+                        m.slice_from("tanij")?;
+                    }
+                    6 => {
+                        m.slice_from("manij")?;
+                    }
+                    7 => {
+                        m.slice_from("panij")?;
+                    }
+                    8 => {
+                        m.slice_from("ranij")?;
+                    }
+                    9 => {
+                        m.slice_from("ganij")?;
+                    }
+                    10 => {
+                        m.slice_from("an")?;
+                    }
+                    11 => {
+                        m.slice_from("in")?;
+                    }
+                    12 => {
+                        m.slice_from("on")?;
+                    }
+                    13 => {
+                        m.slice_from("n")?;
+                    }
+                    14 => {
+                        m.slice_from("ać")?;
+                    }
+                    15 => {
+                        m.slice_from("eć")?;
+                    }
+                    16 => {
+                        m.slice_from("uć")?;
+                    }
+                    17 => {
+                        m.slice_from("ugov")?;
+                    }
+                    18 => {
+                        m.slice_from("ug")?;
+                    }
+                    19 => {
+                        m.slice_from("log")?;
+                    }
+                    20 => {
+                        m.slice_from("g")?;
+                    }
+                    21 => {
+                        m.slice_from("rari")?;
+                    }
+                    22 => {
+                        m.slice_from("oti")?;
+                    }
+                    23 => {
+                        m.slice_from("si")?;
+                    }
+                    24 => {
+                        m.slice_from("li")?;
+                    }
+                    25 => {
+                        m.slice_from("uj")?;
+                    }
+                    26 => {
+                        m.slice_from("caj")?;
+                    }
+                    27 => {
+                        m.slice_from("čaj")?;
+                    }
+                    28 => {
+                        m.slice_from("ćaj")?;
+                    }
+                    29 => {
+                        m.slice_from("đaj")?;
+                    }
+                    30 => {
+                        m.slice_from("laj")?;
+                    }
+                    31 => {
+                        m.slice_from("raj")?;
+                    }
+                    32 => {
+                        m.slice_from("bij")?;
+                    }
+                    33 => {
+                        m.slice_from("cij")?;
+                    }
+                    34 => {
+                        m.slice_from("dij")?;
+                    }
+                    35 => {
+                        m.slice_from("lij")?;
+                    }
+                    36 => {
+                        m.slice_from("nij")?;
+                    }
+                    37 => {
+                        m.slice_from("mij")?;
+                    }
+                    38 => {
+                        m.slice_from("žij")?;
+                    }
+                    39 => {
+                        m.slice_from("gij")?;
+                    }
+                    40 => {
+                        m.slice_from("fij")?;
+                    }
+                    41 => {
+                        m.slice_from("pij")?;
+                    }
+                    42 => {
+                        m.slice_from("rij")?;
+                    }
+                    43 => {
+                        m.slice_from("sij")?;
+                    }
+                    44 => {
+                        m.slice_from("tij")?;
+                    }
+                    45 => {
+                        m.slice_from("zij")?;
+                    }
+                    46 => {
+                        m.slice_from("nal")?;
+                    }
+                    47 => {
+                        m.slice_from("ijal")?;
+                    }
+                    48 => {
+                        m.slice_from("ozil")?;
+                    }
+                    49 => {
+                        m.slice_from("olov")?;
+                    }
+                    50 => {
+                        m.slice_from("ol")?;
+                    }
+                    51 => {
+                        m.slice_from("lem")?;
+                    }
+                    52 => {
+                        m.slice_from("ram")?;
+                    }
+                    53 => {
+                        m.slice_from("ar")?;
+                    }
+                    54 => {
+                        m.slice_from("dr")?;
+                    }
+                    55 => {
+                        m.slice_from("er")?;
+                    }
+                    56 => {
+                        m.slice_from("or")?;
+                    }
+                    57 => {
+                        m.slice_from("es")?;
+                    }
+                    58 => {
+                        m.slice_from("is")?;
+                    }
+                    59 => {
+                        m.slice_from("taš")?;
+                    }
+                    60 => {
+                        m.slice_from("naš")?;
+                    }
+                    61 => {
+                        m.slice_from("jaš")?;
+                    }
+                    62 => {
+                        m.slice_from("kaš")?;
+                    }
+                    63 => {
+                        m.slice_from("baš")?;
+                    }
+                    64 => {
+                        m.slice_from("gaš")?;
+                    }
+                    65 => {
+                        m.slice_from("vaš")?;
+                    }
+                    66 => {
+                        m.slice_from("eš")?;
+                    }
+                    67 => {
+                        m.slice_from("iš")?;
+                    }
+                    68 => {
+                        m.slice_from("ikat")?;
+                    }
+                    69 => {
+                        m.slice_from("lat")?;
+                    }
+                    70 => {
+                        m.slice_from("et")?;
+                    }
+                    71 => {
+                        m.slice_from("est")?;
+                    }
+                    72 => {
+                        m.slice_from("ist")?;
+                    }
+                    73 => {
+                        m.slice_from("kst")?;
+                    }
+                    74 => {
+                        m.slice_from("ost")?;
+                    }
+                    75 => {
+                        m.slice_from("išt")?;
+                    }
+                    76 => {
+                        m.slice_from("ova")?;
+                    }
+                    77 => {
+                        m.slice_from("av")?;
+                    }
+                    78 => {
+                        m.slice_from("ev")?;
+                    }
+                    79 => {
+                        m.slice_from("iv")?;
+                    }
+                    80 => {
+                        m.slice_from("ov")?;
+                    }
+                    81 => {
+                        m.slice_from("mov")?;
+                    }
+                    82 => {
+                        m.slice_from("lov")?;
+                    }
+                    83 => {
+                        m.slice_from("el")?;
+                    }
+                    84 => {
+                        m.slice_from("anj")?;
+                    }
+                    85 => {
+                        m.slice_from("enj")?;
+                    }
+                    86 => {
+                        m.slice_from("šnj")?;
+                    }
+                    87 => {
+                        m.slice_from("en")?;
+                    }
+                    88 => {
+                        m.slice_from("šn")?;
+                    }
+                    89 => {
+                        m.slice_from("čin")?;
+                    }
+                    90 => {
+                        m.slice_from("roši")?;
+                    }
+                    91 => {
+                        m.slice_from("oš")?;
+                    }
+                    92 => {
+                        m.slice_from("evit")?;
+                    }
+                    93 => {
+                        m.slice_from("ovit")?;
+                    }
+                    94 => {
+                        m.slice_from("ast")?;
+                    }
+                    95 => {
+                        m.slice_from("k")?;
+                    }
+                    96 => {
+                        m.slice_from("eva")?;
+                    }
+                    97 => {
+                        m.slice_from("ava")?;
+                    }
+                    98 => {
+                        m.slice_from("iva")?;
+                    }
+                    99 => {
+                        m.slice_from("uva")?;
+                    }
+                    100 => {
+                        m.slice_from("ir")?;
+                    }
+                    101 => {
+                        m.slice_from("ač")?;
+                    }
+                    102 => {
+                        m.slice_from("ača")?;
+                    }
+                    103 => {
+                        m.slice_from("ni")?;
+                    }
+                    104 => {
+                        m.slice_from("a")?;
+                    }
+                    105 => {
+                        m.slice_from("ur")?;
+                    }
+                    106 => {
+                        m.slice_from("astaj")?;
+                    }
+                    107 => {
+                        m.slice_from("istaj")?;
+                    }
+                    108 => {
+                        m.slice_from("ostaj")?;
+                    }
+                    109 => {
+                        m.slice_from("aj")?;
+                    }
+                    110 => {
+                        m.slice_from("asta")?;
+                    }
+                    111 => {
+                        m.slice_from("ista")?;
+                    }
+                    112 => {
+                        m.slice_from("osta")?;
+                    }
+                    113 => {
+                        m.slice_from("ta")?;
+                    }
+                    114 => {
+                        m.slice_from("inj")?;
+                    }
+                    115 => {
+                        m.slice_from("as")?;
+                    }
+                    116 => {
+                        m.slice_from("i")?;
+                    }
+                    117 => {
+                        m.slice_from("luč")?;
+                    }
+                    118 => {
+                        m.slice_from("jeti")?;
+                    }
+                    119 => {
+                        m.slice_from("e")?;
+                    }
+                    120 => {
+                        m.slice_from("at")?;
+                    }
+                    121 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
                         }
+                        m.slice_from("luc")?;
+                    }
+                    122 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("snj")?;
+                    }
+                    123 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("os")?;
+                    }
+                    124 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("ac")?;
+                    }
+                    125 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("ec")?;
+                    }
+                    126 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("uc")?;
+                    }
+                    127 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("rosi")?;
+                    }
+                    128 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("aca")?;
+                    }
+                    129 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("jas")?;
+                    }
+                    130 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("tas")?;
+                    }
+                    131 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("gas")?;
+                    }
+                    132 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("nas")?;
+                    }
+                    133 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("kas")?;
+                    }
+                    134 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("vas")?;
+                    }
+                    135 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("bas")?;
+                    }
+                    136 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("as")?;
+                    }
+                    137 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("cin")?;
+                    }
+                    138 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("astaj")?;
+                    }
+                    139 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("istaj")?;
+                    }
+                    140 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("ostaj")?;
+                    }
+                    141 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("asta")?;
+                    }
+                    142 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("ista")?;
+                    }
+                    143 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("osta")?;
+                    }
+                    144 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("ava")?;
+                    }
+                    145 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("eva")?;
+                    }
+                    146 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("iva")?;
+                    }
+                    147 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("uva")?;
+                    }
+                    148 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("ova")?;
+                    }
+                    149 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("jeti")?;
+                    }
+                    150 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("inj")?;
+                    }
+                    151 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("ist")?;
+                    }
+                    152 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("es")?;
+                    }
+                    153 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("et")?;
+                    }
+                    154 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("is")?;
+                    }
+                    155 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("ir")?;
+                    }
+                    156 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("ur")?;
+                    }
+                    157 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("uj")?;
+                    }
+                    158 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("ni")?;
+                    }
+                    159 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("sn")?;
+                    }
+                    160 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("ta")?;
+                    }
+                    161 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("a")?;
+                    }
+                    162 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("i")?;
+                    }
+                    163 => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("e")?;
+                    }
+                    _ => {
+                        if !B_no_diacritics {
+                            break 'lab1_34;
+                        }
+                        m.slice_from("n")?;
                     }
                 }
                 break 'repeat33;

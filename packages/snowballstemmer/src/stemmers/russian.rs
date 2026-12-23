@@ -403,27 +403,29 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
             break 'lab0_24;
         }
         m.bra = m.cursor;
-        if among_var == 1 {
-            m.slice_from("")?;
-            m.ket = m.cursor;
-            if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'н' {
-                break 'lab0_24;
-            }
-            m.cursor -= 1;
-            m.bra = m.cursor;
-            if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'н' {
-                break 'lab0_24;
-            }
-            m.cursor -= 1;
-            m.slice_from("")?;
-        } else {
-            if among_var == 2 {
+        match among_var {
+            1 => {
+                m.slice_from("")?;
+                m.ket = m.cursor;
+                if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'н' {
+                    break 'lab0_24;
+                }
+                m.cursor -= 1;
+                m.bra = m.cursor;
                 if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'н' {
                     break 'lab0_24;
                 }
                 m.cursor -= 1;
                 m.slice_from("")?;
-            } else {
+            }
+            2 => {
+                if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'н' {
+                    break 'lab0_24;
+                }
+                m.cursor -= 1;
+                m.slice_from("")?;
+            }
+            _ => {
                 m.slice_from("")?;
             }
         }

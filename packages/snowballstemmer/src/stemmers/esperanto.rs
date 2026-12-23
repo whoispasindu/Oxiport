@@ -193,65 +193,56 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
             m.bra = m.cursor;
             among_var = m.find_among(A_0)?;
             m.ket = m.cursor;
-            if among_var == 1 {
-                m.slice_from("ĉ")?;
-            } else {
-                if among_var == 2 {
+            match among_var {
+                1 => {
+                    m.slice_from("ĉ")?;
+                }
+                2 => {
                     m.slice_from("ĝ")?;
-                } else {
-                    if among_var == 3 {
-                        m.slice_from("ĥ")?;
-                    } else {
-                        if among_var == 4 {
-                            m.slice_from("ĵ")?;
-                        } else {
-                            if among_var == 5 {
-                                m.slice_from("ŝ")?;
-                            } else {
-                                if among_var == 6 {
-                                    m.slice_from("ŭ")?;
-                                } else {
-                                    if among_var == 7 {
-                                        m.slice_from("a")?;
-                                        B_foreign = true;
-                                    } else {
-                                        if among_var == 8 {
-                                            m.slice_from("e")?;
-                                            B_foreign = true;
-                                        } else {
-                                            if among_var == 9 {
-                                                m.slice_from("i")?;
-                                                B_foreign = true;
-                                            } else {
-                                                if among_var == 10 {
-                                                    m.slice_from("o")?;
-                                                    B_foreign = true;
-                                                } else {
-                                                    if among_var == 11 {
-                                                        m.slice_from("u")?;
-                                                        B_foreign = true;
-                                                    } else {
-                                                        if among_var == 12 {
-                                                            B_foreign = true;
-                                                        } else {
-                                                            if among_var == 13 {
-                                                                B_foreign = false;
-                                                            } else {
-                                                                if m.cursor >= m.limit {
-                                                                    break 'lab0_2;
-                                                                }
-                                                                m.cursor += 1;
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                }
+                3 => {
+                    m.slice_from("ĥ")?;
+                }
+                4 => {
+                    m.slice_from("ĵ")?;
+                }
+                5 => {
+                    m.slice_from("ŝ")?;
+                }
+                6 => {
+                    m.slice_from("ŭ")?;
+                }
+                7 => {
+                    m.slice_from("a")?;
+                    B_foreign = true;
+                }
+                8 => {
+                    m.slice_from("e")?;
+                    B_foreign = true;
+                }
+                9 => {
+                    m.slice_from("i")?;
+                    B_foreign = true;
+                }
+                10 => {
+                    m.slice_from("o")?;
+                    B_foreign = true;
+                }
+                11 => {
+                    m.slice_from("u")?;
+                    B_foreign = true;
+                }
+                12 => {
+                    B_foreign = true;
+                }
+                13 => {
+                    B_foreign = false;
+                }
+                _ => {
+                    if m.cursor >= m.limit {
+                        break 'lab0_2;
                     }
+                    m.cursor += 1;
                 }
             }
             continue 'repeat1;

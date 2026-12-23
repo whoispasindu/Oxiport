@@ -164,32 +164,30 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 m.bra = m.cursor;
                 among_var = m.find_among(A_0)?;
                 m.ket = m.cursor;
-                if among_var == 1 {
-                    m.slice_from("ک")?;
-                } else {
-                    if among_var == 2 {
+                match among_var {
+                    1 => {
+                        m.slice_from("ک")?;
+                    }
+                    2 => {
                         m.slice_from("ی")?;
-                    } else {
-                        if among_var == 3 {
-                            m.slice_from("ه")?;
-                        } else {
-                            if among_var == 4 {
-                                m.slice_from("ا")?;
-                            } else {
-                                if among_var == 5 {
-                                    m.slice_from("و")?;
-                                } else {
-                                    if among_var == 6 {
-                                        m.slice_from("")?;
-                                    } else {
-                                        if m.cursor >= m.limit {
-                                            break 'lab1_3;
-                                        }
-                                        m.cursor += 1;
-                                    }
-                                }
-                            }
+                    }
+                    3 => {
+                        m.slice_from("ه")?;
+                    }
+                    4 => {
+                        m.slice_from("ا")?;
+                    }
+                    5 => {
+                        m.slice_from("و")?;
+                    }
+                    6 => {
+                        m.slice_from("")?;
+                    }
+                    _ => {
+                        if m.cursor >= m.limit {
+                            break 'lab1_3;
                         }
+                        m.cursor += 1;
                     }
                 }
                 continue 'repeat2;
@@ -359,39 +357,39 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                         break 'lab0_12;
                     }
                     m.bra = m.cursor;
-                    if among_var == 1 {
-                        if !B_remove_verb_person_endings {
-                            break 'lab0_12;
-                        }
-                        if I_p1 > m.cursor {
-                            break 'lab0_12;
-                        }
-                        m.slice_from("")?;
-                    } else {
-                        if among_var == 2 {
-                            m.slice_from("رفت")?;
-                        } else {
-                            if among_var == 3 {
-                                if I_p1 > m.cursor {
-                                    break 'lab0_12;
-                                }
-                                m.slice_from("")?;
-                                B_remove_verb_person_endings = true;
-                            } else {
-                                if among_var == 4 {
-                                    if m.cursor <= m.limit_backward {
-                                        break 'lab0_12;
-                                    }
-                                    m.slice_from("د")?;
-                                    B_remove_verb_person_endings = true;
-                                } else {
-                                    if m.cursor <= m.limit_backward {
-                                        break 'lab0_12;
-                                    }
-                                    m.slice_from("ت")?;
-                                    B_remove_verb_person_endings = true;
-                                }
+                    match among_var {
+                        1 => {
+                            if !B_remove_verb_person_endings {
+                                break 'lab0_12;
                             }
+                            if I_p1 > m.cursor {
+                                break 'lab0_12;
+                            }
+                            m.slice_from("")?;
+                        }
+                        2 => {
+                            m.slice_from("رفت")?;
+                        }
+                        3 => {
+                            if I_p1 > m.cursor {
+                                break 'lab0_12;
+                            }
+                            m.slice_from("")?;
+                            B_remove_verb_person_endings = true;
+                        }
+                        4 => {
+                            if m.cursor <= m.limit_backward {
+                                break 'lab0_12;
+                            }
+                            m.slice_from("د")?;
+                            B_remove_verb_person_endings = true;
+                        }
+                        _ => {
+                            if m.cursor <= m.limit_backward {
+                                break 'lab0_12;
+                            }
+                            m.slice_from("ت")?;
+                            B_remove_verb_person_endings = true;
                         }
                     }
                 }

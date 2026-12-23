@@ -250,102 +250,97 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 break 'lab0_16;
             }
             m.ket = m.cursor;
-            if among_var == 1 {
-                m.slice_from("")?;
-                m.set_var(0, 1);
-                m.set_var(1, m.var(1) - 1);
-            } else {
-                if among_var == 2 {
-                    'repeat17: {
-                        v_7 = m.cursor;
-                        'lab1_18: {
-                            if m.cursor == m.limit || m.char_at(m.cursor)? != 'y' {
-                                break 'lab1_18;
-                            }
-                            m.cursor += 1;
-                            v_8 = m.cursor;
-                            if !m.in_grouping(&G_VOWEL)? {
-                                break 'lab1_18;
-                            }
-                            m.cursor = v_8;
-                            m.ket = m.cursor;
-                            m.slice_from("s")?;
-                            m.set_var(0, 1);
-                            m.set_var(1, m.var(1) - 1);
-                            break 'repeat17;
+            match among_var {
+                1 => {
+                    m.slice_from("")?;
+                    m.set_var(0, 1);
+                    m.set_var(1, m.var(1) - 1);
+                }
+                2 => 'repeat17: {
+                    v_7 = m.cursor;
+                    'lab1_18: {
+                        if m.cursor == m.limit || m.char_at(m.cursor)? != 'y' {
+                            break 'lab1_18;
                         }
-                        m.cursor = v_7;
-                        m.slice_from("")?;
+                        m.cursor += 1;
+                        v_8 = m.cursor;
+                        if !m.in_grouping(&G_VOWEL)? {
+                            break 'lab1_18;
+                        }
+                        m.cursor = v_8;
+                        m.ket = m.cursor;
+                        m.slice_from("s")?;
                         m.set_var(0, 1);
                         m.set_var(1, m.var(1) - 1);
+                        break 'repeat17;
                     }
-                } else {
-                    if among_var == 3 {
-                        m.slice_from("")?;
+                    m.cursor = v_7;
+                    m.slice_from("")?;
+                    m.set_var(0, 1);
+                    m.set_var(1, m.var(1) - 1);
+                }
+                3 => {
+                    m.slice_from("")?;
+                    m.set_var(0, 3);
+                    m.set_var(1, m.var(1) - 1);
+                }
+                4 => 'repeat19: {
+                    v_9 = m.cursor;
+                    'lab1_20: {
+                        if m.cursor == m.limit || m.char_at(m.cursor)? != 'y' {
+                            break 'lab1_20;
+                        }
+                        m.cursor += 1;
+                        v_10 = m.cursor;
+                        if !m.in_grouping(&G_VOWEL)? {
+                            break 'lab1_20;
+                        }
+                        m.cursor = v_10;
+                        m.ket = m.cursor;
+                        m.slice_from("s")?;
                         m.set_var(0, 3);
                         m.set_var(1, m.var(1) - 1);
-                    } else {
-                        if among_var == 4 {
-                            'repeat19: {
-                                v_9 = m.cursor;
-                                'lab1_20: {
-                                    if m.cursor == m.limit || m.char_at(m.cursor)? != 'y' {
-                                        break 'lab1_20;
-                                    }
-                                    m.cursor += 1;
-                                    v_10 = m.cursor;
-                                    if !m.in_grouping(&G_VOWEL)? {
-                                        break 'lab1_20;
-                                    }
-                                    m.cursor = v_10;
-                                    m.ket = m.cursor;
-                                    m.slice_from("s")?;
-                                    m.set_var(0, 3);
-                                    m.set_var(1, m.var(1) - 1);
-                                    break 'repeat19;
-                                }
-                                m.cursor = v_9;
-                                m.slice_from("")?;
-                                m.set_var(0, 3);
-                                m.set_var(1, m.var(1) - 1);
+                        break 'repeat19;
+                    }
+                    m.cursor = v_9;
+                    m.slice_from("")?;
+                    m.set_var(0, 3);
+                    m.set_var(1, m.var(1) - 1);
+                }
+                5 => {
+                    m.set_var(0, 1);
+                    m.set_var(1, m.var(1) - 1);
+                    'repeat21: {
+                        v_11 = m.cursor;
+                        'lab1_22: {
+                            v_12 = m.cursor;
+                            if !m.in_grouping(&G_VOWEL)? {
+                                break 'lab1_22;
                             }
-                        } else {
-                            if among_var == 5 {
-                                m.set_var(0, 1);
-                                m.set_var(1, m.var(1) - 1);
-                                'repeat21: {
-                                    v_11 = m.cursor;
-                                    'lab1_22: {
-                                        v_12 = m.cursor;
-                                        if !m.in_grouping(&G_VOWEL)? {
-                                            break 'lab1_22;
-                                        }
-                                        m.cursor = v_12;
-                                        m.slice_from("p")?;
-                                        break 'repeat21;
-                                    }
-                                    m.cursor = v_11;
-                                    m.slice_from("")?;
-                                }
-                            } else {
-                                m.set_var(0, 3);
-                                m.set_var(1, m.var(1) - 1);
-                                'repeat23: {
-                                    v_13 = m.cursor;
-                                    'lab1_24: {
-                                        v_14 = m.cursor;
-                                        if !m.in_grouping(&G_VOWEL)? {
-                                            break 'lab1_24;
-                                        }
-                                        m.cursor = v_14;
-                                        m.slice_from("p")?;
-                                        break 'repeat23;
-                                    }
-                                    m.cursor = v_13;
-                                    m.slice_from("")?;
-                                }
-                            }
+                            m.cursor = v_12;
+                            m.slice_from("p")?;
+                            break 'repeat21;
                         }
+                        m.cursor = v_11;
+                        m.slice_from("")?;
+                    }
+                }
+                _ => {
+                    m.set_var(0, 3);
+                    m.set_var(1, m.var(1) - 1);
+                    'repeat23: {
+                        v_13 = m.cursor;
+                        'lab1_24: {
+                            v_14 = m.cursor;
+                            if !m.in_grouping(&G_VOWEL)? {
+                                break 'lab1_24;
+                            }
+                            m.cursor = v_14;
+                            m.slice_from("p")?;
+                            break 'repeat23;
+                        }
+                        m.cursor = v_13;
+                        m.slice_from("")?;
                     }
                 }
             }

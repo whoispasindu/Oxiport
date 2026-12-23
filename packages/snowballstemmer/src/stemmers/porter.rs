@@ -256,12 +256,13 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
             v_9 = m.limit - m.cursor;
             among_var = m.find_among_b(A_1)?;
             m.cursor = m.limit - v_9;
-            if among_var == 1 {
-                c = m.cursor;
-                m.insert(m.cursor, m.cursor, "e")?;
-                m.cursor = c;
-            } else {
-                if among_var == 2 {
+            match among_var {
+                1 => {
+                    c = m.cursor;
+                    m.insert(m.cursor, m.cursor, "e")?;
+                    m.cursor = c;
+                }
+                2 => {
                     m.ket = m.cursor;
                     if m.cursor <= m.limit_backward {
                         break 'lab0_9;
@@ -269,7 +270,8 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                     m.cursor -= 1;
                     m.bra = m.cursor;
                     m.slice_from("")?;
-                } else {
+                }
+                _ => {
                     if m.cursor != I_p1 {
                         break 'lab0_9;
                     }

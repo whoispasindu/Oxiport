@@ -184,10 +184,11 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
         }
         m.bra = m.cursor;
         m.limit_backward = v_5;
-        if among_var == 1 {
-            m.slice_from("")?;
-        } else {
-            if among_var == 2 {
+        match among_var {
+            1 => {
+                m.slice_from("")?;
+            }
+            2 => {
                 'repeat5: {
                     v_6 = m.limit - m.cursor;
                     'lab1_6: {
@@ -206,7 +207,8 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                     }
                 }
                 m.slice_from("")?;
-            } else {
+            }
+            _ => {
                 if !r_et_condition(m)? {
                     break 'lab0_4;
                 }
@@ -254,15 +256,17 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
         }
         m.bra = m.cursor;
         m.limit_backward = v_13;
-        if among_var == 1 {
-            m.slice_from("")?;
-        } else {
-            if among_var == 2 {
+        match among_var {
+            1 => {
+                m.slice_from("")?;
+            }
+            2 => {
                 if !m.in_grouping_b(&G_OST_ENDING)? {
                     break 'lab0_8;
                 }
                 m.slice_from("ös")?;
-            } else {
+            }
+            _ => {
                 m.slice_from("full")?;
             }
         }

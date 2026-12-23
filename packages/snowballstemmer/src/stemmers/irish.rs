@@ -186,28 +186,27 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
             break 'lab0_5;
         }
         m.bra = m.cursor;
-        if among_var == 1 {
-            if I_p2 > m.cursor {
-                break 'lab0_5;
-            }
-            m.slice_from("")?;
-        } else {
-            if among_var == 2 {
-                m.slice_from("arc")?;
-            } else {
-                if among_var == 3 {
-                    m.slice_from("gin")?;
-                } else {
-                    if among_var == 4 {
-                        m.slice_from("graf")?;
-                    } else {
-                        if among_var == 5 {
-                            m.slice_from("paite")?;
-                        } else {
-                            m.slice_from("óid")?;
-                        }
-                    }
+        match among_var {
+            1 => {
+                if I_p2 > m.cursor {
+                    break 'lab0_5;
                 }
+                m.slice_from("")?;
+            }
+            2 => {
+                m.slice_from("arc")?;
+            }
+            3 => {
+                m.slice_from("gin")?;
+            }
+            4 => {
+                m.slice_from("graf")?;
+            }
+            5 => {
+                m.slice_from("paite")?;
+            }
+            _ => {
+                m.slice_from("óid")?;
             }
         }
     }

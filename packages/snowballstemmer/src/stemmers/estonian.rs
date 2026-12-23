@@ -580,12 +580,14 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 }
                 m.bra = m.cursor;
                 m.limit_backward = v_13;
-                if among_var == 1 {
-                    m.slice_from("")?;
-                } else {
-                    if among_var == 2 {
+                match among_var {
+                    1 => {
+                        m.slice_from("")?;
+                    }
+                    2 => {
                         m.slice_from("a")?;
-                    } else {
+                    }
+                    _ => {
                         if !m.in_grouping_b(&G_V1)? {
                             break 'lab1_11;
                         }
@@ -666,10 +668,11 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 }
                 m.bra = m.cursor;
                 m.limit_backward = v_23;
-                if among_var == 1 {
-                    m.slice_from("iku")?;
-                } else {
-                    if among_var == 2 {
+                match among_var {
+                    1 => {
+                        m.slice_from("iku")?;
+                    }
+                    2 => {
                         v_24 = m.limit - m.cursor;
                         'lab2_17: {
                             if !r_LONGV(m)? {
@@ -679,40 +682,38 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                         }
                         m.cursor = m.limit - v_24;
                         m.slice_from("")?;
-                    } else {
-                        if among_var == 3 {
-                            'repeat18: {
-                                v_25 = m.limit - m.cursor;
-                                'lab2_19: {
-                                    v_26 = m.limit - m.cursor;
-                                    if m.cursor - 4 < m.limit_backward {
-                                        break 'lab2_19;
-                                    }
-                                    m.cursor -= 4;
-                                    m.cursor = m.limit - v_26;
-                                    among_var = m.find_among_b(A_5)?;
-                                    if among_var > 0 {
-                                        m.slice_from(pick(AS_5, among_var - 1)?)?;
-                                    }
-                                    break 'repeat18;
-                                }
-                                m.cursor = m.limit - v_25;
-                                m.slice_from("t")?;
+                    }
+                    3 => 'repeat18: {
+                        v_25 = m.limit - m.cursor;
+                        'lab2_19: {
+                            v_26 = m.limit - m.cursor;
+                            if m.cursor - 4 < m.limit_backward {
+                                break 'lab2_19;
                             }
-                        } else {
-                            'repeat20: {
-                                'lab2_21: {
-                                    if !m.in_grouping_b(&G_RV)? {
-                                        break 'lab2_21;
-                                    }
-                                    break 'repeat20;
-                                }
-                                if !r_LONGV(m)? {
-                                    break 'lab1_16;
-                                }
+                            m.cursor -= 4;
+                            m.cursor = m.limit - v_26;
+                            among_var = m.find_among_b(A_5)?;
+                            if among_var > 0 {
+                                m.slice_from(pick(AS_5, among_var - 1)?)?;
                             }
-                            m.slice_from("")?;
+                            break 'repeat18;
                         }
+                        m.cursor = m.limit - v_25;
+                        m.slice_from("t")?;
+                    }
+                    _ => {
+                        'repeat20: {
+                            'lab2_21: {
+                                if !m.in_grouping_b(&G_RV)? {
+                                    break 'lab2_21;
+                                }
+                                break 'repeat20;
+                            }
+                            if !r_LONGV(m)? {
+                                break 'lab1_16;
+                            }
+                        }
+                        m.slice_from("")?;
                     }
                 }
             }

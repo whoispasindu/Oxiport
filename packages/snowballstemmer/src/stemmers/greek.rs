@@ -1202,110 +1202,84 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 m.ket = m.cursor;
                 among_var = m.find_among_b(A_0)?;
                 m.bra = m.cursor;
-                if among_var == 1 {
-                    m.slice_from("α")?;
-                } else {
-                    if among_var == 2 {
+                match among_var {
+                    1 => {
+                        m.slice_from("α")?;
+                    }
+                    2 => {
                         m.slice_from("β")?;
-                    } else {
-                        if among_var == 3 {
-                            m.slice_from("γ")?;
-                        } else {
-                            if among_var == 4 {
-                                m.slice_from("δ")?;
-                            } else {
-                                if among_var == 5 {
-                                    m.slice_from("ε")?;
-                                } else {
-                                    if among_var == 6 {
-                                        m.slice_from("ζ")?;
-                                    } else {
-                                        if among_var == 7 {
-                                            m.slice_from("η")?;
-                                        } else {
-                                            if among_var == 8 {
-                                                m.slice_from("θ")?;
-                                            } else {
-                                                if among_var == 9 {
-                                                    m.slice_from("ι")?;
-                                                } else {
-                                                    if among_var == 10 {
-                                                        m.slice_from("κ")?;
-                                                    } else {
-                                                        if among_var == 11 {
-                                                            m.slice_from("λ")?;
-                                                        } else {
-                                                            if among_var == 12 {
-                                                                m.slice_from("μ")?;
-                                                            } else {
-                                                                if among_var == 13 {
-                                                                    m.slice_from("ν")?;
-                                                                } else {
-                                                                    if among_var == 14 {
-                                                                        m.slice_from("ξ")?;
-                                                                    } else {
-                                                                        if among_var == 15 {
-                                                                            m.slice_from("ο")?;
-                                                                        } else {
-                                                                            if among_var == 16 {
-                                                                                m.slice_from("π")?;
-                                                                            } else {
-                                                                                if among_var == 17 {
-                                                                                    m.slice_from(
-                                                                                        "ρ",
-                                                                                    )?;
-                                                                                } else {
-                                                                                    if among_var
-                                                                                        == 18
-                                                                                    {
-                                                                                        m.slice_from("σ")?;
-                                                                                    } else {
-                                                                                        if among_var
-                                                                                            == 19
-                                                                                        {
-                                                                                            m.slice_from("τ")?;
-                                                                                        } else {
-                                                                                            if among_var == 20 {
-m.slice_from("υ")?;
-} else {
-if among_var == 21 {
-m.slice_from("φ")?;
-} else {
-if among_var == 22 {
-m.slice_from("χ")?;
-} else {
-if among_var == 23 {
-m.slice_from("ψ")?;
-} else {
-if among_var == 24 {
-m.slice_from("ω")?;
-} else {
-if m.cursor <= m.limit_backward {
-break 'lab1_3;
-}
-m.cursor -= 1;
-}
-}
-}
-}
-}
-                                                                                        }
-                                                                                    }
-                                                                                }
-                                                                            }
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                    }
+                    3 => {
+                        m.slice_from("γ")?;
+                    }
+                    4 => {
+                        m.slice_from("δ")?;
+                    }
+                    5 => {
+                        m.slice_from("ε")?;
+                    }
+                    6 => {
+                        m.slice_from("ζ")?;
+                    }
+                    7 => {
+                        m.slice_from("η")?;
+                    }
+                    8 => {
+                        m.slice_from("θ")?;
+                    }
+                    9 => {
+                        m.slice_from("ι")?;
+                    }
+                    10 => {
+                        m.slice_from("κ")?;
+                    }
+                    11 => {
+                        m.slice_from("λ")?;
+                    }
+                    12 => {
+                        m.slice_from("μ")?;
+                    }
+                    13 => {
+                        m.slice_from("ν")?;
+                    }
+                    14 => {
+                        m.slice_from("ξ")?;
+                    }
+                    15 => {
+                        m.slice_from("ο")?;
+                    }
+                    16 => {
+                        m.slice_from("π")?;
+                    }
+                    17 => {
+                        m.slice_from("ρ")?;
+                    }
+                    18 => {
+                        m.slice_from("σ")?;
+                    }
+                    19 => {
+                        m.slice_from("τ")?;
+                    }
+                    20 => {
+                        m.slice_from("υ")?;
+                    }
+                    21 => {
+                        m.slice_from("φ")?;
+                    }
+                    22 => {
+                        m.slice_from("χ")?;
+                    }
+                    23 => {
+                        m.slice_from("ψ")?;
+                    }
+                    24 => {
+                        m.slice_from("ω")?;
+                    }
+                    _ => {
+                        if m.cursor <= m.limit_backward {
+                            break 'lab1_3;
                         }
+                        m.cursor -= 1;
                     }
                 }
                 continue 'repeat2;

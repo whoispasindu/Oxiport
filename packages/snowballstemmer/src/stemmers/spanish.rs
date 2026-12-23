@@ -381,38 +381,36 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
         if I_pV > m.cursor {
             break 'lab0_10;
         }
-        if among_var == 1 {
-            m.bra = m.cursor;
-            m.slice_from("iendo")?;
-        } else {
-            if among_var == 2 {
+        match among_var {
+            1 => {
+                m.bra = m.cursor;
+                m.slice_from("iendo")?;
+            }
+            2 => {
                 m.bra = m.cursor;
                 m.slice_from("ando")?;
-            } else {
-                if among_var == 3 {
-                    m.bra = m.cursor;
-                    m.slice_from("ar")?;
-                } else {
-                    if among_var == 4 {
-                        m.bra = m.cursor;
-                        m.slice_from("er")?;
-                    } else {
-                        if among_var == 5 {
-                            m.bra = m.cursor;
-                            m.slice_from("ir")?;
-                        } else {
-                            if among_var == 6 {
-                                m.slice_from("")?;
-                            } else {
-                                if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'u' {
-                                    break 'lab0_10;
-                                }
-                                m.cursor -= 1;
-                                m.slice_from("")?;
-                            }
-                        }
-                    }
+            }
+            3 => {
+                m.bra = m.cursor;
+                m.slice_from("ar")?;
+            }
+            4 => {
+                m.bra = m.cursor;
+                m.slice_from("er")?;
+            }
+            5 => {
+                m.bra = m.cursor;
+                m.slice_from("ir")?;
+            }
+            6 => {
+                m.slice_from("")?;
+            }
+            _ => {
+                if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'u' {
+                    break 'lab0_10;
                 }
+                m.cursor -= 1;
+                m.slice_from("")?;
             }
         }
     }
@@ -428,13 +426,14 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                     break 'lab1_13;
                 }
                 m.bra = m.cursor;
-                if among_var == 1 {
-                    if I_p2 > m.cursor {
-                        break 'lab1_13;
+                match among_var {
+                    1 => {
+                        if I_p2 > m.cursor {
+                            break 'lab1_13;
+                        }
+                        m.slice_from("")?;
                     }
-                    m.slice_from("")?;
-                } else {
-                    if among_var == 2 {
+                    2 => {
                         if I_p2 > m.cursor {
                             break 'lab1_13;
                         }
@@ -453,122 +452,117 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                             }
                             m.slice_from("")?;
                         }
-                    } else {
-                        if among_var == 3 {
+                    }
+                    3 => {
+                        if I_p2 > m.cursor {
+                            break 'lab1_13;
+                        }
+                        m.slice_from("log")?;
+                    }
+                    4 => {
+                        if I_p2 > m.cursor {
+                            break 'lab1_13;
+                        }
+                        m.slice_from("u")?;
+                    }
+                    5 => {
+                        if I_p2 > m.cursor {
+                            break 'lab1_13;
+                        }
+                        m.slice_from("ente")?;
+                    }
+                    6 => {
+                        if I_p1 > m.cursor {
+                            break 'lab1_13;
+                        }
+                        m.slice_from("")?;
+                        v_10 = m.limit - m.cursor;
+                        'lab2_15: {
+                            m.ket = m.cursor;
+                            among_var = m.find_among_b(A_3)?;
+                            if among_var == 0 {
+                                m.cursor = m.limit - v_10;
+                                break 'lab2_15;
+                            }
+                            m.bra = m.cursor;
                             if I_p2 > m.cursor {
-                                break 'lab1_13;
+                                m.cursor = m.limit - v_10;
+                                break 'lab2_15;
                             }
-                            m.slice_from("log")?;
-                        } else {
-                            if among_var == 4 {
+                            m.slice_from("")?;
+                            if among_var == 1 {
+                                m.ket = m.cursor;
+                                if !m.eq_s_b("at")? {
+                                    m.cursor = m.limit - v_10;
+                                    break 'lab2_15;
+                                }
+                                m.bra = m.cursor;
                                 if I_p2 > m.cursor {
-                                    break 'lab1_13;
+                                    m.cursor = m.limit - v_10;
+                                    break 'lab2_15;
                                 }
-                                m.slice_from("u")?;
-                            } else {
-                                if among_var == 5 {
-                                    if I_p2 > m.cursor {
-                                        break 'lab1_13;
-                                    }
-                                    m.slice_from("ente")?;
-                                } else {
-                                    if among_var == 6 {
-                                        if I_p1 > m.cursor {
-                                            break 'lab1_13;
-                                        }
-                                        m.slice_from("")?;
-                                        v_10 = m.limit - m.cursor;
-                                        'lab2_15: {
-                                            m.ket = m.cursor;
-                                            among_var = m.find_among_b(A_3)?;
-                                            if among_var == 0 {
-                                                m.cursor = m.limit - v_10;
-                                                break 'lab2_15;
-                                            }
-                                            m.bra = m.cursor;
-                                            if I_p2 > m.cursor {
-                                                m.cursor = m.limit - v_10;
-                                                break 'lab2_15;
-                                            }
-                                            m.slice_from("")?;
-                                            if among_var == 1 {
-                                                m.ket = m.cursor;
-                                                if !m.eq_s_b("at")? {
-                                                    m.cursor = m.limit - v_10;
-                                                    break 'lab2_15;
-                                                }
-                                                m.bra = m.cursor;
-                                                if I_p2 > m.cursor {
-                                                    m.cursor = m.limit - v_10;
-                                                    break 'lab2_15;
-                                                }
-                                                m.slice_from("")?;
-                                            }
-                                        }
-                                    } else {
-                                        if among_var == 7 {
-                                            if I_p2 > m.cursor {
-                                                break 'lab1_13;
-                                            }
-                                            m.slice_from("")?;
-                                            v_11 = m.limit - m.cursor;
-                                            'lab2_16: {
-                                                m.ket = m.cursor;
-                                                if m.find_among_b(A_4)? == 0 {
-                                                    m.cursor = m.limit - v_11;
-                                                    break 'lab2_16;
-                                                }
-                                                m.bra = m.cursor;
-                                                if I_p2 > m.cursor {
-                                                    m.cursor = m.limit - v_11;
-                                                    break 'lab2_16;
-                                                }
-                                                m.slice_from("")?;
-                                            }
-                                        } else {
-                                            if among_var == 8 {
-                                                if I_p2 > m.cursor {
-                                                    break 'lab1_13;
-                                                }
-                                                m.slice_from("")?;
-                                                v_12 = m.limit - m.cursor;
-                                                'lab2_17: {
-                                                    m.ket = m.cursor;
-                                                    if m.find_among_b(A_5)? == 0 {
-                                                        m.cursor = m.limit - v_12;
-                                                        break 'lab2_17;
-                                                    }
-                                                    m.bra = m.cursor;
-                                                    if I_p2 > m.cursor {
-                                                        m.cursor = m.limit - v_12;
-                                                        break 'lab2_17;
-                                                    }
-                                                    m.slice_from("")?;
-                                                }
-                                            } else {
-                                                if I_p2 > m.cursor {
-                                                    break 'lab1_13;
-                                                }
-                                                m.slice_from("")?;
-                                                v_13 = m.limit - m.cursor;
-                                                'lab2_18: {
-                                                    m.ket = m.cursor;
-                                                    if !m.eq_s_b("at")? {
-                                                        m.cursor = m.limit - v_13;
-                                                        break 'lab2_18;
-                                                    }
-                                                    m.bra = m.cursor;
-                                                    if I_p2 > m.cursor {
-                                                        m.cursor = m.limit - v_13;
-                                                        break 'lab2_18;
-                                                    }
-                                                    m.slice_from("")?;
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                                m.slice_from("")?;
                             }
+                        }
+                    }
+                    7 => {
+                        if I_p2 > m.cursor {
+                            break 'lab1_13;
+                        }
+                        m.slice_from("")?;
+                        v_11 = m.limit - m.cursor;
+                        'lab2_16: {
+                            m.ket = m.cursor;
+                            if m.find_among_b(A_4)? == 0 {
+                                m.cursor = m.limit - v_11;
+                                break 'lab2_16;
+                            }
+                            m.bra = m.cursor;
+                            if I_p2 > m.cursor {
+                                m.cursor = m.limit - v_11;
+                                break 'lab2_16;
+                            }
+                            m.slice_from("")?;
+                        }
+                    }
+                    8 => {
+                        if I_p2 > m.cursor {
+                            break 'lab1_13;
+                        }
+                        m.slice_from("")?;
+                        v_12 = m.limit - m.cursor;
+                        'lab2_17: {
+                            m.ket = m.cursor;
+                            if m.find_among_b(A_5)? == 0 {
+                                m.cursor = m.limit - v_12;
+                                break 'lab2_17;
+                            }
+                            m.bra = m.cursor;
+                            if I_p2 > m.cursor {
+                                m.cursor = m.limit - v_12;
+                                break 'lab2_17;
+                            }
+                            m.slice_from("")?;
+                        }
+                    }
+                    _ => {
+                        if I_p2 > m.cursor {
+                            break 'lab1_13;
+                        }
+                        m.slice_from("")?;
+                        v_13 = m.limit - m.cursor;
+                        'lab2_18: {
+                            m.ket = m.cursor;
+                            if !m.eq_s_b("at")? {
+                                m.cursor = m.limit - v_13;
+                                break 'lab2_18;
+                            }
+                            m.bra = m.cursor;
+                            if I_p2 > m.cursor {
+                                m.cursor = m.limit - v_13;
+                                break 'lab2_18;
+                            }
+                            m.slice_from("")?;
                         }
                     }
                 }
@@ -685,28 +679,27 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 m.bra = m.cursor;
                 among_var = m.find_among(A_0)?;
                 m.ket = m.cursor;
-                if among_var == 1 {
-                    m.slice_from("a")?;
-                } else {
-                    if among_var == 2 {
+                match among_var {
+                    1 => {
+                        m.slice_from("a")?;
+                    }
+                    2 => {
                         m.slice_from("e")?;
-                    } else {
-                        if among_var == 3 {
-                            m.slice_from("i")?;
-                        } else {
-                            if among_var == 4 {
-                                m.slice_from("o")?;
-                            } else {
-                                if among_var == 5 {
-                                    m.slice_from("u")?;
-                                } else {
-                                    if m.cursor >= m.limit {
-                                        break 'lab1_25;
-                                    }
-                                    m.cursor += 1;
-                                }
-                            }
+                    }
+                    3 => {
+                        m.slice_from("i")?;
+                    }
+                    4 => {
+                        m.slice_from("o")?;
+                    }
+                    5 => {
+                        m.slice_from("u")?;
+                    }
+                    _ => {
+                        if m.cursor >= m.limit {
+                            break 'lab1_25;
                         }
+                        m.cursor += 1;
                     }
                 }
                 continue 'repeat24;

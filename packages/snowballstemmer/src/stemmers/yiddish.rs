@@ -298,17 +298,19 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                                 break 'lab3_6;
                             }
                             m.ket = m.cursor;
-                            if among_var == 1 {
-                                'lab4_7: {
-                                    if m.cursor == m.limit || m.char_at(m.cursor)? != '\u{5bc}' {
-                                        break 'lab4_7;
+                            match among_var {
+                                1 => {
+                                    'lab4_7: {
+                                        if m.cursor == m.limit || m.char_at(m.cursor)? != '\u{5bc}'
+                                        {
+                                            break 'lab4_7;
+                                        }
+                                        m.cursor += 1;
+                                        break 'lab3_6;
                                     }
-                                    m.cursor += 1;
-                                    break 'lab3_6;
+                                    m.slice_from("װ")?;
                                 }
-                                m.slice_from("װ")?;
-                            } else {
-                                if among_var == 2 {
+                                2 => {
                                     'lab4_8: {
                                         if m.cursor == m.limit || m.char_at(m.cursor)? != '\u{5b4}'
                                         {
@@ -318,37 +320,32 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                                         break 'lab3_6;
                                     }
                                     m.slice_from("ױ")?;
-                                } else {
-                                    if among_var == 3 {
-                                        'lab4_9: {
-                                            if m.cursor == m.limit
-                                                || m.char_at(m.cursor)? != '\u{5b4}'
-                                            {
-                                                break 'lab4_9;
-                                            }
-                                            m.cursor += 1;
-                                            break 'lab3_6;
+                                }
+                                3 => {
+                                    'lab4_9: {
+                                        if m.cursor == m.limit || m.char_at(m.cursor)? != '\u{5b4}'
+                                        {
+                                            break 'lab4_9;
                                         }
-                                        m.slice_from("ײ")?;
-                                    } else {
-                                        if among_var == 4 {
-                                            m.slice_from("כ")?;
-                                        } else {
-                                            if among_var == 5 {
-                                                m.slice_from("מ")?;
-                                            } else {
-                                                if among_var == 6 {
-                                                    m.slice_from("נ")?;
-                                                } else {
-                                                    if among_var == 7 {
-                                                        m.slice_from("פ")?;
-                                                    } else {
-                                                        m.slice_from("צ")?;
-                                                    }
-                                                }
-                                            }
-                                        }
+                                        m.cursor += 1;
+                                        break 'lab3_6;
                                     }
+                                    m.slice_from("ײ")?;
+                                }
+                                4 => {
+                                    m.slice_from("כ")?;
+                                }
+                                5 => {
+                                    m.slice_from("מ")?;
+                                }
+                                6 => {
+                                    m.slice_from("נ")?;
+                                }
+                                7 => {
+                                    m.slice_from("פ")?;
+                                }
+                                _ => {
+                                    m.slice_from("צ")?;
                                 }
                             }
                             m.cursor = v_3;
@@ -552,218 +549,180 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 break 'lab1_33;
             }
             m.bra = m.cursor;
-            if among_var == 1 {
-                if I_p1 > m.cursor {
-                    break 'lab1_33;
+            match among_var {
+                1 => {
+                    if I_p1 > m.cursor {
+                        break 'lab1_33;
+                    }
+                    m.slice_from("")?;
                 }
-                m.slice_from("")?;
-            } else {
-                if among_var == 2 {
+                2 => {
                     if I_p1 > m.cursor {
                         break 'lab1_33;
                     }
                     m.slice_from("יע")?;
-                } else {
-                    if among_var == 3 {
-                        if I_p1 > m.cursor {
-                            break 'lab1_33;
+                }
+                3 => {
+                    if I_p1 > m.cursor {
+                        break 'lab1_33;
+                    }
+                    m.slice_from("")?;
+                    m.ket = m.cursor;
+                    among_var = m.find_among_b(A_3)?;
+                    if among_var == 0 {
+                        break 'lab1_33;
+                    }
+                    m.bra = m.cursor;
+                    m.slice_from(pick(AS_3, among_var - 1)?)?;
+                }
+                4 => {
+                    'repeat34: {
+                        v_18 = m.limit - m.cursor;
+                        'lab2_35: {
+                            if I_p1 > m.cursor {
+                                break 'lab2_35;
+                            }
+                            m.slice_from("")?;
+                            break 'repeat34;
                         }
-                        m.slice_from("")?;
-                        m.ket = m.cursor;
-                        among_var = m.find_among_b(A_3)?;
-                        if among_var == 0 {
-                            break 'lab1_33;
-                        }
-                        m.bra = m.cursor;
-                        m.slice_from(pick(AS_3, among_var - 1)?)?;
-                    } else {
-                        if among_var == 4 {
-                            'repeat34: {
-                                v_18 = m.limit - m.cursor;
-                                'lab2_35: {
-                                    if I_p1 > m.cursor {
-                                        break 'lab2_35;
-                                    }
-                                    m.slice_from("")?;
-                                    break 'repeat34;
-                                }
-                                m.cursor = m.limit - v_18;
-                                m.slice_from("ט")?;
-                            }
-                            m.ket = m.cursor;
-                            if !m.eq_s_b("בראכ")? {
-                                break 'lab1_33;
-                            }
-                            v_19 = m.limit - m.cursor;
-                            'lab2_36: {
-                                if !m.eq_s_b("גע")? {
-                                    m.cursor = m.limit - v_19;
-                                    break 'lab2_36;
-                                }
-                            }
-                            m.bra = m.cursor;
-                            m.slice_from("ברענג")?;
-                        } else {
-                            if among_var == 5 {
-                                m.slice_from("גײ")?;
-                            } else {
-                                if among_var == 6 {
-                                    m.slice_from("נעמ")?;
-                                } else {
-                                    if among_var == 7 {
-                                        m.slice_from("שרײב")?;
-                                    } else {
-                                        if among_var == 8 {
-                                            m.slice_from("מײד")?;
-                                        } else {
-                                            if among_var == 9 {
-                                                m.slice_from("בײט")?;
-                                            } else {
-                                                if among_var == 10 {
-                                                    m.slice_from("בײס")?;
-                                                } else {
-                                                    if among_var == 11 {
-                                                        m.slice_from("װײז")?;
-                                                    } else {
-                                                        if among_var == 12 {
-                                                            m.slice_from("טרײב")?;
-                                                        } else {
-                                                            if among_var == 13 {
-                                                                m.slice_from("לײט")?;
-                                                            } else {
-                                                                if among_var == 14 {
-                                                                    m.slice_from("קלײב")?;
-                                                                } else {
-                                                                    if among_var == 15 {
-                                                                        m.slice_from("רײב")?;
-                                                                    } else {
-                                                                        if among_var == 16 {
-                                                                            m.slice_from("רײס")?;
-                                                                        } else {
-                                                                            if among_var == 17 {
-                                                                                m.slice_from(
-                                                                                    "שװײג",
-                                                                                )?;
-                                                                            } else {
-                                                                                if among_var == 18 {
-                                                                                    m.slice_from(
-                                                                                        "שמײס",
-                                                                                    )?;
-                                                                                } else {
-                                                                                    if among_var
-                                                                                        == 19
-                                                                                    {
-                                                                                        m.slice_from("שנײד")?;
-                                                                                    } else {
-                                                                                        if among_var
-                                                                                            == 20
-                                                                                        {
-                                                                                            m.slice_from("בינד")?;
-                                                                                        } else {
-                                                                                            if among_var == 21 {
-m.slice_from("װיטש")?;
-} else {
-if among_var == 22 {
-m.slice_from("זינג")?;
-} else {
-if among_var == 23 {
-m.slice_from("טרינק")?;
-} else {
-if among_var == 24 {
-m.slice_from("צװינג")?;
-} else {
-if among_var == 25 {
-m.slice_from("שלינג")?;
-} else {
-if among_var == 26 {
-m.slice_from("בײג")?;
-} else {
-if among_var == 27 {
-m.slice_from("הײב")?;
-} else {
-if among_var == 28 {
-m.slice_from("פארליר")?;
-} else {
-if among_var == 29 {
-m.slice_from("שטײ")?;
-} else {
-if among_var == 30 {
-m.slice_from("שװער")?;
-} else {
-if among_var == 31 {
-m.slice_from("ברענג")?;
-} else {
-if among_var == 32 {
-if I_p1 > m.cursor {
-break 'lab1_33;
-}
-m.slice_from("ה")?;
-} else {
-if among_var == 33 {
-'repeat37: {
-v_20 = m.limit - m.cursor;
-'lab2_38: {
-'repeat39: {
-'lab3_40: {
-if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'ג' {
-break 'lab3_40;
-}
-m.cursor -= 1;
-break 'repeat39;
-}
-if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'ש' {
-break 'lab2_38;
-}
-m.cursor -= 1;
-}
-v_21 = m.limit - m.cursor;
-'lab3_41: {
-if I_p1 > m.cursor + 3 {
-m.cursor = m.limit - v_21;
-break 'lab3_41;
-}
-m.slice_from("יס")?;
-}
-break 'repeat37;
-}
-m.cursor = m.limit - v_20;
-if I_p1 > m.cursor {
-break 'lab1_33;
-}
-m.slice_from("")?;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-                                                                                        }
-                                                                                    }
-                                                                                }
-                                                                            }
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                        m.cursor = m.limit - v_18;
+                        m.slice_from("ט")?;
+                    }
+                    m.ket = m.cursor;
+                    if !m.eq_s_b("בראכ")? {
+                        break 'lab1_33;
+                    }
+                    v_19 = m.limit - m.cursor;
+                    'lab2_36: {
+                        if !m.eq_s_b("גע")? {
+                            m.cursor = m.limit - v_19;
+                            break 'lab2_36;
                         }
                     }
+                    m.bra = m.cursor;
+                    m.slice_from("ברענג")?;
                 }
+                5 => {
+                    m.slice_from("גײ")?;
+                }
+                6 => {
+                    m.slice_from("נעמ")?;
+                }
+                7 => {
+                    m.slice_from("שרײב")?;
+                }
+                8 => {
+                    m.slice_from("מײד")?;
+                }
+                9 => {
+                    m.slice_from("בײט")?;
+                }
+                10 => {
+                    m.slice_from("בײס")?;
+                }
+                11 => {
+                    m.slice_from("װײז")?;
+                }
+                12 => {
+                    m.slice_from("טרײב")?;
+                }
+                13 => {
+                    m.slice_from("לײט")?;
+                }
+                14 => {
+                    m.slice_from("קלײב")?;
+                }
+                15 => {
+                    m.slice_from("רײב")?;
+                }
+                16 => {
+                    m.slice_from("רײס")?;
+                }
+                17 => {
+                    m.slice_from("שװײג")?;
+                }
+                18 => {
+                    m.slice_from("שמײס")?;
+                }
+                19 => {
+                    m.slice_from("שנײד")?;
+                }
+                20 => {
+                    m.slice_from("בינד")?;
+                }
+                21 => {
+                    m.slice_from("װיטש")?;
+                }
+                22 => {
+                    m.slice_from("זינג")?;
+                }
+                23 => {
+                    m.slice_from("טרינק")?;
+                }
+                24 => {
+                    m.slice_from("צװינג")?;
+                }
+                25 => {
+                    m.slice_from("שלינג")?;
+                }
+                26 => {
+                    m.slice_from("בײג")?;
+                }
+                27 => {
+                    m.slice_from("הײב")?;
+                }
+                28 => {
+                    m.slice_from("פארליר")?;
+                }
+                29 => {
+                    m.slice_from("שטײ")?;
+                }
+                30 => {
+                    m.slice_from("שװער")?;
+                }
+                31 => {
+                    m.slice_from("ברענג")?;
+                }
+                32 => {
+                    if I_p1 > m.cursor {
+                        break 'lab1_33;
+                    }
+                    m.slice_from("ה")?;
+                }
+                33 => 'repeat37: {
+                    v_20 = m.limit - m.cursor;
+                    'lab2_38: {
+                        'repeat39: {
+                            'lab3_40: {
+                                if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'ג'
+                                {
+                                    break 'lab3_40;
+                                }
+                                m.cursor -= 1;
+                                break 'repeat39;
+                            }
+                            if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'ש' {
+                                break 'lab2_38;
+                            }
+                            m.cursor -= 1;
+                        }
+                        v_21 = m.limit - m.cursor;
+                        'lab3_41: {
+                            if I_p1 > m.cursor + 3 {
+                                m.cursor = m.limit - v_21;
+                                break 'lab3_41;
+                            }
+                            m.slice_from("יס")?;
+                        }
+                        break 'repeat37;
+                    }
+                    m.cursor = m.limit - v_20;
+                    if I_p1 > m.cursor {
+                        break 'lab1_33;
+                    }
+                    m.slice_from("")?;
+                }
+                _ => {}
             }
         }
         m.cursor = m.limit - v_17;

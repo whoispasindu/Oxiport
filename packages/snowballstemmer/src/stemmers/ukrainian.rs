@@ -1218,105 +1218,90 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 break 'lab0_5;
             }
             m.bra = m.cursor;
-            if among_var == 1 {
-                m.slice_from("ход")?;
-            } else {
-                if among_var == 2 {
+            match among_var {
+                1 => {
+                    m.slice_from("ход")?;
+                }
+                2 => {
                     m.slice_from("бор")?;
-                } else {
-                    if among_var == 3 {
-                        m.slice_from("рост")?;
-                    } else {
-                        if among_var == 4 {
-                            m.slice_from("ноч")?;
-                        } else {
-                            if among_var == 5 {
-                                if m.cursor > m.limit_backward {
-                                    break 'lab0_5;
-                                }
-                                m.slice_from("дом")?;
-                            } else {
-                                if among_var == 6 {
-                                    if m.cursor > m.limit_backward {
-                                        break 'lab0_5;
-                                    }
-                                    m.slice_from("стол")?;
-                                } else {
-                                    if among_var == 7 {
-                                        if m.cursor > m.limit_backward {
-                                            break 'lab0_5;
-                                        }
-                                        m.slice_from("печ")?;
-                                    } else {
-                                        if among_var == 8 {
-                                            if m.cursor > m.limit_backward {
-                                                break 'lab0_5;
-                                            }
-                                            m.slice_from("сол")?;
-                                        } else {
-                                            if among_var == 9 {
-                                                if m.cursor > m.limit_backward {
-                                                    break 'lab0_5;
-                                                }
-                                                m.slice_from("кон")?;
-                                            } else {
-                                                if among_var == 10 {
-                                                    if m.cursor > m.limit_backward {
-                                                        break 'lab0_5;
-                                                    }
-                                                    m.slice_from("гост")?;
-                                                } else {
-                                                    if among_var == 11 {
-                                                        if m.cursor > m.limit_backward {
-                                                            break 'lab0_5;
-                                                        }
-                                                        m.slice_from("плод")?;
-                                                    } else {
-                                                        if among_var == 12 {
-                                                            if m.cursor > m.limit_backward {
-                                                                break 'lab0_5;
-                                                            }
-                                                            m.slice_from("род")?;
-                                                        } else {
-                                                            if among_var == 13 {
-                                                                if m.cursor > m.limit_backward {
-                                                                    break 'lab0_5;
-                                                                }
-                                                                m.slice_from("бок")?;
-                                                            } else {
-                                                                if among_var == 14 {
-                                                                    if m.cursor > m.limit_backward {
-                                                                        break 'lab0_5;
-                                                                    }
-                                                                    m.slice_from("кот")?;
-                                                                } else {
-                                                                    if among_var == 15 {
-                                                                        if m.cursor
-                                                                            > m.limit_backward
-                                                                        {
-                                                                            break 'lab0_5;
-                                                                        }
-                                                                        m.slice_from("рог")?;
-                                                                    } else {
-                                                                        if m.cursor
-                                                                            > m.limit_backward
-                                                                        {
-                                                                            break 'lab0_5;
-                                                                        }
-                                                                        m.slice_from("сок")?;
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                }
+                3 => {
+                    m.slice_from("рост")?;
+                }
+                4 => {
+                    m.slice_from("ноч")?;
+                }
+                5 => {
+                    if m.cursor > m.limit_backward {
+                        break 'lab0_5;
                     }
+                    m.slice_from("дом")?;
+                }
+                6 => {
+                    if m.cursor > m.limit_backward {
+                        break 'lab0_5;
+                    }
+                    m.slice_from("стол")?;
+                }
+                7 => {
+                    if m.cursor > m.limit_backward {
+                        break 'lab0_5;
+                    }
+                    m.slice_from("печ")?;
+                }
+                8 => {
+                    if m.cursor > m.limit_backward {
+                        break 'lab0_5;
+                    }
+                    m.slice_from("сол")?;
+                }
+                9 => {
+                    if m.cursor > m.limit_backward {
+                        break 'lab0_5;
+                    }
+                    m.slice_from("кон")?;
+                }
+                10 => {
+                    if m.cursor > m.limit_backward {
+                        break 'lab0_5;
+                    }
+                    m.slice_from("гост")?;
+                }
+                11 => {
+                    if m.cursor > m.limit_backward {
+                        break 'lab0_5;
+                    }
+                    m.slice_from("плод")?;
+                }
+                12 => {
+                    if m.cursor > m.limit_backward {
+                        break 'lab0_5;
+                    }
+                    m.slice_from("род")?;
+                }
+                13 => {
+                    if m.cursor > m.limit_backward {
+                        break 'lab0_5;
+                    }
+                    m.slice_from("бок")?;
+                }
+                14 => {
+                    if m.cursor > m.limit_backward {
+                        break 'lab0_5;
+                    }
+                    m.slice_from("кот")?;
+                }
+                15 => {
+                    if m.cursor > m.limit_backward {
+                        break 'lab0_5;
+                    }
+                    m.slice_from("рог")?;
+                }
+                _ => {
+                    if m.cursor > m.limit_backward {
+                        break 'lab0_5;
+                    }
+                    m.slice_from("сок")?;
                 }
             }
             m.cursor = m.limit_backward;
@@ -1662,38 +1647,40 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                         break 'lab1_49;
                     }
                     m.bra = m.cursor;
-                    if among_var == 1 {
-                        'repeat50: {
-                            'lab2_51: {
-                                if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'а'
+                    match among_var {
+                        1 => {
+                            'repeat50: {
+                                'lab2_51: {
+                                    if m.cursor <= m.limit_backward
+                                        || m.char_at(m.cursor - 1)? != 'а'
+                                    {
+                                        break 'lab2_51;
+                                    }
+                                    m.cursor -= 1;
+                                    break 'repeat50;
+                                }
+                                if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'я'
                                 {
-                                    break 'lab2_51;
+                                    break 'lab1_49;
                                 }
                                 m.cursor -= 1;
-                                break 'repeat50;
                             }
-                            if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'я' {
-                                break 'lab1_49;
-                            }
-                            m.cursor -= 1;
-                        }
-                        m.slice_from("")?;
-                    } else {
-                        if among_var == 2 {
                             m.slice_from("")?;
-                        } else {
-                            if among_var == 3 {
-                                B_found_verb = true;
-                                m.slice_from("")?;
-                            } else {
-                                if among_var == 4 {
-                                    B_found_verb = true;
-                                    m.slice_from("ув")?;
-                                } else {
-                                    B_found_verb = true;
-                                    m.slice_from("юв")?;
-                                }
-                            }
+                        }
+                        2 => {
+                            m.slice_from("")?;
+                        }
+                        3 => {
+                            B_found_verb = true;
+                            m.slice_from("")?;
+                        }
+                        4 => {
+                            B_found_verb = true;
+                            m.slice_from("ув")?;
+                        }
+                        _ => {
+                            B_found_verb = true;
+                            m.slice_from("юв")?;
                         }
                     }
                     break 'repeat48;
@@ -1875,11 +1862,12 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                                     break 'lab1_69;
                                 }
                                 m.bra = m.cursor;
-                                if among_var == 1 {
-                                    B_found_ia = true;
-                                    m.slice_from("")?;
-                                } else {
-                                    if among_var == 2 {
+                                match among_var {
+                                    1 => {
+                                        B_found_ia = true;
+                                        m.slice_from("")?;
+                                    }
+                                    2 => {
                                         B_found_ia = true;
                                         'repeat72: {
                                             v_26 = m.limit - m.cursor;
@@ -1958,141 +1946,123 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                                             m.cursor = m.limit - v_26;
                                             m.slice_from("е")?;
                                         }
-                                    } else {
-                                        if among_var == 3 {
-                                            m.slice_from("")?;
-                                        } else {
-                                            if among_var == 4 {
-                                                'lab2_82: {
-                                                    if !m.in_grouping_b(&G_V)? {
-                                                        break 'lab2_82;
+                                    }
+                                    3 => {
+                                        m.slice_from("")?;
+                                    }
+                                    4 => {
+                                        'lab2_82: {
+                                            if !m.in_grouping_b(&G_V)? {
+                                                break 'lab2_82;
+                                            }
+                                            break 'lab1_69;
+                                        }
+                                        B_found_ia = true;
+                                        m.slice_from("")?;
+                                    }
+                                    5 => {
+                                        v_27 = m.limit - m.cursor;
+                                        'lab2_83: {
+                                            'repeat84: {
+                                                'lab3_85: {
+                                                    if m.cursor <= m.limit_backward
+                                                        || m.char_at(m.cursor - 1)? != 'с'
+                                                    {
+                                                        break 'lab3_85;
                                                     }
-                                                    break 'lab1_69;
+                                                    m.cursor -= 1;
+                                                    break 'repeat84;
                                                 }
-                                                B_found_ia = true;
-                                                m.slice_from("")?;
-                                            } else {
-                                                if among_var == 5 {
-                                                    v_27 = m.limit - m.cursor;
-                                                    'lab2_83: {
-                                                        'repeat84: {
-                                                            'lab3_85: {
-                                                                if m.cursor <= m.limit_backward
-                                                                    || m.char_at(m.cursor - 1)?
-                                                                        != 'с'
-                                                                {
-                                                                    break 'lab3_85;
-                                                                }
-                                                                m.cursor -= 1;
-                                                                break 'repeat84;
-                                                            }
-                                                            'lab3_86: {
-                                                                if m.cursor <= m.limit_backward
-                                                                    || m.char_at(m.cursor - 1)?
-                                                                        != 'ц'
-                                                                {
-                                                                    break 'lab3_86;
-                                                                }
-                                                                m.cursor -= 1;
-                                                                break 'repeat84;
-                                                            }
-                                                            if m.cursor <= m.limit_backward
-                                                                || m.char_at(m.cursor - 1)? != '\''
-                                                            {
-                                                                break 'lab2_83;
-                                                            }
-                                                            m.cursor -= 1;
-                                                        }
-                                                        break 'lab1_69;
+                                                'lab3_86: {
+                                                    if m.cursor <= m.limit_backward
+                                                        || m.char_at(m.cursor - 1)? != 'ц'
+                                                    {
+                                                        break 'lab3_86;
                                                     }
-                                                    m.cursor = m.limit - v_27;
-                                                    B_found_ia = true;
-                                                    m.slice_from("")?;
-                                                } else {
-                                                    if among_var == 6 {
-                                                        m.slice_from("ув")?;
-                                                    } else {
-                                                        if among_var == 7 {
-                                                            m.slice_from("юв")?;
-                                                        } else {
-                                                            if among_var == 8 {
-                                                                'lab2_87: {
-                                                                    if m.cursor <= m.limit_backward
-                                                                        || m.char_at(m.cursor - 1)?
-                                                                            != 'о'
-                                                                    {
-                                                                        break 'lab2_87;
-                                                                    }
-                                                                    m.cursor -= 1;
-                                                                    break 'lab1_69;
-                                                                }
-                                                                'repeat88: {
-                                                                    'lab2_89: {
-                                                                        if m.cursor
-                                                                            > m.limit_backward
-                                                                        {
-                                                                            break 'lab2_89;
-                                                                        }
-                                                                        break 'repeat88;
-                                                                    }
-                                                                    if !m.in_grouping_b(&G_V)? {
-                                                                        break 'lab1_69;
-                                                                    }
-                                                                }
-                                                                m.slice_from("")?;
-                                                            } else {
-                                                                if among_var == 9 {
-                                                                    v_28 = m.limit - m.cursor;
-                                                                    'lab2_90: {
-                                                                        'repeat91: {
-                                                                            'lab3_92: {
-                                                                                if !m
-                                                                                    .eq_s_b("ств")?
-                                                                                {
-                                                                                    break 'lab3_92;
-                                                                                }
-                                                                                break 'repeat91;
-                                                                            }
-                                                                            if !m.eq_s_b("цтв")?
-                                                                            {
-                                                                                break 'lab2_90;
-                                                                            }
-                                                                        }
-                                                                        break 'lab1_69;
-                                                                    }
-                                                                    m.cursor = m.limit - v_28;
-                                                                    m.slice_from("")?;
-                                                                } else {
-                                                                    if among_var == 10 {
-                                                                        if B_found_la_noun {
-                                                                            break 'lab1_69;
-                                                                        }
-                                                                        m.slice_from("")?;
-                                                                    } else {
-                                                                        if among_var == 11 {
-                                                                            'lab2_93: {
-                                                                                if !m
-                                                                                    .eq_s_b("іст")?
-                                                                                {
-                                                                                    break 'lab2_93;
-                                                                                }
-                                                                                break 'lab1_69;
-                                                                            }
-                                                                            m.slice_from("")?;
-                                                                        } else {
-                                                                            if B_found_ty_noun {
-                                                                                break 'lab1_69;
-                                                                            }
-                                                                            m.slice_from("")?;
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
+                                                    m.cursor -= 1;
+                                                    break 'repeat84;
                                                 }
+                                                if m.cursor <= m.limit_backward
+                                                    || m.char_at(m.cursor - 1)? != '\''
+                                                {
+                                                    break 'lab2_83;
+                                                }
+                                                m.cursor -= 1;
+                                            }
+                                            break 'lab1_69;
+                                        }
+                                        m.cursor = m.limit - v_27;
+                                        B_found_ia = true;
+                                        m.slice_from("")?;
+                                    }
+                                    6 => {
+                                        m.slice_from("ув")?;
+                                    }
+                                    7 => {
+                                        m.slice_from("юв")?;
+                                    }
+                                    8 => {
+                                        'lab2_87: {
+                                            if m.cursor <= m.limit_backward
+                                                || m.char_at(m.cursor - 1)? != 'о'
+                                            {
+                                                break 'lab2_87;
+                                            }
+                                            m.cursor -= 1;
+                                            break 'lab1_69;
+                                        }
+                                        'repeat88: {
+                                            'lab2_89: {
+                                                if m.cursor > m.limit_backward {
+                                                    break 'lab2_89;
+                                                }
+                                                break 'repeat88;
+                                            }
+                                            if !m.in_grouping_b(&G_V)? {
+                                                break 'lab1_69;
                                             }
                                         }
+                                        m.slice_from("")?;
+                                    }
+                                    9 => {
+                                        v_28 = m.limit - m.cursor;
+                                        'lab2_90: {
+                                            'repeat91: {
+                                                'lab3_92: {
+                                                    if !m.eq_s_b("ств")? {
+                                                        break 'lab3_92;
+                                                    }
+                                                    break 'repeat91;
+                                                }
+                                                if !m.eq_s_b("цтв")? {
+                                                    break 'lab2_90;
+                                                }
+                                            }
+                                            break 'lab1_69;
+                                        }
+                                        m.cursor = m.limit - v_28;
+                                        m.slice_from("")?;
+                                    }
+                                    10 => {
+                                        if B_found_la_noun {
+                                            break 'lab1_69;
+                                        }
+                                        m.slice_from("")?;
+                                    }
+                                    11 => {
+                                        'lab2_93: {
+                                            if !m.eq_s_b("іст")? {
+                                                break 'lab2_93;
+                                            }
+                                            break 'lab1_69;
+                                        }
+                                        m.slice_from("")?;
+                                    }
+                                    _ => {
+                                        if B_found_ty_noun {
+                                            break 'lab1_69;
+                                        }
+                                        m.slice_from("")?;
                                     }
                                 }
                             }
@@ -2183,59 +2153,56 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
             }
             m.bra = m.cursor;
             m.limit_backward = v_35;
-            if among_var == 1 {
-                m.slice_from("")?;
-            } else {
-                if among_var == 2 {
-                    'repeat100: {
-                        v_36 = m.limit - m.cursor;
-                        'lab1_101: {
-                            if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'в' {
-                                break 'lab1_101;
-                            }
-                            m.cursor -= 1;
-                            m.slice_from("")?;
-                            break 'repeat100;
+            match among_var {
+                1 => {
+                    m.slice_from("")?;
+                }
+                2 => 'repeat100: {
+                    v_36 = m.limit - m.cursor;
+                    'lab1_101: {
+                        if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'в' {
+                            break 'lab1_101;
                         }
-                        m.cursor = m.limit - v_36;
-                        m.slice_from("ел")?;
+                        m.cursor -= 1;
+                        m.slice_from("")?;
+                        break 'repeat100;
                     }
-                } else {
-                    if among_var == 3 {
-                        'repeat102: {
-                            v_37 = m.limit - m.cursor;
-                            'lab1_103: {
-                                'repeat104: {
-                                    'lab2_105: {
-                                        if !m.eq_s_b("ув")? {
-                                            break 'lab2_105;
-                                        }
-                                        break 'repeat104;
-                                    }
-                                    if !m.eq_s_b("юв")? {
-                                        break 'lab1_103;
-                                    }
-                                }
-                                m.slice_from("")?;
-                                break 'repeat102;
-                            }
-                            m.cursor = m.limit - v_37;
-                            m.slice_from("ал")?;
-                        }
-                    } else {
-                        'repeat106: {
-                            'lab1_107: {
+                    m.cursor = m.limit - v_36;
+                    m.slice_from("ел")?;
+                }
+                3 => 'repeat102: {
+                    v_37 = m.limit - m.cursor;
+                    'lab1_103: {
+                        'repeat104: {
+                            'lab2_105: {
                                 if !m.eq_s_b("ув")? {
-                                    break 'lab1_107;
+                                    break 'lab2_105;
                                 }
-                                break 'repeat106;
+                                break 'repeat104;
                             }
                             if !m.eq_s_b("юв")? {
-                                break 'lab0_99;
+                                break 'lab1_103;
                             }
                         }
                         m.slice_from("")?;
+                        break 'repeat102;
                     }
+                    m.cursor = m.limit - v_37;
+                    m.slice_from("ал")?;
+                }
+                _ => {
+                    'repeat106: {
+                        'lab1_107: {
+                            if !m.eq_s_b("ув")? {
+                                break 'lab1_107;
+                            }
+                            break 'repeat106;
+                        }
+                        if !m.eq_s_b("юв")? {
+                            break 'lab0_99;
+                        }
+                    }
+                    m.slice_from("")?;
                 }
             }
         }
@@ -2248,24 +2215,25 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 break 'lab0_108;
             }
             m.bra = m.cursor;
-            if among_var == 1 {
-                if B_found_verb {
-                    break 'lab0_108;
+            match among_var {
+                1 => {
+                    if B_found_verb {
+                        break 'lab0_108;
+                    }
+                    m.slice_from("")?;
+                    m.ket = m.cursor;
+                    if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'н' {
+                        break 'lab0_108;
+                    }
+                    m.cursor -= 1;
+                    m.bra = m.cursor;
+                    if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'н' {
+                        break 'lab0_108;
+                    }
+                    m.cursor -= 1;
+                    m.slice_from("")?;
                 }
-                m.slice_from("")?;
-                m.ket = m.cursor;
-                if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'н' {
-                    break 'lab0_108;
-                }
-                m.cursor -= 1;
-                m.bra = m.cursor;
-                if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'н' {
-                    break 'lab0_108;
-                }
-                m.cursor -= 1;
-                m.slice_from("")?;
-            } else {
-                if among_var == 2 {
+                2 => {
                     'repeat109: {
                         'lab1_110: {
                             if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'б' {
@@ -2294,16 +2262,16 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                         m.cursor -= 1;
                     }
                     m.slice_from("")?;
-                } else {
-                    if among_var == 3 {
-                        if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'н' {
-                            break 'lab0_108;
-                        }
-                        m.cursor -= 1;
-                        m.slice_from("")?;
-                    } else {
-                        m.slice_from("")?;
+                }
+                3 => {
+                    if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'н' {
+                        break 'lab0_108;
                     }
+                    m.cursor -= 1;
+                    m.slice_from("")?;
+                }
+                _ => {
+                    m.slice_from("")?;
                 }
             }
         }

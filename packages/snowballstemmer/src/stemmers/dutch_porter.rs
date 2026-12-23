@@ -159,28 +159,27 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 m.bra = m.cursor;
                 among_var = m.find_among(A_0)?;
                 m.ket = m.cursor;
-                if among_var == 1 {
-                    m.slice_from("a")?;
-                } else {
-                    if among_var == 2 {
+                match among_var {
+                    1 => {
+                        m.slice_from("a")?;
+                    }
+                    2 => {
                         m.slice_from("e")?;
-                    } else {
-                        if among_var == 3 {
-                            m.slice_from("i")?;
-                        } else {
-                            if among_var == 4 {
-                                m.slice_from("o")?;
-                            } else {
-                                if among_var == 5 {
-                                    m.slice_from("u")?;
-                                } else {
-                                    if m.cursor >= m.limit {
-                                        break 'lab1_4;
-                                    }
-                                    m.cursor += 1;
-                                }
-                            }
+                    }
+                    3 => {
+                        m.slice_from("i")?;
+                    }
+                    4 => {
+                        m.slice_from("o")?;
+                    }
+                    5 => {
+                        m.slice_from("u")?;
+                    }
+                    _ => {
+                        if m.cursor >= m.limit {
+                            break 'lab1_4;
                         }
+                        m.cursor += 1;
                     }
                 }
                 continue 'repeat3;
@@ -293,17 +292,19 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 break 'lab1_15;
             }
             m.bra = m.cursor;
-            if among_var == 1 {
-                if m.var(0) > m.cursor {
-                    break 'lab1_15;
+            match among_var {
+                1 => {
+                    if m.var(0) > m.cursor {
+                        break 'lab1_15;
+                    }
+                    m.slice_from("heid")?;
                 }
-                m.slice_from("heid")?;
-            } else {
-                if among_var == 2 {
+                2 => {
                     if !r_en_ending(m)? {
                         break 'lab1_15;
                     }
-                } else {
+                }
+                _ => {
                     if m.var(0) > m.cursor {
                         break 'lab1_15;
                     }
@@ -354,39 +355,40 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 break 'lab1_18;
             }
             m.bra = m.cursor;
-            if among_var == 1 {
-                if I_p2 > m.cursor {
-                    break 'lab1_18;
-                }
-                m.slice_from("")?;
-                'repeat19: {
-                    v_15 = m.limit - m.cursor;
-                    'lab2_20: {
-                        m.ket = m.cursor;
-                        if !m.eq_s_b("ig")? {
-                            break 'lab2_20;
-                        }
-                        m.bra = m.cursor;
-                        if I_p2 > m.cursor {
-                            break 'lab2_20;
-                        }
-                        'lab3_21: {
-                            if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'e' {
-                                break 'lab3_21;
-                            }
-                            m.cursor -= 1;
-                            break 'lab2_20;
-                        }
-                        m.slice_from("")?;
-                        break 'repeat19;
-                    }
-                    m.cursor = m.limit - v_15;
-                    if !r_undouble(m)? {
+            match among_var {
+                1 => {
+                    if I_p2 > m.cursor {
                         break 'lab1_18;
                     }
+                    m.slice_from("")?;
+                    'repeat19: {
+                        v_15 = m.limit - m.cursor;
+                        'lab2_20: {
+                            m.ket = m.cursor;
+                            if !m.eq_s_b("ig")? {
+                                break 'lab2_20;
+                            }
+                            m.bra = m.cursor;
+                            if I_p2 > m.cursor {
+                                break 'lab2_20;
+                            }
+                            'lab3_21: {
+                                if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'e' {
+                                    break 'lab3_21;
+                                }
+                                m.cursor -= 1;
+                                break 'lab2_20;
+                            }
+                            m.slice_from("")?;
+                            break 'repeat19;
+                        }
+                        m.cursor = m.limit - v_15;
+                        if !r_undouble(m)? {
+                            break 'lab1_18;
+                        }
+                    }
                 }
-            } else {
-                if among_var == 2 {
+                2 => {
                     if I_p2 > m.cursor {
                         break 'lab1_18;
                     }
@@ -398,31 +400,30 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                         break 'lab1_18;
                     }
                     m.slice_from("")?;
-                } else {
-                    if among_var == 3 {
-                        if I_p2 > m.cursor {
-                            break 'lab1_18;
-                        }
-                        m.slice_from("")?;
-                        if !r_e_ending(m)? {
-                            break 'lab1_18;
-                        }
-                    } else {
-                        if among_var == 4 {
-                            if I_p2 > m.cursor {
-                                break 'lab1_18;
-                            }
-                            m.slice_from("")?;
-                        } else {
-                            if I_p2 > m.cursor {
-                                break 'lab1_18;
-                            }
-                            if !(m.var(1) != 0) {
-                                break 'lab1_18;
-                            }
-                            m.slice_from("")?;
-                        }
+                }
+                3 => {
+                    if I_p2 > m.cursor {
+                        break 'lab1_18;
                     }
+                    m.slice_from("")?;
+                    if !r_e_ending(m)? {
+                        break 'lab1_18;
+                    }
+                }
+                4 => {
+                    if I_p2 > m.cursor {
+                        break 'lab1_18;
+                    }
+                    m.slice_from("")?;
+                }
+                _ => {
+                    if I_p2 > m.cursor {
+                        break 'lab1_18;
+                    }
+                    if !(m.var(1) != 0) {
+                        break 'lab1_18;
+                    }
+                    m.slice_from("")?;
                 }
             }
         }
@@ -459,12 +460,14 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 m.bra = m.cursor;
                 among_var = m.find_among(A_1)?;
                 m.ket = m.cursor;
-                if among_var == 1 {
-                    m.slice_from("y")?;
-                } else {
-                    if among_var == 2 {
+                match among_var {
+                    1 => {
+                        m.slice_from("y")?;
+                    }
+                    2 => {
                         m.slice_from("i")?;
-                    } else {
+                    }
+                    _ => {
                         if m.cursor >= m.limit {
                             break 'lab1_26;
                         }

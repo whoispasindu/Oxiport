@@ -222,42 +222,40 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 break 'lab0_3;
             }
             m.bra = m.cursor;
-            if among_var == 1 {
-                m.slice_from("")?;
-            } else {
-                if among_var == 2 {
+            match among_var {
+                1 => {
+                    m.slice_from("")?;
+                }
+                2 => {
                     m.slice_from("s")?;
-                } else {
-                    if among_var == 3 {
-                        'repeat5: {
-                            v_6 = m.limit - m.cursor;
-                            'lab1_6: {
-                                if m.var(0) > m.cursor {
-                                    break 'lab1_6;
-                                }
-                                m.slice_from("")?;
-                                break 'repeat5;
-                            }
-                            m.cursor = m.limit - v_6;
-                            m.slice_from("s")?;
+                }
+                3 => 'repeat5: {
+                    v_6 = m.limit - m.cursor;
+                    'lab1_6: {
+                        if m.var(0) > m.cursor {
+                            break 'lab1_6;
                         }
-                    } else {
-                        if among_var == 4 {
-                            m.slice_from("ł")?;
-                        } else {
-                            m.slice_from("")?;
-                            v_7 = m.limit - m.cursor;
-                            'lab1_7: {
-                                m.ket = m.cursor;
-                                among_var = m.find_among_b(A_1)?;
-                                if among_var == 0 {
-                                    m.cursor = m.limit - v_7;
-                                    break 'lab1_7;
-                                }
-                                m.bra = m.cursor;
-                                m.slice_from(pick(AS_1, among_var - 1)?)?;
-                            }
+                        m.slice_from("")?;
+                        break 'repeat5;
+                    }
+                    m.cursor = m.limit - v_6;
+                    m.slice_from("s")?;
+                }
+                4 => {
+                    m.slice_from("ł")?;
+                }
+                _ => {
+                    m.slice_from("")?;
+                    v_7 = m.limit - m.cursor;
+                    'lab1_7: {
+                        m.ket = m.cursor;
+                        among_var = m.find_among_b(A_1)?;
+                        if among_var == 0 {
+                            m.cursor = m.limit - v_7;
+                            break 'lab1_7;
                         }
+                        m.bra = m.cursor;
+                        m.slice_from(pick(AS_1, among_var - 1)?)?;
                     }
                 }
             }

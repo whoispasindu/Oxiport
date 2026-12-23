@@ -319,20 +319,21 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                         m.bra = m.cursor;
                         among_var = m.find_among(A_0)?;
                         m.ket = m.cursor;
-                        if among_var == 1 {
-                            m.slice_from("ae")?;
-                        } else {
-                            if among_var == 2 {
+                        match among_var {
+                            1 => {
+                                m.slice_from("ae")?;
+                            }
+                            2 => {
                                 m.slice_from("oe")?;
-                            } else {
-                                if among_var == 3 {
-                                    m.slice_from("s")?;
-                                } else {
-                                    if m.cursor >= m.limit {
-                                        break 'lab2_11;
-                                    }
-                                    m.cursor += 1;
+                            }
+                            3 => {
+                                m.slice_from("s")?;
+                            }
+                            _ => {
+                                if m.cursor >= m.limit {
+                                    break 'lab2_11;
                                 }
+                                m.cursor += 1;
                             }
                         }
                         continue 'repeat10;
@@ -476,47 +477,44 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 break 'lab0_24;
             }
             m.bra = m.cursor;
-            if among_var == 1 {
-                m.slice_from("ss")?;
-            } else {
-                if among_var == 2 {
-                    'repeat26: {
-                        v_14 = m.limit - m.cursor;
-                        'lab1_27: {
-                            if m.cursor - 2 < m.limit_backward {
-                                break 'lab1_27;
-                            }
-                            m.cursor -= 2;
-                            m.slice_from("i")?;
-                            break 'repeat26;
-                        }
-                        m.cursor = m.limit - v_14;
-                        m.slice_from("ie")?;
-                    }
-                } else {
-                    if among_var == 3 {
-                        if m.cursor <= m.limit_backward {
-                            break 'lab0_24;
-                        }
-                        m.cursor -= 1;
-                        if !m.go_out_grouping_b(&G_V)? {
-                            break 'lab0_24;
-                        }
-                        m.cursor -= 1;
-                        m.slice_from("")?;
-                    } else {
-                        if among_var == 4 {
-                            m.slice_from("ever")?;
-                        } else {
-                            if among_var == 5 {
-                                if I_p1 > m.cursor {
-                                    break 'lab0_24;
-                                }
-                                m.slice_from("ly")?;
-                            }
-                        }
-                    }
+            match among_var {
+                1 => {
+                    m.slice_from("ss")?;
                 }
+                2 => 'repeat26: {
+                    v_14 = m.limit - m.cursor;
+                    'lab1_27: {
+                        if m.cursor - 2 < m.limit_backward {
+                            break 'lab1_27;
+                        }
+                        m.cursor -= 2;
+                        m.slice_from("i")?;
+                        break 'repeat26;
+                    }
+                    m.cursor = m.limit - v_14;
+                    m.slice_from("ie")?;
+                }
+                3 => {
+                    if m.cursor <= m.limit_backward {
+                        break 'lab0_24;
+                    }
+                    m.cursor -= 1;
+                    if !m.go_out_grouping_b(&G_V)? {
+                        break 'lab0_24;
+                    }
+                    m.cursor -= 1;
+                    m.slice_from("")?;
+                }
+                4 => {
+                    m.slice_from("ever")?;
+                }
+                5 => {
+                    if I_p1 > m.cursor {
+                        break 'lab0_24;
+                    }
+                    m.slice_from("ly")?;
+                }
+                _ => {}
             }
         }
         m.cursor = m.limit - v_12;
@@ -528,55 +526,56 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
             'repeat29: {
                 v_16 = m.limit - m.cursor;
                 'lab1_30: {
-                    if among_var == 1 {
-                        v_17 = m.limit - m.cursor;
-                        'lab2_31: {
-                            if I_p1 > m.cursor {
-                                break 'lab2_31;
-                            }
-                            'repeat32: {
-                                v_18 = m.limit - m.cursor;
-                                'lab3_33: {
-                                    if m.find_among_b(A_5)? == 0 {
-                                        break 'lab3_33;
-                                    }
-                                    if m.cursor > m.limit_backward {
-                                        break 'lab3_33;
-                                    }
-                                    break 'repeat32;
+                    match among_var {
+                        1 => {
+                            v_17 = m.limit - m.cursor;
+                            'lab2_31: {
+                                if I_p1 > m.cursor {
+                                    break 'lab2_31;
                                 }
-                                m.cursor = m.limit - v_18;
-                                m.slice_from("ee")?;
+                                'repeat32: {
+                                    v_18 = m.limit - m.cursor;
+                                    'lab3_33: {
+                                        if m.find_among_b(A_5)? == 0 {
+                                            break 'lab3_33;
+                                        }
+                                        if m.cursor > m.limit_backward {
+                                            break 'lab3_33;
+                                        }
+                                        break 'repeat32;
+                                    }
+                                    m.cursor = m.limit - v_18;
+                                    m.slice_from("ee")?;
+                                }
                             }
+                            m.cursor = m.limit - v_17;
                         }
-                        m.cursor = m.limit - v_17;
-                    } else {
-                        if among_var == 2 {
+                        2 => {
                             break 'lab1_30;
-                        } else {
-                            if among_var == 3 {
-                                among_var = m.find_among_b(A_6)?;
-                                if among_var == 0 {
+                        }
+                        3 => {
+                            among_var = m.find_among_b(A_6)?;
+                            if among_var == 0 {
+                                break 'lab1_30;
+                            }
+                            if among_var == 1 {
+                                v_19 = m.limit - m.cursor;
+                                if !m.out_grouping_b(&G_V)? {
                                     break 'lab1_30;
                                 }
-                                if among_var == 1 {
-                                    v_19 = m.limit - m.cursor;
-                                    if !m.out_grouping_b(&G_V)? {
-                                        break 'lab1_30;
-                                    }
-                                    if m.cursor > m.limit_backward {
-                                        break 'lab1_30;
-                                    }
-                                    m.cursor = m.limit - v_19;
-                                    m.bra = m.cursor;
-                                    m.slice_from("ie")?;
-                                } else {
-                                    if m.cursor > m.limit_backward {
-                                        break 'lab1_30;
-                                    }
+                                if m.cursor > m.limit_backward {
+                                    break 'lab1_30;
+                                }
+                                m.cursor = m.limit - v_19;
+                                m.bra = m.cursor;
+                                m.slice_from("ie")?;
+                            } else {
+                                if m.cursor > m.limit_backward {
+                                    break 'lab1_30;
                                 }
                             }
                         }
+                        _ => {}
                     }
                     break 'repeat29;
                 }
@@ -592,11 +591,12 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 m.bra = m.cursor;
                 v_21 = m.limit - m.cursor;
                 among_var = m.find_among_b(A_8)?;
-                if among_var == 1 {
-                    m.slice_from("e")?;
-                    break 'lab0_28;
-                } else {
-                    if among_var == 2 {
+                match among_var {
+                    1 => {
+                        m.slice_from("e")?;
+                        break 'lab0_28;
+                    }
+                    2 => {
                         v_22 = m.limit - m.cursor;
                         'lab1_34: {
                             if !m.in_grouping_b(&G_AEO)? {
@@ -608,7 +608,8 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                             break 'lab0_28;
                         }
                         m.cursor = m.limit - v_22;
-                    } else {
+                    }
+                    _ => {
                         if m.cursor != I_p1 {
                             break 'lab0_28;
                         }
@@ -669,77 +670,61 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
             if I_p1 > m.cursor {
                 break 'lab0_38;
             }
-            if among_var == 1 {
-                m.slice_from("tion")?;
-            } else {
-                if among_var == 2 {
+            match among_var {
+                1 => {
+                    m.slice_from("tion")?;
+                }
+                2 => {
                     m.slice_from("ence")?;
-                } else {
-                    if among_var == 3 {
-                        m.slice_from("ance")?;
-                    } else {
-                        if among_var == 4 {
-                            m.slice_from("able")?;
-                        } else {
-                            if among_var == 5 {
-                                m.slice_from("ent")?;
-                            } else {
-                                if among_var == 6 {
-                                    m.slice_from("ize")?;
-                                } else {
-                                    if among_var == 7 {
-                                        m.slice_from("ate")?;
-                                    } else {
-                                        if among_var == 8 {
-                                            m.slice_from("al")?;
-                                        } else {
-                                            if among_var == 9 {
-                                                m.slice_from("ful")?;
-                                            } else {
-                                                if among_var == 10 {
-                                                    m.slice_from("ous")?;
-                                                } else {
-                                                    if among_var == 11 {
-                                                        m.slice_from("ive")?;
-                                                    } else {
-                                                        if among_var == 12 {
-                                                            m.slice_from("ble")?;
-                                                        } else {
-                                                            if among_var == 13 {
-                                                                m.slice_from("og")?;
-                                                            } else {
-                                                                if among_var == 14 {
-                                                                    if m.cursor <= m.limit_backward
-                                                                        || m.char_at(m.cursor - 1)?
-                                                                            != 'l'
-                                                                    {
-                                                                        break 'lab0_38;
-                                                                    }
-                                                                    m.cursor -= 1;
-                                                                    m.slice_from("og")?;
-                                                                } else {
-                                                                    if among_var == 15 {
-                                                                        m.slice_from("less")?;
-                                                                    } else {
-                                                                        if !m.in_grouping_b(
-                                                                            &G_VALID_LI,
-                                                                        )? {
-                                                                            break 'lab0_38;
-                                                                        }
-                                                                        m.slice_from("")?;
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                }
+                3 => {
+                    m.slice_from("ance")?;
+                }
+                4 => {
+                    m.slice_from("able")?;
+                }
+                5 => {
+                    m.slice_from("ent")?;
+                }
+                6 => {
+                    m.slice_from("ize")?;
+                }
+                7 => {
+                    m.slice_from("ate")?;
+                }
+                8 => {
+                    m.slice_from("al")?;
+                }
+                9 => {
+                    m.slice_from("ful")?;
+                }
+                10 => {
+                    m.slice_from("ous")?;
+                }
+                11 => {
+                    m.slice_from("ive")?;
+                }
+                12 => {
+                    m.slice_from("ble")?;
+                }
+                13 => {
+                    m.slice_from("og")?;
+                }
+                14 => {
+                    if m.cursor <= m.limit_backward || m.char_at(m.cursor - 1)? != 'l' {
+                        break 'lab0_38;
                     }
+                    m.cursor -= 1;
+                    m.slice_from("og")?;
+                }
+                15 => {
+                    m.slice_from("less")?;
+                }
+                _ => {
+                    if !m.in_grouping_b(&G_VALID_LI)? {
+                        break 'lab0_38;
+                    }
+                    m.slice_from("")?;
                 }
             }
         }
@@ -755,28 +740,27 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
             if I_p1 > m.cursor {
                 break 'lab0_39;
             }
-            if among_var == 1 {
-                m.slice_from("tion")?;
-            } else {
-                if among_var == 2 {
+            match among_var {
+                1 => {
+                    m.slice_from("tion")?;
+                }
+                2 => {
                     m.slice_from("ate")?;
-                } else {
-                    if among_var == 3 {
-                        m.slice_from("al")?;
-                    } else {
-                        if among_var == 4 {
-                            m.slice_from("ic")?;
-                        } else {
-                            if among_var == 5 {
-                                m.slice_from("")?;
-                            } else {
-                                if I_p2 > m.cursor {
-                                    break 'lab0_39;
-                                }
-                                m.slice_from("")?;
-                            }
-                        }
+                }
+                3 => {
+                    m.slice_from("al")?;
+                }
+                4 => {
+                    m.slice_from("ic")?;
+                }
+                5 => {
+                    m.slice_from("")?;
+                }
+                _ => {
+                    if I_p2 > m.cursor {
+                        break 'lab0_39;
                     }
+                    m.slice_from("")?;
                 }
             }
         }
@@ -820,29 +804,30 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                 break 'lab0_43;
             }
             m.bra = m.cursor;
-            if among_var == 1 {
-                'repeat44: {
-                    'lab1_45: {
-                        if I_p2 > m.cursor {
-                            break 'lab1_45;
+            match among_var {
+                1 => {
+                    'repeat44: {
+                        'lab1_45: {
+                            if I_p2 > m.cursor {
+                                break 'lab1_45;
+                            }
+                            break 'repeat44;
                         }
-                        break 'repeat44;
-                    }
-                    if I_p1 > m.cursor {
-                        break 'lab0_43;
-                    }
-                    v_29 = m.limit - m.cursor;
-                    'lab1_46: {
-                        if !r_shortv(m)? {
-                            break 'lab1_46;
+                        if I_p1 > m.cursor {
+                            break 'lab0_43;
                         }
-                        break 'lab0_43;
+                        v_29 = m.limit - m.cursor;
+                        'lab1_46: {
+                            if !r_shortv(m)? {
+                                break 'lab1_46;
+                            }
+                            break 'lab0_43;
+                        }
+                        m.cursor = m.limit - v_29;
                     }
-                    m.cursor = m.limit - v_29;
+                    m.slice_from("")?;
                 }
-                m.slice_from("")?;
-            } else {
-                if among_var == 2 {
+                2 => {
                     if I_p2 > m.cursor {
                         break 'lab0_43;
                     }
@@ -851,20 +836,18 @@ pub fn stem(m: &mut Machine) -> Step<bool> {
                     }
                     m.cursor -= 1;
                     m.slice_from("")?;
-                } else {
-                    if among_var == 3 {
-                        m.slice_from("en")?;
-                    } else {
-                        if among_var == 4 {
-                            m.slice_from("er")?;
-                        } else {
-                            if among_var == 5 {
-                                m.slice_from("eri")?;
-                            } else {
-                                m.slice_from("ili")?;
-                            }
-                        }
-                    }
+                }
+                3 => {
+                    m.slice_from("en")?;
+                }
+                4 => {
+                    m.slice_from("er")?;
+                }
+                5 => {
+                    m.slice_from("eri")?;
+                }
+                _ => {
+                    m.slice_from("ili")?;
                 }
             }
         }

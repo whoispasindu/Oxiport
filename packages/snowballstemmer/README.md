@@ -33,22 +33,22 @@ installed.
 | Operation | snowballstemmer | oxiport | Speedup |
 | --- | ---: | ---: | ---: |
 | `stemWords`, French | 33.2 ms | 0.338 ms | 98x |
-| `stemWords`, German | 28.6 ms | 0.318 ms | 90x |
-| `stemWords`, Greek | 70.4 ms | 0.792 ms | 89x |
-| `stemWords`, English | 23.6 ms | 0.272 ms | 87x |
-| `stemWords`, Russian | 13 ms | 0.264 ms | 49x |
-| `stemWords`, Finnish | 10.3 ms | 0.215 ms | 48x |
-| `stemWord` for each word, Greek | 69.6 ms | 4.49 ms | 15x |
-| `stemWord` for each word, French | 32.9 ms | 2.29 ms | 14x |
-| `stemWord` for each word, German | 28.5 ms | 1.97 ms | 14x |
-| `stemWord` for each word, English | 23.7 ms | 2.43 ms | 9.8x |
-| `stemWords` with a generator, English | 23.5 ms | 2.53 ms | 9.3x |
-| `stemWord` for each word, Russian | 13 ms | 1.62 ms | 8x |
-| `stemWord` for each word, Finnish | 10.4 ms | 1.67 ms | 6.2x |
-| `stemWord` for each of 900 very short words | 1.66 ms | 1.41 ms | 1.2x |
-| `stemWord` of your own subclass | 23.7 ms | 24.2 ms | 0.98x |
-| `stemWord` with 10,000 letters | 17 ms | 0.107 ms | 160x |
-| Start Python and import the library | 209 ms | 221 ms | 0.95x |
+| `stemWords`, German | 28.4 ms | 0.313 ms | 91x |
+| `stemWords`, Greek | 69.5 ms | 0.786 ms | 88x |
+| `stemWords`, English | 23.8 ms | 0.271 ms | 88x |
+| `stemWords`, Russian | 13 ms | 0.265 ms | 49x |
+| `stemWords`, Finnish | 10.4 ms | 0.217 ms | 48x |
+| `stemWord` for each word, Greek | 69.6 ms | 4.56 ms | 15x |
+| `stemWord` for each word, German | 28.2 ms | 1.93 ms | 15x |
+| `stemWord` for each word, French | 33.7 ms | 2.35 ms | 14x |
+| `stemWord` for each word, English | 23.5 ms | 2.42 ms | 9.7x |
+| `stemWords` with a generator, English | 23.6 ms | 2.49 ms | 9.5x |
+| `stemWord` for each word, Russian | 13 ms | 1.58 ms | 8.2x |
+| `stemWord` for each word, Finnish | 10.5 ms | 1.66 ms | 6.3x |
+| `stemWord` for each of 900 very short words | 1.67 ms | 1.4 ms | 1.2x |
+| `stemWord` of your own subclass | 23.5 ms | 23.6 ms | 1x |
+| `stemWord` with 10,000 letters | 17.1 ms | 0.11 ms | 160x |
+| Start Python and import the library | 213 ms | 245 ms | 0.87x |
 
 Measured on an Intel Core i5-13420H, Windows 11, CPython 3.12.15, snowballstemmer 3.2.1, on Dec 24, 2026. Run `pytest
 bench` to measure it yourself. Both libraries ran on the same processor cores, and the table shows the lower of two
