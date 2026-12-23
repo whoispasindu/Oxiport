@@ -243,7 +243,8 @@ def test_time_zones_are_asked_once():
     class Moment(dt.datetime):
         pass
 
-    assert humanize.naturaltime(dt.datetime(2020, 1, 1, tzinfo=Zone()), when=Moment(2021, 1, 2)) == "1 year, 1 day ago"
+    moment = dt.datetime(2020, 1, 1, tzinfo=Zone())
+    assert humanize.naturaltime(moment, when=Moment(2021, 7, 15)) == "1 year, 6 months ago"
     assert Zone.calls == 1
 
 
