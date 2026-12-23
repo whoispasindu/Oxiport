@@ -1,7 +1,7 @@
 * text=auto eol=lf
 *.gz binary
 *.dic -text
-packages/phonenumbers/python/oxiport_phonenumbers/tables/*.bin binary
+*.bin binary
 *.ics -text
 packages/icalendar/tests/upstream/fuzzed/** -text
 packages/pygments/tests/upstream/** -text

@@ -1,0 +1,22 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "chardet 7.7.0",
+  "date": "2026-12-23",
+  "note": "Median times, the lower of two runs, against the original with its own compiled files. Starting Python alone takes about 42 ms of the start measurements.",
+  "results": [
+    { "name": "Detect two English words", "original_ms": 0.0772, "port_ms": 0.0025, "speedup": 30 },
+    { "name": "Detect 9 KB of English", "original_ms": 0.348, "port_ms": 0.0082, "speedup": 42 },
+    { "name": "Detect 1 KB of Russian in UTF-8", "original_ms": 0.224, "port_ms": 0.0055, "speedup": 40 },
+    { "name": "Detect 200 KB of Russian in UTF-8", "original_ms": 0.654, "port_ms": 0.189, "speedup": 3 },
+    { "name": "Detect 700 bytes of French in Windows-1252", "original_ms": 0.747, "port_ms": 0.0246, "speedup": 30 },
+    { "name": "Detect 600 bytes of Russian in Windows-1251", "original_ms": 0.472, "port_ms": 0.0076, "speedup": 62 },
+    { "name": "Detect 200 KB of Russian in Windows-1251", "original_ms": 11.3, "port_ms": 0.0738, "speedup": 153 },
+    { "name": "Detect 600 bytes of Japanese in Shift JIS", "original_ms": 0.501, "port_ms": 0.0096, "speedup": 52 },
+    { "name": "List all encodings for 600 bytes of Russian", "original_ms": 0.484, "port_ms": 0.0176, "speedup": 27 },
+    { "name": "Read the declared encoding of 13 KB of HTML", "original_ms": 0.383, "port_ms": 0.0285, "speedup": 13 },
+    { "name": "Recognise a PNG file", "original_ms": 0.0322, "port_ms": 0.0176, "speedup": 1.8 },
+    { "name": "Start Python, import the library and detect once", "original_ms": 291, "port_ms": 137, "speedup": 2 },
+    { "name": "Start Python and import the library", "original_ms": 152, "port_ms": 139, "speedup": 1 }
+  ]
+}

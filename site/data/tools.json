@@ -388,9 +388,34 @@
       "license": "Apache-2.0",
       "credit": "ftfy is the work of Robyn Speer. The API, the Python code and the rules that recognise garbled text come from it."
     },
+    {
+      "id": "chardet",
+      "replaces": "chardet",
+      "original": "https://github.com/chardet/chardet",
+      "originalVersion": "7.7.0",
+      "does": "Guess the text encoding of raw bytes",
+      "status": "built",
+      "package": "oxiport-chardet",
+      "published": false,
+      "pitch": "Finds out which encoding and language a text has, and which type a file is. The original compares the bytes with hundreds of language models. The port does that in one pass in Rust, with the models built in, and gives exactly the same encodings and confidence values.",
+      "swap": {
+        "before": "import chardet",
+        "after": "import oxiport_chardet as chardet"
+      },
+      "example": ["chardet.detect(\"Съешь же ещё этих мягких французских булок, да выпей чаю.\".encode(\"koi8-r\"))"],
+      "output": "{'encoding': 'KOI8-R', 'confidence': 0.21167114437282675, 'language': 'ru', 'mime_type': 'text/plain'}",
+      "upstreamTests": { "passed": 12024, "total": 12024 },
+      "differences": [
+        "The original's compiled files sometimes call long Thai texts Chinese, because their numbers overflow. The port gives the answer of the original's Python code.",
+        "Programs that replace functions of the library get the original's results, using its Python code, which is slower.",
+        "The command is called oxiport-chardetect, so that both packages can be installed.",
+        "__oxiport_version__ is the version of the port. __version__ stays the original's."
+      ],
+      "license": "0BSD",
+      "credit": "chardet 7 is the work of Dan Blanchard. The API, the Python code, the detection method and the language models come from it."
+    },
     { "id": "humanize", "replaces": "humanize", "original": "https://pypi.org/project/humanize/", "does": "Write numbers, dates and sizes the way people say them", "status": "planned" },
     { "id": "tldextract", "replaces": "tldextract", "original": "https://pypi.org/project/tldextract/", "does": "Split a URL into subdomain, domain and suffix", "status": "planned" },
-    { "id": "chardet", "replaces": "chardet", "original": "https://pypi.org/project/chardet/", "does": "Guess the text encoding of raw bytes", "status": "planned" },
     { "id": "trafilatura", "replaces": "trafilatura", "original": "https://pypi.org/project/trafilatura/", "does": "Extract the main text from web pages", "status": "planned" },
     { "id": "faker", "replaces": "Faker", "original": "https://pypi.org/project/Faker/", "does": "Generate realistic fake data for tests", "status": "planned" }
   ],
