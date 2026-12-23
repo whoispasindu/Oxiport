@@ -26,6 +26,7 @@ extend-exclude = [
     "packages/sqlparse/python/oxiport_sqlparse",
     "packages/tabulate/python/oxiport_tabulate/__init__.py",
     "packages/tldextract/python/oxiport_tldextract/{__init__,__main__,_version,cache,cli,remote,suffix_list,tldextract}.py",
+    "packages/trafilatura/python/oxiport_trafilatura/{__init__,baseline,cli,cli_utils,core,deduplication,downloads,external,feeds,htmlprocessing,json_metadata,justext_lite,main_extractor,meta,metadata,readability_lxml,settings,sitemaps,spider,utils,xml,xpaths}.py",
     "packages/xmltodict/python/oxiport_xmltodict/__init__.py",
 ]
 
