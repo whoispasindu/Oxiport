@@ -396,7 +396,7 @@
       "does": "Guess the text encoding of raw bytes",
       "status": "built",
       "package": "oxiport-chardet",
-      "published": false,
+      "published": true,
       "pitch": "Finds out which encoding and language a text has, and which type a file is. The original compares the bytes with hundreds of language models. The port does that in one pass in Rust, with the models built in, and gives exactly the same encodings and confidence values.",
       "swap": {
         "before": "import chardet",
