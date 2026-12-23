@@ -1,0 +1,27 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "humanize 4.17.0",
+  "date": "2026-12-23",
+  "note": "Median times, the lower of two runs, for loops that call the function 1,000 times. Starting Python alone takes about 37 ms of the start measurement.",
+  "results": [
+    { "name": "precisedelta on 1,000 time spans", "original_ms": 13.4, "port_ms": 0.757, "speedup": 17 },
+    { "name": "fractional on 1,000 numbers", "original_ms": 2.33, "port_ms": 0.224, "speedup": 10 },
+    { "name": "metric on 1,000 numbers", "original_ms": 1.06, "port_ms": 0.181, "speedup": 5.8 },
+    { "name": "naturalsize on 1,000 file sizes", "original_ms": 1.17, "port_ms": 0.313, "speedup": 3.7 },
+    { "name": "naturaltime on 1,000 dates", "original_ms": 1.89, "port_ms": 0.569, "speedup": 3.3 },
+    { "name": "scientific on 1,000 numbers", "original_ms": 0.782, "port_ms": 0.297, "speedup": 2.6 },
+    { "name": "intword on 1,000 numbers", "original_ms": 1.02, "port_ms": 0.415, "speedup": 2.4 },
+    { "name": "naturaldelta on 1,000 time spans", "original_ms": 0.789, "port_ms": 0.322, "speedup": 2.4 },
+    { "name": "intcomma on 1,000 numbers", "original_ms": 0.449, "port_ms": 0.277, "speedup": 1.6 },
+    { "name": "apnumber on 1,000 numbers", "original_ms": 0.258, "port_ms": 0.17, "speedup": 1.5 },
+    { "name": "ordinal on 1,000 numbers", "original_ms": 0.429, "port_ms": 0.28, "speedup": 1.5 },
+    { "name": "naturaldate on 1,000 days", "original_ms": 3.06, "port_ms": 2.14, "speedup": 1.4 },
+    { "name": "clamp on 1,000 numbers", "original_ms": 0.449, "port_ms": 0.454, "speedup": 1 },
+    { "name": "precisedelta in French", "original_ms": 12, "port_ms": 1.76, "speedup": 6.8 },
+    { "name": "intcomma in French", "original_ms": 1.01, "port_ms": 0.314, "speedup": 3.2 },
+    { "name": "naturalsize in French", "original_ms": 1.25, "port_ms": 0.367, "speedup": 3.4 },
+    { "name": "naturaltime in French", "original_ms": 2.29, "port_ms": 0.903, "speedup": 2.5 },
+    { "name": "Start Python and import the library", "original_ms": 67.5, "port_ms": 74.5, "speedup": 0.9 }
+  ]
+}
