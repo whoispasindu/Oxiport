@@ -448,7 +448,7 @@
       "does": "Split a URL into subdomain, domain and suffix",
       "status": "built",
       "package": "oxiport-tldextract",
-      "published": false,
+      "published": true,
       "pitch": "Finds the real domain in a URL, also for suffixes such as co.uk. The original walks through each name in Python and decodes international names one by one. The port keeps the whole suffix list in a Rust table and gives exactly the same result.",
       "swap": {
         "before": "import tldextract",
