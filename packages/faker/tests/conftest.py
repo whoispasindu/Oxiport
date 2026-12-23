@@ -16,8 +16,13 @@ from typing import Any
 import pytest
 
 import oxiport_faker
+from oxiport_faker.contrib.pytest import plugin
 
 UPSTREAM = Path(__file__).parent / "upstream"
+
+# Fixtures of a conftest win over those of a plugin. With both libraries installed, the plugin loaded last would win.
+faker = plugin.faker
+_session_faker = plugin._session_faker
 
 
 def is_faker(name: str) -> bool:
@@ -82,12 +87,7 @@ def no_original_plugin(request: pytest.FixtureRequest, monkeypatch: pytest.Monke
 
 
 def pytest_addoption(parser: pytest.Parser, pluginmanager: pytest.PytestPluginManager) -> None:
-    """Load the upstream conftest files early: pytest accepts what they declare only at start-up.
-
-    The original's own plugin is dropped first, so that the `faker` fixture is the port's.
-    """
-    if theirs := pluginmanager.get_plugin("faker"):
-        pluginmanager.unregister(theirs)
+    """Load the upstream conftest files early: pytest accepts what they declare only at start-up."""
     for conftest in sorted(UPSTREAM.rglob("conftest.py")):
         with port_as_faker(conftest):
             pluginmanager._loadconftestmodules(

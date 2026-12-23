@@ -547,3 +547,7 @@ def test_other_threads_run_during_long_calls():
     finally:
         done.set()
         thread.join()
+
+
+def test_fixture_is_the_port(faker):
+    assert isinstance(faker, oxiport_faker.Faker)
