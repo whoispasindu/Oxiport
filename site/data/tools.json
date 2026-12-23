@@ -526,7 +526,7 @@
       "does": "Repair broken JSON, such as the output of language models",
       "status": "built",
       "package": "oxiport-json-repair",
-      "published": false,
+      "published": true,
       "pitch": "Turns almost-JSON into real JSON: missing quotes and brackets, extra commas, comments, or a chat answer around it. The original looks at the text one character at a time in Python. The port follows the same rules in Rust, and gives the same result and the same log.",
       "swap": {
         "before": "import json_repair",
