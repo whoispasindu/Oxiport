@@ -36,6 +36,7 @@ jobs:
       - run: python3 scripts/third_party_licenses.py chardet --check
       - run: python3 scripts/third_party_licenses.py dateparser --check
       - run: python3 scripts/third_party_licenses.py exifread --check
+      - run: python3 scripts/third_party_licenses.py faker --check
       - run: python3 scripts/third_party_licenses.py ftfy --check
       - run: python3 scripts/third_party_licenses.py humanize --check
       - run: python3 scripts/third_party_licenses.py icalendar --check
@@ -56,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [chardet, dateparser, exifread, ftfy, humanize, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, tldextract, xmltodict]
+        package: [chardet, dateparser, exifread, faker, ftfy, humanize, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, tldextract, xmltodict]
         os: [ubuntu-24.04, macos-latest, windows-latest]
         python: ["3.9", "3.10", "3.15"]
         exclude:
@@ -72,6 +73,8 @@ jobs:
             python: "3.9"
           - package: humanize
             python: "3.10"
+          - package: faker
+            python: "3.9"
           - package: icalendar
             python: "3.9"
           - package: sqlparse
@@ -173,7 +176,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [chardet, dateparser, exifread, ftfy, humanize, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, tldextract, xmltodict]
+        package: [chardet, dateparser, exifread, faker, ftfy, humanize, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, tldextract, xmltodict]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

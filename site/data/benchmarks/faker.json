@@ -1,0 +1,28 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "Faker 40.83.0",
+  "date": "2026-12-23",
+  "note": "Median times, the lower of two runs. first_name, random_int, date and ipv4 run the original's Python code. Measured in turns, they take the same time in both libraries. Starting Python alone takes about 50 ms of the import measurement.",
+  "results": [
+    { "name": "200 x text", "original_ms": 12.2, "port_ms": 1.58, "speedup": 7.7 },
+    { "name": "1,000 x word", "original_ms": 5.43, "port_ms": 0.651, "speedup": 8.3 },
+    { "name": "1,000 x sentence", "original_ms": 8.32, "port_ms": 1.56, "speedup": 5.3 },
+    { "name": "1,000 x numerify", "original_ms": 2.36, "port_ms": 0.87, "speedup": 2.7 },
+    { "name": "500 x bothify", "original_ms": 1.86, "port_ms": 0.849, "speedup": 2.1 },
+    { "name": "500 x phone_number", "original_ms": 3.53, "port_ms": 1.37, "speedup": 2.5 },
+    { "name": "500 x address", "original_ms": 12.5, "port_ms": 6.69, "speedup": 1.8 },
+    { "name": "1,000 x city", "original_ms": 5.1, "port_ms": 3.63, "speedup": 1.4 },
+    { "name": "1,000 x company", "original_ms": 5.28, "port_ms": 3.1, "speedup": 1.7 },
+    { "name": "1,000 x name", "original_ms": 5.8, "port_ms": 4.3, "speedup": 1.3 },
+    { "name": "50 x profile", "original_ms": 6.81, "port_ms": 4.57, "speedup": 1.4 },
+    { "name": "500 x email", "original_ms": 4.31, "port_ms": 2.98, "speedup": 1.4 },
+    { "name": "200 x credit_card_number", "original_ms": 2.14, "port_ms": 1.17, "speedup": 1.8 },
+    { "name": "1,000 x first_name", "original_ms": 0.965, "port_ms": 1, "speedup": 0.97 },
+    { "name": "1,000 x random_int", "original_ms": 0.286, "port_ms": 0.285, "speedup": 1 },
+    { "name": "500 x date", "original_ms": 2.15, "port_ms": 2.34, "speedup": 0.92 },
+    { "name": "200 x ipv4", "original_ms": 4.23, "port_ms": 4.29, "speedup": 1 },
+    { "name": "New German generator", "original_ms": 0.501, "port_ms": 0.501, "speedup": 1 },
+    { "name": "Start Python and import the library", "original_ms": 444, "port_ms": 440, "speedup": 1 }
+  ]
+}
