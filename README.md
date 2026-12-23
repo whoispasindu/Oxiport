@@ -18,6 +18,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-pyspellchecker](packages/pyspellchecker) | [pyspellchecker](https://github.com/barrust/pyspellchecker) 0.9.1 | 59 of 59 pass | up to 104x |
 | [oxiport-sqlparse](packages/sqlparse) | [sqlparse](https://github.com/andialbrecht/sqlparse) 0.6.1 | 538 of 538 pass | up to 184x |
 | [oxiport-tabulate](packages/tabulate) | [tabulate](https://github.com/astanin/python-tabulate) 0.10.0 | 318 of 318 pass | up to 37x |
+| [oxiport-faker](packages/faker) | [Faker](https://github.com/joke2k/faker) 40.83.0 | 2,685 of 2,685 pass | up to 8.3x |
 | [oxiport-tldextract](packages/tldextract) | [tldextract](https://github.com/john-kurkowski/tldextract) 5.4.0 | 92 of 92 pass | up to 42x |
 | [oxiport-trafilatura](packages/trafilatura) | [trafilatura](https://github.com/adbar/trafilatura) 2.4.0 | 5,255 of 5,255 pass | up to 5.5x |
 | [oxiport-xmltodict](packages/xmltodict) | [xmltodict](https://github.com/martinblech/xmltodict) 1.1.1 | 329 of 329 pass | up to 27x |

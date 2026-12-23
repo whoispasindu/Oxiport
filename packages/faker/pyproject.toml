@@ -1,0 +1,57 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxiport-faker"
+version = "0.1.0"
+description = "Rust-powered drop-in replacement for Faker"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD-PARTY-LICENSES.txt"]
+requires-python = ">=3.10"
+keywords = ["faker", "fake data", "test data", "fixtures", "mock", "rust"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = ["tzdata; platform_system == 'Windows'"]
+
+[project.optional-dependencies]
+tzdata = ["tzdata"]
+image = ["pillow"]
+
+[project.scripts]
+oxiport-faker = "oxiport_faker.cli:execute_from_command_line"
+
+[project.entry-points.pytest11]
+oxiport_faker = "oxiport_faker.contrib.pytest.plugin"
+
+[project.urls]
+Homepage = "https://oxiport.whoispasindu.workers.dev/tools/faker/"
+Repository = "https://github.com/whoispasindu/Oxiport"
+Issues = "https://github.com/whoispasindu/Oxiport/issues"
+
+[dependency-groups]
+dev = [
+    { include-group = "upstream" },
+    "Faker==40.83.0",
+]
+upstream = [
+    "freezegun",
+    "Pillow",
+    "pytest>=9",
+    "pytest-benchmark>=5",
+    "python-stdnum>=1.20",
+    "ukpostcodeparser>=1.1.1",
+    "validators>=0.13.0",
+    "xmltodict",
+]
+
+[tool.maturin]
+module-name = "oxiport_faker._core"
+python-source = "python"
