@@ -20,6 +20,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-tabulate](packages/tabulate) | [tabulate](https://github.com/astanin/python-tabulate) 0.10.0 | 318 of 318 pass | up to 37x |
 | [oxiport-xmltodict](packages/xmltodict) | [xmltodict](https://github.com/martinblech/xmltodict) 1.1.1 | 329 of 329 pass | up to 27x |
 | [oxiport-ftfy](packages/ftfy) | [ftfy](https://github.com/rspeer/python-ftfy) 6.3.1 | 336 of 336 pass | up to 212x |
+| [oxiport-chardet](packages/chardet) | [chardet](https://github.com/chardet/chardet) 7.7.0 | 12,024 of 12,024 pass | up to 153x |
 | [oxiport-humanize](packages/humanize) | [humanize](https://github.com/python-humanize/humanize) 4.17.0 | 891 of 891 pass | up to 17x |
 
 Each package has its own license, kept from the library it replaces. Everything outside `packages/` is under the
