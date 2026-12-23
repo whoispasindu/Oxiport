@@ -33,88 +33,34 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
-      - run: python3 scripts/third_party_licenses.py chardet --check
-      - run: python3 scripts/third_party_licenses.py dateparser --check
-      - run: python3 scripts/third_party_licenses.py exifread --check
-      - run: python3 scripts/third_party_licenses.py faker --check
-      - run: python3 scripts/third_party_licenses.py ftfy --check
-      - run: python3 scripts/third_party_licenses.py humanize --check
-      - run: python3 scripts/third_party_licenses.py icalendar --check
-      - run: python3 scripts/third_party_licenses.py inflect --check
-      - run: python3 scripts/third_party_licenses.py json5 --check
-      - run: python3 scripts/third_party_licenses.py num2words --check
-      - run: python3 scripts/third_party_licenses.py phonenumbers --check
-      - run: python3 scripts/third_party_licenses.py pygments --check
-      - run: python3 scripts/third_party_licenses.py pyphen --check
-      - run: python3 scripts/third_party_licenses.py pyspellchecker --check
-      - run: python3 scripts/third_party_licenses.py sqlparse --check
-      - run: python3 scripts/third_party_licenses.py tabulate --check
-      - run: python3 scripts/third_party_licenses.py tldextract --check
-      - run: python3 scripts/third_party_licenses.py trafilatura --check
-      - run: python3 scripts/third_party_licenses.py xmltodict --check
+      - run: |
+          for package in packages/*/; do
+            python3 scripts/third_party_licenses.py "$(basename "$package")" --check
+          done
+
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.plan.outputs.packages }}
+      tests: ${{ steps.plan.outputs.tests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/release.py tests
 
   test:
+    needs: plan
+    if: needs.plan.outputs.packages != '[]'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        package: [chardet, dateparser, exifread, faker, ftfy, humanize, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, tldextract, trafilatura, xmltodict]
-        os: [ubuntu-24.04, macos-latest, windows-latest]
-        python: ["3.9", "3.10", "3.15"]
-        exclude:
-          - os: macos-latest
-            python: "3.10"
-          - os: windows-latest
-            python: "3.10"
-          - package: chardet
-            python: "3.9"
-          - package: dateparser
-            python: "3.9"
-          - package: humanize
-            python: "3.9"
-          - package: humanize
-            python: "3.10"
-          - package: faker
-            python: "3.9"
-          - package: icalendar
-            python: "3.9"
-          - package: sqlparse
-            python: "3.9"
-          - package: tabulate
-            python: "3.9"
-          - package: tldextract
-            python: "3.9"
-          - package: trafilatura
-            python: "3.9"
-          - package: xmltodict
-            python: "3.9"
-          - package: xmltodict
-            python: "3.10"
-        include:
-          - package: humanize
-            os: ubuntu-24.04
-            python: "3.11"
-          - package: humanize
-            os: macos-latest
-            python: "3.11"
-          - package: humanize
-            os: windows-latest
-            python: "3.11"
-          - package: humanize
-            os: ubuntu-24.04
-            python: "3.13"
-          - package: xmltodict
-            os: ubuntu-24.04
-            python: "3.11"
-          - package: xmltodict
-            os: macos-latest
-            python: "3.11"
-          - package: xmltodict
-            os: windows-latest
-            python: "3.11"
-          - package: xmltodict
-            os: ubuntu-24.04
-            python: "3.13"
+        include: ${{ fromJSON(needs.plan.outputs.tests) }}
     defaults:
       run:
         shell: bash
@@ -176,10 +122,12 @@ jobs:
       - run: npm run build
 
   bench:
+    needs: plan
+    if: needs.plan.outputs.packages != '[]'
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [chardet, dateparser, exifread, faker, ftfy, humanize, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, tldextract, trafilatura, xmltodict]
+        package: ${{ fromJSON(needs.plan.outputs.packages) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
