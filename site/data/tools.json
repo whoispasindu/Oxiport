@@ -466,7 +466,32 @@
       "license": "BSD-3-Clause",
       "credit": "The API and the Python code come from tldextract by John Kurkowski and contributors. The suffixes come from the Public Suffix List, under the Mozilla Public License 2.0."
     },
-    { "id": "trafilatura", "replaces": "trafilatura", "original": "https://pypi.org/project/trafilatura/", "does": "Extract the main text from web pages", "status": "planned" },
+    {
+      "id": "trafilatura",
+      "replaces": "trafilatura",
+      "original": "https://github.com/adbar/trafilatura",
+      "originalVersion": "2.4.0",
+      "does": "Extract the main text from web pages",
+      "status": "built",
+      "package": "oxiport-trafilatura",
+      "published": false,
+      "pitch": "Finds the real text of a web page and leaves out menus, ads and footers. The original walks through the page many times in Python, and compares its result with two other methods. The port does all of that in Rust on its own copy of the page, and gives exactly the same text.",
+      "swap": {
+        "before": "import trafilatura",
+        "after": "import oxiport_trafilatura as trafilatura"
+      },
+      "example": ["page = \"<nav>Home</nav><article><h1>Rust</h1><p>A <b>fast</b> language.</p></article><footer>Contact</footer>\"", "trafilatura.extract(page, output_format=\"markdown\", favor_precision=True)"],
+      "output": "'# Rust\\n\\nA **fast** language.'",
+      "upstreamTests": { "passed": 5255, "total": 5255 },
+      "differences": [
+        "Metadata is still read by the original Python code, mostly the search for dates, so with_metadata gains less.",
+        "Programs that replace functions or change the tag lists of the library get the original's results at the original's speed.",
+        "The command is oxiport-trafilatura, so that both libraries can be installed together.",
+        "__oxiport_version__ is the version of the port. __version__ stays the original's."
+      ],
+      "license": "Apache-2.0 AND BSD-2-Clause",
+      "credit": "The API and the Python code come from trafilatura by Adrien Barbaresi and contributors, with code from readability-lxml and jusText."
+    },
     {
       "id": "faker",
       "replaces": "Faker",
