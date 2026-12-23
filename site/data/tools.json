@@ -422,7 +422,7 @@
       "does": "Write numbers, dates and sizes the way people say them",
       "status": "built",
       "package": "oxiport-humanize",
-      "published": false,
+      "published": true,
       "pitch": "Turns numbers, file sizes and times into friendly text such as 3.4 MB or 2 days ago, in 37 languages. The original does many small steps in Python for each value. The port does them in Rust in one go and gives exactly the same text.",
       "swap": {
         "before": "import humanize",
