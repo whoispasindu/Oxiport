@@ -1,0 +1,25 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "trafilatura 2.4.0",
+  "date": "2026-12-23",
+  "note": "Median times, the lower of two runs. The 6 pages are from the tests of trafilatura and are given as text. Metadata is read by the original's Python code. Starting Python alone takes about 50 ms of the start measurements.",
+  "results": [
+    { "name": "Extract the text of 6 pages", "original_ms": 47.1, "port_ms": 10.4, "speedup": 4.5 },
+    { "name": "Fast mode", "original_ms": 36.1, "port_ms": 6.93, "speedup": 5.2 },
+    { "name": "Favor precision", "original_ms": 56.1, "port_ms": 10.2, "speedup": 5.5 },
+    { "name": "Favor recall", "original_ms": 36.6, "port_ms": 7.21, "speedup": 5 },
+    { "name": "With links and images", "original_ms": 45.8, "port_ms": 10.4, "speedup": 4.4 },
+    { "name": "Leave out repeated text", "original_ms": 46.5, "port_ms": 14, "speedup": 3.3 },
+    { "name": "As Markdown", "original_ms": 51.6, "port_ms": 10.2, "speedup": 5 },
+    { "name": "As JSON", "original_ms": 50.3, "port_ms": 13.4, "speedup": 3.7 },
+    { "name": "As XML", "original_ms": 49.3, "port_ms": 17.3, "speedup": 2.8 },
+    { "name": "As TEI, which has metadata", "original_ms": 85, "port_ms": 53.5, "speedup": 1.5 },
+    { "name": "With metadata", "original_ms": 83.5, "port_ms": 48.5, "speedup": 1.7 },
+    { "name": "bare_extraction", "original_ms": 46.6, "port_ms": 10.3, "speedup": 4.5 },
+    { "name": "One page with 5,000 sentences", "original_ms": 257, "port_ms": 46.1, "speedup": 5.5 },
+    { "name": "html2txt", "original_ms": 5.14, "port_ms": 5.17, "speedup": 1 },
+    { "name": "Start Python and import the library", "original_ms": 572, "port_ms": 581, "speedup": 1 },
+    { "name": "Start Python and extract one page", "original_ms": 570, "port_ms": 572, "speedup": 1 }
+  ]
+}

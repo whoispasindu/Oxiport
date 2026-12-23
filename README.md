@@ -19,6 +19,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-sqlparse](packages/sqlparse) | [sqlparse](https://github.com/andialbrecht/sqlparse) 0.6.1 | 538 of 538 pass | up to 184x |
 | [oxiport-tabulate](packages/tabulate) | [tabulate](https://github.com/astanin/python-tabulate) 0.10.0 | 318 of 318 pass | up to 37x |
 | [oxiport-tldextract](packages/tldextract) | [tldextract](https://github.com/john-kurkowski/tldextract) 5.4.0 | 92 of 92 pass | up to 42x |
+| [oxiport-trafilatura](packages/trafilatura) | [trafilatura](https://github.com/adbar/trafilatura) 2.4.0 | 5,255 of 5,255 pass | up to 5.5x |
 | [oxiport-xmltodict](packages/xmltodict) | [xmltodict](https://github.com/martinblech/xmltodict) 1.1.1 | 329 of 329 pass | up to 27x |
 | [oxiport-ftfy](packages/ftfy) | [ftfy](https://github.com/rspeer/python-ftfy) 6.3.1 | 336 of 336 pass | up to 212x |
 | [oxiport-chardet](packages/chardet) | [chardet](https://github.com/chardet/chardet) 7.7.0 | 12,024 of 12,024 pass | up to 153x |
