@@ -440,7 +440,32 @@
       "license": "MIT",
       "credit": "The API, the Python code and the translations come from humanize by Jason Moiron, Hugo van Kemenade and contributors."
     },
-    { "id": "tldextract", "replaces": "tldextract", "original": "https://pypi.org/project/tldextract/", "does": "Split a URL into subdomain, domain and suffix", "status": "planned" },
+    {
+      "id": "tldextract",
+      "replaces": "tldextract",
+      "original": "https://github.com/john-kurkowski/tldextract",
+      "originalVersion": "5.4.0",
+      "does": "Split a URL into subdomain, domain and suffix",
+      "status": "built",
+      "package": "oxiport-tldextract",
+      "published": false,
+      "pitch": "Finds the real domain in a URL, also for suffixes such as co.uk. The original walks through each name in Python and decodes international names one by one. The port keeps the whole suffix list in a Rust table and gives exactly the same result.",
+      "swap": {
+        "before": "import tldextract",
+        "after": "import oxiport_tldextract as tldextract"
+      },
+      "example": ["tldextract.extract(\"http://forums.bbc.co.uk/\")"],
+      "output": "ExtractResult(subdomain='forums', domain='bbc', suffix='co.uk', is_private=False)",
+      "upstreamTests": { "passed": 92, "total": 92 },
+      "differences": [
+        "The command is oxiport-tldextract, so that both libraries can be installed together.",
+        "requests, filelock and idna load when they are first needed, so the import is faster.",
+        "Programs that replace functions or methods of the library get the original's results at the original's speed.",
+        "__oxiport_version__ is the version of the port. __version__ stays the original's."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API and the Python code come from tldextract by John Kurkowski and contributors. The suffixes come from the Public Suffix List, under the Mozilla Public License 2.0."
+    },
     { "id": "trafilatura", "replaces": "trafilatura", "original": "https://pypi.org/project/trafilatura/", "does": "Extract the main text from web pages", "status": "planned" },
     { "id": "faker", "replaces": "Faker", "original": "https://pypi.org/project/Faker/", "does": "Generate realistic fake data for tests", "status": "planned" }
   ],

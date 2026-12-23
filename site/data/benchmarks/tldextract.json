@@ -1,0 +1,22 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "tldextract 5.4.0",
+  "date": "2026-12-23",
+  "note": "Median times, the lower of two runs, with the list of suffixes that the libraries ship. Starting Python alone takes about 46 ms of the start measurements.",
+  "results": [
+    { "name": "1,000 URLs with Chinese names in ASCII code (xn--)", "original_ms": 34.7, "port_ms": 0.814, "speedup": 42 },
+    { "name": "1,000 URLs with IPv6 addresses", "original_ms": 3.2, "port_ms": 0.604, "speedup": 5.2 },
+    { "name": "1,000 URLs with IPv4 addresses", "original_ms": 2.06, "port_ms": 0.656, "speedup": 3.1 },
+    { "name": "1,000 long URLs with a user, port and path", "original_ms": 2.49, "port_ms": 0.759, "speedup": 3.2 },
+    { "name": "1,000 ordinary URLs", "original_ms": 2.27, "port_ms": 0.704, "speedup": 3.2 },
+    { "name": "1,000 URLs with a wildcard suffix", "original_ms": 2.17, "port_ms": 1.01, "speedup": 2.1 },
+    { "name": "1,000 URLs with private suffixes", "original_ms": 2.19, "port_ms": 0.722, "speedup": 3 },
+    { "name": "1,000 bare names such as site.org", "original_ms": 1.74, "port_ms": 0.663, "speedup": 2.6 },
+    { "name": "1,000 names without a known suffix", "original_ms": 1.77, "port_ms": 0.694, "speedup": 2.5 },
+    { "name": "1,000 URLs with Chinese names", "original_ms": 2.62, "port_ms": 1.37, "speedup": 1.9 },
+    { "name": "First call, which reads the list of suffixes", "original_ms": 20.7, "port_ms": 9.05, "speedup": 2.2 },
+    { "name": "Start Python and import the library", "original_ms": 431, "port_ms": 164, "speedup": 2.6 },
+    { "name": "Start Python, import the library and split one URL", "original_ms": 450, "port_ms": 158, "speedup": 2.8 }
+  ]
+}
