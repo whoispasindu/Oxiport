@@ -36,3 +36,20 @@ builds and tests all its wheels, so a release is only a merge away.
 
 Pushing a tag by hand still works the same way. To build a package without publishing, run the **Release** workflow by
 hand and pick the package.
+
+## What a pull request checks
+
+`scripts/release.py` plans both workflows, so a new package needs no change to them. The Python versions to test come
+from `requires-python` in the package's `pyproject.toml`, which must look like `>=3.10`.
+
+| Change | CI tests and benchmarks | Release builds |
+| --- | --- | --- |
+| Files in `packages/<name>/` | that package | that package |
+| `Cargo.lock` | packages whose crates changed | none |
+| `Cargo.toml`, `rust-toolchain.toml`, `ci.yml` or the pytest options in `pyproject.toml` | all | none |
+| `release.yml` | none | all |
+| `scripts/release.py` | all | all |
+| Anything else, such as the website | none | none |
+
+A push to `main` always tests all packages. A newer commit in a pull request cancels the runs of the older one. Release
+runs on `main` and for tags are never cancelled.
