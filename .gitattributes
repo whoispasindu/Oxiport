@@ -12,3 +12,6 @@ packages/trafilatura/tests/upstream/** -text
 # folders, which are mostly code from the original libraries.
 packages/*/tests/upstream/** linguist-vendored
 packages/*/python/** linguist-vendored
+
+# Translated from the Python stemmers by packages/snowballstemmer/generate/translate.py.
+packages/snowballstemmer/src/stemmers/** linguist-generated

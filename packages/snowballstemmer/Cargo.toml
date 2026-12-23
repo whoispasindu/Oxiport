@@ -1,0 +1,19 @@
+[package]
+name = "oxiport-snowballstemmer"
+version = "0.1.0"
+description = "Rust core of oxiport-snowballstemmer"
+license = "BSD-3-Clause"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "oxiport_snowballstemmer_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3.workspace = true
+
+[lints]
+workspace = true

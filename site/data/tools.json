@@ -543,6 +543,33 @@
       ],
       "license": "MIT",
       "credit": "The API, the repair rules and the Python code come from json-repair by Stefano Baccianella and contributors."
+    },
+    {
+      "id": "snowballstemmer",
+      "replaces": "snowballstemmer",
+      "original": "https://github.com/snowballstem/snowball",
+      "originalVersion": "3.2.1",
+      "does": "Reduce words to their stems, for search",
+      "status": "built",
+      "package": "oxiport-snowballstemmer",
+      "published": false,
+      "pitch": "Cuts words down to their stems, so that a search for \"running\" also finds \"run\". Sphinx uses it to build the search of documentation. All 38 stemmers are translated from the original's Python code into Rust by a program, and give the same stem for all 11.7 million words that the Snowball project tests with.",
+      "swap": {
+        "before": "import snowballstemmer",
+        "after": "import oxiport_snowballstemmer as snowballstemmer"
+      },
+      "example": ["snowballstemmer.stemmer(\"english\").stemWords([\"generously\", \"skies\", \"running\"])"],
+      "output": "['generous', 'sky', 'run']",
+      "upstreamTests": { "passed": 38, "total": 38 },
+      "differences": [
+        "stemWords with a list is much faster than calling stemWord for each word.",
+        "Your own subclasses of a stemmer run at the original's speed.",
+        "Words of one or two letters, or in another alphabet than the stemmer's, can take longer with stemWord: 2 to 6 microseconds each.",
+        "If Ctrl+C stops stemWords, the attributes of the stemmer stay as they were before the call.",
+        "__oxiport_version__ is the version of the port."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API, the Python code and the stemming algorithms come from Snowball by Martin Porter, Richard Boulton, Olly Betts and contributors. The Python version is by Yoshiki Shibukawa."
     }
   ],
   "communityChecked": "2026-12-18",
