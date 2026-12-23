@@ -1,0 +1,63 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxiport-trafilatura"
+version = "0.1.0"
+description = "Rust-powered drop-in replacement for trafilatura"
+readme = "README.md"
+license = "Apache-2.0 AND BSD-2-Clause"
+license-files = ["LICENSE", "THIRD-PARTY-LICENSES.txt"]
+requires-python = ">=3.10"
+dependencies = [
+    "certifi",
+    "charset_normalizer>=3.5.3",
+    "courlan>=1.5.0",
+    "htmldate>=1.11.0",
+    "lxml>=6.1.3",
+    "urllib3>=2.8.0,<3",
+]
+keywords = ["trafilatura", "html2text", "web scraping", "text extraction", "rust"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Text Processing :: Markup :: HTML",
+]
+
+[project.optional-dependencies]
+all = [
+    "backports.zstd>=1.7.0; python_version < '3.14'",
+    "brotli>=1.2.0",
+    "faust-cchardet>=2.2.1,<3",
+    "htmldate[speed]>=1.11.0",
+    "py3langid>=0.4.0",
+    "pycurl>=7.49.0",
+    "tqdm>=4.67.1",
+    "urllib3[socks]>=2.8.0",
+]
+
+[project.scripts]
+oxiport-trafilatura = "oxiport_trafilatura.cli:main"
+
+[project.urls]
+Homepage = "https://oxiport.whoispasindu.workers.dev/tools/trafilatura/"
+Repository = "https://github.com/whoispasindu/Oxiport"
+Issues = "https://github.com/whoispasindu/Oxiport/issues"
+
+[dependency-groups]
+dev = [
+    { include-group = "upstream" },
+    "pytest-benchmark>=5",
+    "trafilatura==2.4.0",
+]
+upstream = ["pytest>=9"]
+
+[tool.maturin]
+module-name = "oxiport_trafilatura._core"
+python-source = "python"

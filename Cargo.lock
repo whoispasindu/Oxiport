@@ -183,6 +183,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxiport-trafilatura"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+]
+
+[[package]]
 name = "oxiport-xmltodict"
 version = "0.1.0"
 dependencies = [
