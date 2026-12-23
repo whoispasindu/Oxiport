@@ -37,6 +37,7 @@ jobs:
       - run: python3 scripts/third_party_licenses.py dateparser --check
       - run: python3 scripts/third_party_licenses.py exifread --check
       - run: python3 scripts/third_party_licenses.py ftfy --check
+      - run: python3 scripts/third_party_licenses.py humanize --check
       - run: python3 scripts/third_party_licenses.py icalendar --check
       - run: python3 scripts/third_party_licenses.py inflect --check
       - run: python3 scripts/third_party_licenses.py json5 --check
@@ -54,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [chardet, dateparser, exifread, ftfy, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, xmltodict]
+        package: [chardet, dateparser, exifread, ftfy, humanize, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, xmltodict]
         os: [ubuntu-24.04, macos-latest, windows-latest]
         python: ["3.9", "3.10", "3.15"]
         exclude:
@@ -66,6 +67,10 @@ jobs:
             python: "3.9"
           - package: dateparser
             python: "3.9"
+          - package: humanize
+            python: "3.9"
+          - package: humanize
+            python: "3.10"
           - package: icalendar
             python: "3.9"
           - package: sqlparse
@@ -77,6 +82,18 @@ jobs:
           - package: xmltodict
             python: "3.10"
         include:
+          - package: humanize
+            os: ubuntu-24.04
+            python: "3.11"
+          - package: humanize
+            os: macos-latest
+            python: "3.11"
+          - package: humanize
+            os: windows-latest
+            python: "3.11"
+          - package: humanize
+            os: ubuntu-24.04
+            python: "3.13"
           - package: xmltodict
             os: ubuntu-24.04
             python: "3.11"
@@ -153,7 +170,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [chardet, dateparser, exifread, ftfy, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, xmltodict]
+        package: [chardet, dateparser, exifread, ftfy, humanize, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, xmltodict]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

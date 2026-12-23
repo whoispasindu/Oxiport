@@ -414,7 +414,32 @@
       "license": "0BSD",
       "credit": "chardet 7 is the work of Dan Blanchard. The API, the Python code, the detection method and the language models come from it."
     },
-    { "id": "humanize", "replaces": "humanize", "original": "https://pypi.org/project/humanize/", "does": "Write numbers, dates and sizes the way people say them", "status": "planned" },
+    {
+      "id": "humanize",
+      "replaces": "humanize",
+      "original": "https://github.com/python-humanize/humanize",
+      "originalVersion": "4.17.0",
+      "does": "Write numbers, dates and sizes the way people say them",
+      "status": "built",
+      "package": "oxiport-humanize",
+      "published": false,
+      "pitch": "Turns numbers, file sizes and times into friendly text such as 3.4 MB or 2 days ago, in 37 languages. The original does many small steps in Python for each value. The port does them in Rust in one go and gives exactly the same text.",
+      "swap": {
+        "before": "import humanize",
+        "after": "import oxiport_humanize as humanize"
+      },
+      "example": ["humanize.naturalsize(3_400_000), humanize.intcomma(1234567), humanize.precisedelta(273905)"],
+      "output": "('3.4 MB', '1,234,567', '3 days, 4 hours, 5 minutes and 5 seconds')",
+      "upstreamTests": { "passed": 891, "total": 891 },
+      "differences": [
+        "Each call takes about a microsecond in the original, so the gain only shows with many calls.",
+        "naturalday, clamp and natural_list run at about the original's speed.",
+        "Programs that replace functions of the library, or use translation objects of their own, get the original's results at the original's speed.",
+        "__oxiport_version__ is the version of the port. __version__ stays the original's."
+      ],
+      "license": "MIT",
+      "credit": "The API, the Python code and the translations come from humanize by Jason Moiron, Hugo van Kemenade and contributors."
+    },
     { "id": "tldextract", "replaces": "tldextract", "original": "https://pypi.org/project/tldextract/", "does": "Split a URL into subdomain, domain and suffix", "status": "planned" },
     { "id": "trafilatura", "replaces": "trafilatura", "original": "https://pypi.org/project/trafilatura/", "does": "Extract the main text from web pages", "status": "planned" },
     { "id": "faker", "replaces": "Faker", "original": "https://pypi.org/project/Faker/", "does": "Generate realistic fake data for tests", "status": "planned" }

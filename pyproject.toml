@@ -16,6 +16,7 @@ extend-exclude = [
     "packages/ftfy/python/oxiport_ftfy/bad_codecs",
     "packages/ftfy/python/oxiport_ftfy/{__init__,badness,chardata,cli,fixes,formatting}.py",
     "packages/icalendar/python/oxiport_icalendar",
+    "packages/humanize/python/oxiport_humanize/{__init__,_version,filesize,i18n,lists,number,time}.py",
     "packages/inflect/python/oxiport_inflect/{original,_types}.py",
     "packages/json5/python/oxiport_json5",
     "packages/num2words/python/oxiport_num2words/{base,cli,compat,currency,utils}.py",
