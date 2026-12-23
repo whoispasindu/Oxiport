@@ -30,7 +30,7 @@ dev = [
     { include-group = "upstream" },
     "langdetect==1.0.9",
 ]
-upstream = ["pytest>=9", "pytest-benchmark>=5", "six"]
+upstream = ["pytest>=8.3", "pytest-benchmark>=5", "six"]
 
 [tool.maturin]
 module-name = "oxiport_langdetect._core"
