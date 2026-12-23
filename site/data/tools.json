@@ -474,7 +474,7 @@
       "does": "Extract the main text from web pages",
       "status": "built",
       "package": "oxiport-trafilatura",
-      "published": false,
+      "published": true,
       "pitch": "Finds the real text of a web page and leaves out menus, ads and footers. The original walks through the page many times in Python, and compares its result with two other methods. The port does all of that in Rust on its own copy of the page, and gives exactly the same text.",
       "swap": {
         "before": "import trafilatura",
@@ -492,7 +492,32 @@
       "license": "Apache-2.0 AND BSD-2-Clause",
       "credit": "The API and the Python code come from trafilatura by Adrien Barbaresi and contributors, with code from readability-lxml and jusText."
     },
-    { "id": "faker", "replaces": "Faker", "original": "https://pypi.org/project/Faker/", "does": "Generate realistic fake data for tests", "status": "planned" }
+    {
+      "id": "faker",
+      "replaces": "Faker",
+      "original": "https://github.com/joke2k/faker",
+      "originalVersion": "40.83.0",
+      "does": "Generate realistic fake data for tests",
+      "status": "built",
+      "package": "oxiport-faker",
+      "published": false,
+      "pitch": "Makes up names, addresses, companies and text for tests, in more than 100 locales. Most of them come from patterns such as street name plus building number. The port fills in those patterns and writes the lorem text in Rust, and the same seed gives exactly the same data.",
+      "swap": {
+        "before": "from faker import Faker",
+        "after": "from oxiport_faker import Faker"
+      },
+      "example": ["fake = Faker()", "fake.seed_instance(0)", "fake.name()"],
+      "output": "'Norma Fisher'",
+      "upstreamTests": { "passed": 2685, "total": 2685 },
+      "differences": [
+        "Methods that pick one item or one number, such as first_name, random_int and date, run at the original's speed.",
+        "Packages of extra providers that import faker still need Faker installed. Their providers work with the port.",
+        "The command is oxiport-faker, so that both libraries can be installed together.",
+        "__oxiport_version__ is the version of the port. VERSION stays the original's."
+      ],
+      "license": "MIT",
+      "credit": "The API, the Python code and the data come from Faker by Daniele Faraglia and contributors."
+    }
   ],
   "communityChecked": "2026-12-18",
   "community": [
