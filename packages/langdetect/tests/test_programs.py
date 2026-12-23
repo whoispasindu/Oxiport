@@ -113,8 +113,10 @@ def test_threads():
 
 def test_processes():
     expected = [seeded(text) for text in TEXTS[:4]]
-    with multiprocessing.get_context("spawn").Pool(2) as pool:
-        assert pool.map(seeded, TEXTS[:4]) == expected
+    seed = (oxiport_langdetect.DetectorFactory, "seed", 0)
+    with multiprocessing.get_context("spawn").Pool(2, initializer=setattr, initargs=seed) as pool:
+        results = pool.map_async(oxiport_langdetect.detect_langs, TEXTS[:4]).get(timeout=60)
+    assert [repr(result) for result in results] == expected
     oxiport_langdetect.DetectorFactory.seed = None
 
 
