@@ -27,7 +27,7 @@ test("ids and names are unique", () => {
 
 test("every entry has the fields its card shows", () => {
   for (const tool of data.ours) {
-    assert.match(tool.id, /^[a-z0-9]+$/);
+    assert.match(tool.id, /^[a-z0-9-]+$/);
     assert.ok(["built", "building", "planned"].includes(tool.status), tool.id);
     assert.ok(tool.replaces && tool.does && tool.original.startsWith("https://"), tool.id);
   }
