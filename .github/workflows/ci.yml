@@ -48,6 +48,7 @@ jobs:
       - run: python3 scripts/third_party_licenses.py pyspellchecker --check
       - run: python3 scripts/third_party_licenses.py sqlparse --check
       - run: python3 scripts/third_party_licenses.py tabulate --check
+      - run: python3 scripts/third_party_licenses.py tldextract --check
       - run: python3 scripts/third_party_licenses.py trafilatura --check
       - run: python3 scripts/third_party_licenses.py xmltodict --check
 
@@ -56,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [chardet, dateparser, exifread, ftfy, humanize, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, trafilatura, xmltodict]
+        package: [chardet, dateparser, exifread, ftfy, humanize, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, tldextract, trafilatura, xmltodict]
         os: [ubuntu-24.04, macos-latest, windows-latest]
         python: ["3.9", "3.10", "3.15"]
         exclude:
@@ -77,6 +78,8 @@ jobs:
           - package: sqlparse
             python: "3.9"
           - package: tabulate
+            python: "3.9"
+          - package: tldextract
             python: "3.9"
           - package: trafilatura
             python: "3.9"
@@ -173,7 +176,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [chardet, dateparser, exifread, ftfy, humanize, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, trafilatura, xmltodict]
+        package: [chardet, dateparser, exifread, ftfy, humanize, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, tldextract, trafilatura, xmltodict]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

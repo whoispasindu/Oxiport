@@ -25,4 +25,4 @@ These give the same results using the original Python code, so they run at about
 - metadata (`with_metadata`, `extract_metadata` and the TEI format), which is mostly the search for dates in `htmldate`
 - the step that writes XML, HTML and TEI, `html2txt`, `baseline`, language detection, feeds, sitemaps and downloads
 - extraction while the `trafilatura` loggers show `DEBUG` messages, or with changed functions or tag lists
-- pages with elements nested more than 200 levels deep, and `lxml` trees with XML namespaces or control characters
+- pages with elements nested more than 200 levels deep, and `lxml` trees with XML namespaces, control characters or empty texts
