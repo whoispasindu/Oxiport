@@ -18,6 +18,8 @@ package. The sample files have no license, so they are not in this repository. C
   the same two bytes come back very often. The language of a long text can then be wrong: Thai text in UTF-16 is
   sometimes called Chinese. The original's Python code does not have this problem, and the port gives the same answer as
   that code.
+- **Last digit on ARM.** On Linux with an ARM processor, the original's compiled files round the confidence of UTF-8 text
+  slightly differently. The port does the same, but not while a program has a part of the library replaced.
 - **Place of warnings.** Warnings about an excluded `no_match_encoding` or `empty_input_encoding` name the line that called
   the library, as with the original's Python code. Its compiled files name `sys`, line 1.
 - **Monkeypatching.** The library notices when a program replaces functions, classes or tables in its modules, and then

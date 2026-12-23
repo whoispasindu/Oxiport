@@ -14,6 +14,8 @@ const EBCDIC_LINE: u8 = 21;
 const EBCDIC_SPACE: u8 = 64;
 const EBCDIC_MIN_HIGH: f64 = 0.25;
 const EBCDIC_MIN_SPACES: f64 = 0.02;
+/// The original's compiled files for Linux on ARM multiply and add with a single rounding.
+const ROUNDS_ONCE: bool = cfg!(all(target_os = "linux", target_arch = "aarch64"));
 
 /// Finds ASCII text, also with a few zeros between its parts.
 pub fn ascii(length: usize, counts: &Counts) -> Option<Found> {
@@ -67,7 +69,12 @@ fn scored(data: &[u8], valid: &[u8]) -> Option<Found> {
         return None;
     }
     let share = high as f64 / data.len() as f64;
-    let confidence = 0.8 + (0.99 - 0.8) * (share * 6.0).min(1.0);
+    let (range, certainty) = (0.99 - 0.8, (share * 6.0).min(1.0));
+    let confidence = if ROUNDS_ONCE {
+        f64::mul_add(range, certainty, 0.8)
+    } else {
+        0.8 + range * certainty
+    };
     Some(Found::new(UTF_8, confidence.min(0.99)))
 }
 
