@@ -1,4 +1,5 @@
 /target/
+/packages/chardet/tests/upstream/tests/data/
 /packages/exifread/tests/upstream/resources/
 /packages/pygments/tests/upstream/examplefiles/
 .venv/

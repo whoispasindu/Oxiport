@@ -25,6 +25,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: ruff check .
       - run: ruff format --check .
+      - run: python scripts/chardet_tables.py --check
       - run: python scripts/inflect_tables.py --check
 
   dependencies:
@@ -32,6 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+      - run: python3 scripts/third_party_licenses.py chardet --check
       - run: python3 scripts/third_party_licenses.py dateparser --check
       - run: python3 scripts/third_party_licenses.py exifread --check
       - run: python3 scripts/third_party_licenses.py ftfy --check
@@ -52,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [dateparser, exifread, ftfy, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, xmltodict]
+        package: [chardet, dateparser, exifread, ftfy, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, xmltodict]
         os: [ubuntu-24.04, macos-latest, windows-latest]
         python: ["3.9", "3.10", "3.15"]
         exclude:
@@ -60,6 +62,8 @@ jobs:
             python: "3.10"
           - os: windows-latest
             python: "3.10"
+          - package: chardet
+            python: "3.9"
           - package: dateparser
             python: "3.9"
           - package: icalendar
@@ -99,6 +103,19 @@ jobs:
           persist-credentials: false
       - run: mv exif-py/tests/resources packages/exifread/tests/upstream/resources
         if: matrix.package == 'exifread'
+      - run: git config --global core.autocrlf false
+        if: matrix.package == 'chardet'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.package == 'chardet'
+        with:
+          repository: chardet/test-data
+          ref: b0c0d206913ba118ffea2f7d306883e7a4a76db7
+          path: chardet-data
+          persist-credentials: false
+      - run: |
+          mv chardet-data packages/chardet/tests/upstream/tests/data
+          echo 7.7.0 > packages/chardet/tests/upstream/tests/data/.test-data-ref
+        if: matrix.package == 'chardet'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: matrix.package == 'pygments'
         with:
@@ -136,7 +153,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [dateparser, exifread, ftfy, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, xmltodict]
+        package: [chardet, dateparser, exifread, ftfy, icalendar, inflect, json5, num2words, phonenumbers, pygments, pyphen, pyspellchecker, sqlparse, tabulate, xmltodict]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
