@@ -191,7 +191,7 @@ pub enum Attrs {
         index: usize,
     },
     Checked(bool),
-    Title(String),
+    Title(Arc<Shared>),
     Ruby(String),
 }
 

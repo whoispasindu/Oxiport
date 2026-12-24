@@ -1,9 +1,12 @@
 //! Definitions of footnotes and abbreviations.
 
+use std::sync::Arc;
+
 use super::scan::Found;
 use super::{Parser, State, Stop};
 use crate::chars::is_space;
 use crate::env::{Env, Key};
+use crate::shared::Shared;
 use crate::text::{after, before, byte_at, find, line_end, part, run, split_lines, strip, unikey};
 use crate::token::{Attrs, Kind, Token};
 
@@ -107,8 +110,10 @@ fn second_line(src: &str, start: usize, end: usize) -> Option<usize> {
 /// `parse_ref_abbr`.
 pub fn abbreviation(env: &mut Env, key: &str, text: &str) {
     env.add_key(Key::Abbreviations);
-    env.abbreviations
-        .set(key.to_owned(), strip(text).to_owned());
+    env.abbreviations.set(
+        key.to_owned(),
+        Arc::new(Shared::new(strip(text).to_owned())),
+    );
 }
 
 impl Parser<'_> {
