@@ -17,7 +17,7 @@ use crate::env::Env;
 use crate::interrupt::Watch;
 use crate::plan::{Plan, Used};
 use crate::text::{after, byte_at, part, unescape_char};
-use crate::token::{Attrs, Kind, Link, Title, Token};
+use crate::token::{Attrs, Kind, Link, Token};
 use crate::url::escape_url;
 use brackets::Brackets;
 use delimiters::Delimiters;
@@ -300,11 +300,7 @@ impl<'p> Inline<'p> {
 
 /// `_add_auto_link`.
 fn push_auto_link(state: &mut State<'_>, text: &str, url: String, source: Range<usize>) {
-    let link = Link {
-        url,
-        title: Title::Missing,
-        label: None,
-    };
+    let link = Link::direct(url, None);
     let token = Token::parent(Kind::Link, vec![Token::raw(Kind::Text, text)]);
     let token = token.with(Attrs::Link(Box::new(link)));
     state.push_parent(token, 1, Some(Raw::Span(source)));

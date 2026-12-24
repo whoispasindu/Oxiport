@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::inline::Matcher;
+use crate::shared::Shared;
 
 /// A dictionary that keeps its order, like the one of Python.
 #[derive(Clone, Debug)]
@@ -48,11 +49,11 @@ impl<V> Dict<V> {
 }
 
 /// The definition of a link.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct Reference {
-    pub url: String,
+    pub url: Shared,
     pub label: String,
-    pub title: Option<String>,
+    pub title: Option<Shared>,
 }
 
 /// The keys that Rust adds to `env`, in the order in which it did so.
@@ -86,7 +87,7 @@ pub struct TocItem {
 /// Definitions and footnotes.
 #[derive(Debug, Default)]
 pub struct Env {
-    pub references: Dict<Reference>,
+    pub references: Dict<Arc<Reference>>,
     /// Whether somebody will look at the blank lines.
     pub is_wanted: bool,
     pub blank_lines: Option<Arc<BlankLines>>,

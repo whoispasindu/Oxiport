@@ -148,7 +148,7 @@ impl Renderer<'_, '_> {
     }
 
     fn address(&mut self, name: &str, link: &Link) {
-        let url = sanitize(&link.url, &self.options.protocols);
+        let url = sanitize(link.url(), &self.options.protocols);
         attribute(&mut self.made, name, url);
     }
 

@@ -284,6 +284,45 @@ def test_a_state_with_references():
     assert links == {"A": {"url": "/a", "label": "a"}, "B": {"url": "/b", "label": "b", "title": "c"}}
 
 
+def link_attributes(tokens):
+    for token in tokens:
+        if token["type"] in ("link", "image"):
+            yield token["attrs"]
+        yield from link_attributes(token.get("children", []))
+
+
+def test_uses_of_a_reference_share_its_texts():
+    text = "[a] [b][a] ![a]\n\n> *[a]*\n\n[r(t)][a] x[^1]\n\n[^1]: [a]\n\n[a]: /address 'a title'\n"
+    seen = []
+
+    class Renderer(port.HTMLRenderer):
+        def link(self, text, url, title=None):
+            seen.append({"url": url, "title": title})
+            return super().link(text, url, title)
+
+        def image(self, text, url, title=None):
+            seen.append({"url": url, "title": title})
+            return super().image(text, url, title)
+
+    tokens, state = port.create_markdown(renderer="ast", plugins=PLUGINS).parse(text)
+    _, own_state = port.create_markdown(renderer=Renderer(), plugins=PLUGINS).parse(text)
+    for found, env in ((list(link_attributes(tokens)), state.env), (seen, own_state.env)):
+        assert len(found) == 6
+        reference = env["ref_links"]["A"]
+        assert reference == {"url": "/address", "label": "a", "title": "a title"}
+        assert all(attrs["url"] is reference["url"] and attrs["title"] is reference["title"] for attrs in found)
+
+
+def test_given_references_keep_their_strings():
+    state = port.BlockState()
+    given = {"url": "".join(["/add", "ress"]), "label": "a", "title": "".join(["a ", "title"])}
+    state.env["ref_links"]["A"] = given
+    tokens, _ = port.create_markdown(renderer="ast").parse("[a] [a]", state)
+    found = list(link_attributes(tokens))
+    assert len(found) == 2
+    assert all(attrs["url"] is given["url"] and attrs["title"] is given["title"] for attrs in found)
+
+
 def test_objects_are_freed():
     md = port.create_markdown(plugins=PLUGINS, renderer=Shouting())
     md(TEXT)

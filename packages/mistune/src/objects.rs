@@ -4,7 +4,7 @@ use pyo3::intern;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList, PyString};
 
-use crate::token::{Attrs, Body, Kind, Link, NAMES, Title, Token};
+use crate::token::{Attrs, Body, Kind, Link, NAMES, Target, Token};
 
 /// Tokens as a list of dictionaries.
 pub fn list<'py>(py: Python<'py>, tokens: &[Token]) -> PyResult<Bound<'py, PyList>> {
@@ -126,10 +126,19 @@ pub fn attributes<'py>(py: Python<'py>, token: &Token) -> PyResult<Option<Bound<
 
 fn link_attributes(link: &Link, attrs: &Bound<'_, PyDict>) -> PyResult<()> {
     let py = attrs.py();
-    attrs.set_item(intern!(py, "url"), &link.url)?;
-    match &link.title {
-        Title::Missing => Ok(()),
-        Title::None => attrs.set_item(intern!(py, "title"), py.None()),
-        Title::Some(title) => attrs.set_item(intern!(py, "title"), title),
+    let (name, title_name) = (intern!(py, "url"), intern!(py, "title"));
+    match &link.target {
+        Target::Direct { url, title } => {
+            attrs.set_item(name, url)?;
+            match title {
+                Some(title) => attrs.set_item(title_name, title),
+                None => Ok(()),
+            }
+        }
+        Target::Reference(reference) => {
+            attrs.set_item(name, reference.url.object(py))?;
+            let title = reference.title.as_ref().map(|title| title.object(py));
+            attrs.set_item(title_name, title)
+        }
     }
 }

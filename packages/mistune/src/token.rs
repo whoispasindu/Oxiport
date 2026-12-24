@@ -1,5 +1,10 @@
 //! The pieces of a document.
 
+use std::sync::Arc;
+
+use crate::env::Reference;
+use crate::shared::Shared;
+
 /// Types of tokens. Their names are in `NAMES`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
@@ -93,21 +98,42 @@ pub const NAMES: [&str; 42] = [
     "task_list_item",
 ];
 
-/// The title of a link. References always say something about it.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Title {
-    Missing,
-    None,
-    Some(String),
-}
-
 /// Where a link or an image points to.
 #[derive(Clone, Debug)]
+pub enum Target {
+    Direct { url: String, title: Option<String> },
+    Reference(Arc<Reference>),
+}
+
+/// What a link or an image knows apart from its children.
+#[derive(Clone, Debug)]
 pub struct Link {
-    pub url: String,
-    pub title: Title,
+    pub target: Target,
     /// The key and the label of a reference.
     pub label: Option<(String, String)>,
+}
+
+impl Link {
+    pub fn direct(url: String, title: Option<String>) -> Self {
+        Self {
+            target: Target::Direct { url, title },
+            label: None,
+        }
+    }
+
+    pub fn url(&self) -> &str {
+        match &self.target {
+            Target::Direct { url, .. } => url,
+            Target::Reference(reference) => reference.url.as_str(),
+        }
+    }
+
+    pub fn title(&self) -> Option<&str> {
+        match &self.target {
+            Target::Direct { title, .. } => title.as_deref(),
+            Target::Reference(reference) => reference.title.as_ref().map(Shared::as_str),
+        }
+    }
 }
 
 /// What a list knows apart from its items.

@@ -19,6 +19,7 @@ use crate::env::{BlankLines, Env, Key, Reference};
 use crate::interrupt::Watch;
 use crate::links::{href, title};
 use crate::plan::{Plan, Used};
+use crate::shared::Shared;
 use crate::text::{
     after, byte_at, char_at, expand_leading_tab, is_filled, line_end, part, run, trim_lines,
     unescape_char, unikey,
@@ -357,11 +358,11 @@ impl<'p> Parser<'p> {
         };
         if self.env.references.get(&key).is_none() {
             let reference = Reference {
-                url: escape_url(&unescape_char(part(src, range))),
+                url: Shared::new(escape_url(&unescape_char(part(src, range)))),
                 label: label.to_owned(),
-                title: title.filter(|title| !title.is_empty()),
+                title: title.filter(|title| !title.is_empty()).map(Shared::new),
             };
-            self.env.references.set(key, reference);
+            self.env.references.set(key, Arc::new(reference));
         }
         Some(end)
     }
