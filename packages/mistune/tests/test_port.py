@@ -313,6 +313,32 @@ def test_uses_of_a_reference_share_its_texts():
         assert all(attrs["url"] is reference["url"] and attrs["title"] is reference["title"] for attrs in found)
 
 
+def test_uses_of_an_abbreviation_share_its_title():
+    text = "AB x AB *AB*\n\n- AB x[^1]\n\n[^1]: AB\n\n*[AB]: a title\n"
+    seen = []
+
+    class Renderer(port.HTMLRenderer):
+        def abbr(self, text, title):
+            seen.append(title)
+            return text
+
+    def titles(tokens):
+        for token in tokens:
+            if token["type"] == "abbr":
+                yield token["attrs"]["title"]
+            yield from titles(token.get("children", []))
+
+    tokens, state = port.create_markdown(renderer="ast", plugins=PLUGINS).parse(text)
+    own = Renderer()
+    md = port.create_markdown(renderer=own, plugins=PLUGINS)
+    own.register("abbr", Renderer.abbr)
+    _, own_state = md.parse(text)
+    for found, env in ((list(titles(tokens)), state.env), (seen, own_state.env)):
+        assert len(found) == 5
+        assert env["ref_abbrs"] == {"AB": "a title"}
+        assert all(title is env["ref_abbrs"]["AB"] for title in found)
+
+
 def test_given_references_keep_their_strings():
     state = port.BlockState()
     given = {"url": "".join(["/add", "ress"]), "label": "a", "title": "".join(["a ", "title"])}
