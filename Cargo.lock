@@ -197,6 +197,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxiport-qrcode"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+]
+
+[[package]]
 name = "oxiport-snowballstemmer"
 version = "0.1.0"
 dependencies = [

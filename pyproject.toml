@@ -32,6 +32,8 @@ extend-exclude = [
     "packages/num2words/python/oxiport_num2words/lang_*.py",
     "packages/phonenumbers/python/oxiport_phonenumbers",
     "packages/pygments/python/oxiport_pygments",
+    "packages/qrcode/python/oxiport_qrcode/{LUT,__init__,__main__,base,console_scripts,constants,exceptions,main,release,util}.py",
+    "packages/qrcode/python/oxiport_qrcode/{compat,image}",
     "packages/snowballstemmer/python/oxiport_snowballstemmer/{__init__,among,basestemmer}.py",
     "packages/snowballstemmer/python/oxiport_snowballstemmer/*_stemmer.py",
     "packages/sqlparse/python/oxiport_sqlparse",
