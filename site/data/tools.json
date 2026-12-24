@@ -565,6 +565,33 @@
       "credit": "The API and the Python code come from tldextract by John Kurkowski and contributors. The suffixes come from the Public Suffix List, under the Mozilla Public License 2.0."
     },
     {
+      "id": "tomlkit",
+      "replaces": "tomlkit",
+      "downloads": 603.7,
+      "original": "https://github.com/python-poetry/tomlkit",
+      "originalVersion": "0.15.3",
+      "does": "Read and change TOML files without losing comments",
+      "status": "built",
+      "package": "oxiport-tomlkit",
+      "published": false,
+      "pitch": "Reads a TOML file such as pyproject.toml, lets a program change it, and writes it back with every comment and space where it was. Poetry and many release tools use it. The original reads letter by letter in Python, so large lock files take long. Rust reads and writes them here, and gives you the same Python objects.",
+      "swap": {
+        "before": "import tomlkit",
+        "after": "import oxiport_tomlkit as tomlkit"
+      },
+      "example": ["doc = tomlkit.parse('version = \"1.0\"  # stable\\n')", "doc[\"version\"] = \"1.1\"", "tomlkit.dumps(doc)"],
+      "output": "'version = \"1.1\"  # stable\\n'",
+      "upstreamTests": { "passed": 1482, "total": 1482 },
+      "differences": [
+        "Changes to a document run at the original's speed. Reading and writing it are faster.",
+        "Files with an error, or with more than 40 levels of nesting, are read at the original's speed.",
+        "Programs from other packages import tomlkit itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API, the rules and the Python code come from TOML Kit by Sébastien Eustace and contributors."
+    },
+    {
       "id": "trafilatura",
       "replaces": "trafilatura",
       "downloads": 17.2,
