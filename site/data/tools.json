@@ -463,7 +463,7 @@
       "does": "Read C code and write it back",
       "status": "built",
       "package": "oxiport-pycparser",
-      "published": false,
+      "published": true,
       "pitch": "Turns C code into a tree that a Python program can search and change, and writes it back as C. cffi uses it to read the declarations of C libraries. The original looks at every word of the code in Python, which takes long when headers add thousands of lines. Rust reads the code here, and you get the same tree.",
       "swap": {
         "before": "from pycparser import c_parser",
