@@ -39,6 +39,7 @@ extend-exclude = [
     "packages/num2words/python/oxiport_num2words/{base,cli,compat,currency,utils}.py",
     "packages/num2words/python/oxiport_num2words/lang_*.py",
     "packages/phonenumbers/python/oxiport_phonenumbers",
+    "packages/pycparser/python/oxiport_pycparser/{__init__,_ast_gen,ast_transforms,c_ast,c_generator,c_lexer,c_parser}.py",
     "packages/pygments/python/oxiport_pygments",
     "packages/qrcode/python/oxiport_qrcode/{LUT,__init__,__main__,base,console_scripts,constants,exceptions,main,release,util}.py",
     "packages/qrcode/python/oxiport_qrcode/{compat,image}",

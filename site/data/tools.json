@@ -455,6 +455,39 @@
       "credit": "The API, the phone number data and the Python code come from phonenumbers by David Drysdale and contributors, a port of Google's libphonenumber."
     },
     {
+      "id": "pycparser",
+      "replaces": "pycparser",
+      "downloads": 1311.5,
+      "original": "https://github.com/eliben/pycparser",
+      "originalVersion": "3.12",
+      "does": "Read C code and write it back",
+      "status": "built",
+      "package": "oxiport-pycparser",
+      "published": false,
+      "pitch": "Turns C code into a tree that a Python program can search and change, and writes it back as C. cffi uses it to read the declarations of C libraries. The original looks at every word of the code in Python, which takes long when headers add thousands of lines. Rust reads the code here, and you get the same tree.",
+      "swap": {
+        "before": "from pycparser import c_parser",
+        "after": "from oxiport_pycparser import c_parser"
+      },
+      "example": [
+        "tree = c_parser.CParser().parse(\"unsigned int *names[4];\")",
+        "tree.ext[0].type.type.type.type.names"
+      ],
+      "output": "['unsigned', 'int']",
+      "upstreamTests": {
+        "passed": 451,
+        "total": 451
+      },
+      "differences": [
+        "Code with an error takes a little longer, because the original Python code writes the error message.",
+        "Subclasses of the parser and of the C generator run at the original's speed. So do the [[attributes]] of C23.",
+        "Programs from other packages, such as cffi, import pycparser itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API, the rules and the Python code come from pycparser by Eli Bendersky and contributors."
+    },
+    {
       "id": "tabulate",
       "replaces": "tabulate",
       "downloads": 226.6,
