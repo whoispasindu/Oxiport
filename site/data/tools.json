@@ -604,7 +604,7 @@
       "does": "Reduce words to their stems, for search",
       "status": "built",
       "package": "oxiport-snowballstemmer",
-      "published": false,
+      "published": true,
       "pitch": "Cuts words down to their stems, so that a search for \"running\" also finds \"run\". Sphinx uses it to build the search of documentation. All 38 stemmers are translated from the original's Python code into Rust by a program, and give the same stem for all 11.7 million words that the Snowball project tests with.",
       "swap": {
         "before": "import snowballstemmer",
