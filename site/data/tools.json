@@ -233,7 +233,7 @@
       "does": "Search and reshape JSON data with short expressions",
       "status": "built",
       "package": "oxiport-jmespath",
-      "published": false,
+      "published": true,
       "pitch": "Picks, filters and reshapes data from JSON with one short expression. The AWS tools use it for their --query option. The original walks through every element in Python, which takes long for big answers. Rust does the loops here, and short searches keep running the original's Python code.",
       "swap": {
         "before": "import jmespath",
