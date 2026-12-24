@@ -46,6 +46,7 @@ extend-exclude = [
     "packages/snowballstemmer/python/oxiport_snowballstemmer/*_stemmer.py",
     "packages/sqlparse/python/oxiport_sqlparse",
     "packages/tabulate/python/oxiport_tabulate/__init__.py",
+    "packages/tinycss2/python/oxiport_tinycss2/{__init__,ast,bytes,color3,color4,color5,nth,parser,serializer,tokenizer}.py",
     "packages/tldextract/python/oxiport_tldextract/{__init__,__main__,_version,cache,cli,remote,suffix_list,tldextract}.py",
     "packages/tomlkit/python/oxiport_tomlkit/{__init__,_compat,_types,_utils,api,container,exceptions,items,parser,source,toml_document,toml_file}.py",
     "packages/trafilatura/python/oxiport_trafilatura/{__init__,baseline,cli,cli_utils,core,deduplication,downloads,external,feeds,htmlprocessing,json_metadata,justext_lite,main_extractor,meta,metadata,readability_lxml,settings,sitemaps,spider,utils,xml,xpaths}.py",
