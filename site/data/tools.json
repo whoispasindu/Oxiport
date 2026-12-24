@@ -64,7 +64,7 @@
       "does": "Turn Markdown into HTML, by the CommonMark rules",
       "status": "built",
       "package": "oxiport-markdown-it-py",
-      "published": false,
+      "published": true,
       "pitch": "Turns Markdown into HTML exactly as the CommonMark standard describes it. Rich, Jupyter Book and many documentation tools use it. The original tries its rules on every line and letter in Python. Here Rust does this work, and gives you the same tokens and the same HTML.",
       "swap": {
         "before": "from markdown_it import MarkdownIt",
