@@ -631,7 +631,7 @@
       "does": "Make QR codes as pictures, SVG or text",
       "status": "built",
       "package": "oxiport-qrcode",
-      "published": false,
+      "published": true,
       "pitch": "Turns a link or any other text into a QR code. The original tries eight patterns for every code and counts their dark and light cells in Python, then draws each cell one by one. Rust does both here, and gives the same picture, pixel for pixel.",
       "swap": {
         "before": "import qrcode",
