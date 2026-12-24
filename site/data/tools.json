@@ -58,6 +58,7 @@
     {
       "id": "mistune",
       "replaces": "mistune",
+      "downloads": 73.4,
       "original": "https://github.com/lepture/mistune",
       "originalVersion": "3.4.0",
       "does": "Turn Markdown into HTML, with your own renderers",
