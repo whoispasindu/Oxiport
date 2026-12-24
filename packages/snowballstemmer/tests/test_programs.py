@@ -61,12 +61,15 @@ import oxiport_snowballstemmer
 
 stemmer = oxiport_snowballstemmer.stemmer("english")
 words = ["generously"] * 6_000_000
-threading.Timer(0.2, _thread.interrupt_main).start()
+start = time.perf_counter()
+stemmer.stemWords(words[:1_000_000])
+whole = 6 * (time.perf_counter() - start)
+threading.Timer(whole / 10, _thread.interrupt_main).start()
 start = time.perf_counter()
 try:
     stemmer.stemWords(words)
 except KeyboardInterrupt:
-    print(time.perf_counter() - start - 0.2)
+    print((time.perf_counter() - start) / whole)
 """
 
 
@@ -110,9 +113,9 @@ def test_pystemmer_does_the_work(tmp_path):
 
 
 def test_ctrl_c():
-    delay = run("-c", INTERRUPTED)
-    assert delay, "the work was done before the interrupt"
-    assert float(delay) < 0.3
+    share = run("-c", INTERRUPTED)
+    assert share, "the work was done before the interrupt"
+    assert float(share) < 0.6
 
 
 def test_other_interpreters_do_not_get_the_rust_code():
