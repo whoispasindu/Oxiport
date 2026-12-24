@@ -1,0 +1,18 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "tinycss2 1.5.1",
+  "date": "2026-12-25",
+  "note": "Median times, the lower speedup of two runs. Starting Python is part of the start measurement.",
+  "results": [
+    { "name": "serialize, the same stylesheet", "original_ms": 4.25, "port_ms": 0.597, "speedup": 7.1 },
+    { "name": "parse_stylesheet, 35 KB of CSS", "original_ms": 14.4, "port_ms": 2.58, "speedup": 5.6 },
+    { "name": "parse_blocks_contents, a style attribute", "original_ms": 0.0214, "port_ms": 0.00524, "speedup": 4.1 },
+    { "name": "serialize, 3 values", "original_ms": 0.00242, "port_ms": 0.000645, "speedup": 3.7 },
+    { "name": "parse_blocks_contents of its 150 rules", "original_ms": 0.697, "port_ms": 0.283, "speedup": 2.5 },
+    { "name": "serialize_identifier", "original_ms": 0.000777, "port_ms": 0.000305, "speedup": 2.5 },
+    { "name": "color3.parse_color of rgb(10, 20, 30)", "original_ms": 0.0114, "port_ms": 0.00485, "speedup": 2.4 },
+    { "name": "parse_one_component_value of one word", "original_ms": 0.00127, "port_ms": 0.000772, "speedup": 1.6 },
+    { "name": "Start Python and parse one rule", "original_ms": 88, "port_ms": 91.8, "speedup": 0.96 }
+  ]
+}
