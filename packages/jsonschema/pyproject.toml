@@ -1,0 +1,70 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxiport-jsonschema"
+version = "0.1.0"
+description = "Rust-powered drop-in replacement for jsonschema"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD-PARTY-LICENSES.txt"]
+requires-python = ">=3.10"
+keywords = ["validation", "data validation", "jsonschema", "json", "json schema", "rust"]
+dependencies = [
+    "attrs>=22.2.0",
+    "jsonschema-specifications>=2023.03.6",
+    "referencing>=0.28.4",
+    "rpds-py>=0.25.0",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: File Formats :: JSON",
+    "Topic :: File Formats :: JSON :: JSON Schema",
+]
+
+[project.optional-dependencies]
+format = [
+    "fqdn",
+    "idna",
+    "isoduration",
+    "jsonpointer>1.13",
+    "rfc3339-validator",
+    "rfc3987",
+    "uri_template",
+    "webcolors>=1.11",
+]
+format-nongpl = [
+    "fqdn",
+    "idna",
+    "isoduration",
+    "jsonpointer>1.13",
+    "rfc3339-validator",
+    "rfc3986-validator>0.1.0",
+    "rfc3987-syntax>=1.1.0",
+    "uri_template",
+    "webcolors>=24.6.0",
+]
+
+[project.scripts]
+oxiport-jsonschema = "oxiport_jsonschema.cli:main"
+
+[project.urls]
+Homepage = "https://oxiport.whoispasindu.workers.dev/tools/jsonschema/"
+Repository = "https://github.com/whoispasindu/Oxiport"
+Issues = "https://github.com/whoispasindu/Oxiport/issues"
+
+[dependency-groups]
+dev = [
+    { include-group = "upstream" },
+    "jsonschema==4.26.0",
+]
+upstream = ["jsonpath-ng", "pytest>=9", "pytest-benchmark>=5"]
+
+[tool.maturin]
+module-name = "oxiport_jsonschema._core"
+python-source = "python"
