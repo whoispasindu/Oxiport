@@ -1,0 +1,19 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "pycparser 3.12",
+  "date": "2026-12-25",
+  "note": "Median times, the lower speedup of two runs. Starting Python is part of the start measurement.",
+  "results": [
+    { "name": "parse, a table of 5,000 numbers", "original_ms": 50, "port_ms": 2.21, "speedup": 23 },
+    { "name": "parse, a program of 3.7 KB", "original_ms": 3.78, "port_ms": 0.226, "speedup": 17 },
+    { "name": "parse, 31 KB of C with system headers", "original_ms": 13.9, "port_ms": 0.97, "speedup": 14 },
+    { "name": "parse, 4 declarations of a C library", "original_ms": 0.222, "port_ms": 0.0328, "speedup": 6.8 },
+    { "name": "Write the program as C", "original_ms": 0.401, "port_ms": 0.0654, "speedup": 6.1 },
+    { "name": "Write the code with system headers as C", "original_ms": 0.884, "port_ms": 0.239, "speedup": 3.7 },
+    { "name": "parse of int a;", "original_ms": 0.018, "port_ms": 0.0133, "speedup": 1.3 },
+    { "name": "parse, a program with an error at the end", "original_ms": 3.82, "port_ms": 4.48, "speedup": 0.85 },
+    { "name": "Write int a;", "original_ms": 0.00176, "port_ms": 0.004, "speedup": 0.44 },
+    { "name": "Start Python and parse int a;", "original_ms": 153, "port_ms": 166, "speedup": 0.92 }
+  ]
+}
