@@ -31,6 +31,8 @@ extend-exclude = [
     "packages/langdetect/python/oxiport_langdetect/utils",
     "packages/markdown/python/oxiport_markdown/{__init__,__main__,__meta__,blockparser,blockprocessors,core,htmlparser,inlinepatterns,postprocessors,preprocessors,serializers,test_tools,treeprocessors,util}.py",
     "packages/markdown/python/oxiport_markdown/extensions",
+    "packages/markdown-it-py/python/oxiport_markdown_it/{_punycode,main,parser_block,parser_inline,renderer,ruler,token,tree}.py",
+    "packages/markdown-it-py/python/oxiport_markdown_it/{cli,common,helpers,presets,rules_block,rules_core,rules_inline}",
     "packages/mistune/python/oxiport_mistune/{__init__,__main__,block_parser,core,helpers,inline_parser,list_parser,markdown,toc,util}.py",
     "packages/mistune/python/oxiport_mistune/{_inline,directives,plugins,renderers}",
     "packages/num2words/python/oxiport_num2words/{base,cli,compat,currency,utils}.py",

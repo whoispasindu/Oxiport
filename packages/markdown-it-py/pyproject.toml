@@ -1,0 +1,55 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxiport-markdown-it-py"
+version = "0.1.0"
+description = "Rust-powered drop-in replacement for markdown-it-py"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "LICENSE.markdown-it", "THIRD-PARTY-LICENSES.txt"]
+requires-python = ">=3.10"
+keywords = ["markdown-it", "markdown", "commonmark", "parser", "rust"]
+dependencies = ["mdurl~=0.1"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Text Processing :: Markup :: HTML",
+    "Topic :: Text Processing :: Markup :: Markdown",
+]
+
+[project.optional-dependencies]
+linkify = ["linkify-it-py>=2.2.1,<3"]
+plugins = ["mdit-py-plugins>=0.5.0"]
+
+[project.scripts]
+oxiport-markdown-it = "oxiport_markdown_it.cli.parse:main"
+
+[project.urls]
+Homepage = "https://oxiport.whoispasindu.workers.dev/tools/markdown-it-py/"
+Repository = "https://github.com/whoispasindu/Oxiport"
+Issues = "https://github.com/whoispasindu/Oxiport/issues"
+
+[dependency-groups]
+dev = [
+    { include-group = "upstream" },
+    "markdown-it-py==4.4.0",
+    "mdit-py-plugins>=0.5.0",
+]
+upstream = [
+    "pytest>=9",
+    "pytest-benchmark>=5",
+    "pytest-regressions",
+    "pytest-timeout",
+    "linkify-it-py>=2.2.1,<3",
+    "flit_core>=3.4,<5",
+    "requests",
+]
+
+[tool.maturin]
+module-name = "oxiport_markdown_it._core"
+python-source = "python"

@@ -6,6 +6,7 @@
 *.ics -text
 packages/icalendar/tests/upstream/fuzzed/** -text
 packages/markdown/tests/upstream/** -text
+packages/markdown-it-py/tests/upstream/** -text
 packages/mistune/tests/upstream/** -text
 packages/pygments/tests/upstream/** -text
 packages/tomlkit/tests/upstream/** -text

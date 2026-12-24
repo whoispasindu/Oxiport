@@ -173,6 +173,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxiport-markdown-it-py"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+]
+
+[[package]]
 name = "oxiport-mistune"
 version = "0.1.2"
 dependencies = [
