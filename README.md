@@ -10,12 +10,14 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-exifread](packages/exifread) | [ExifRead](https://github.com/ianare/exif-py) 3.5.1 | 31 of 31 pass | up to 385x |
 | [oxiport-icalendar](packages/icalendar) | [icalendar](https://github.com/collective/icalendar) 7.3.3 | 17,786 of 17,786 pass | up to 29x |
 | [oxiport-inflect](packages/inflect) | [inflect](https://github.com/jaraco/inflect) 7.6.0 | 273 of 273 pass | up to 32x |
+| [oxiport-jmespath](packages/jmespath) | [jmespath](https://github.com/jmespath/jmespath.py) 1.1.0 | 991 of 991 pass | up to 15x |
 | [oxiport-json5](packages/json5) | [json5](https://github.com/dpranke/pyjson5) 0.17.3 | 79 of 79 pass | up to 3,486x |
 | [oxiport-jsbeautifier](packages/jsbeautifier) | [jsbeautifier](https://github.com/beautifier/js-beautify) 2.0.3 | 12 of 12 pass | up to 19x |
 | [oxiport-json-repair](packages/json-repair) | [json-repair](https://github.com/mangiucugna/json_repair) 0.64.10 | 552 of 552 pass | up to 53x |
 | [oxiport-langdetect](packages/langdetect) | [langdetect](https://github.com/Mimino666/langdetect) 1.0.9 | 8 of 8 pass | up to 50x |
 | [oxiport-num2words](packages/num2words) | [num2words](https://github.com/savoirfairelinux/num2words) 0.5.14 | 1,434 of 1,434 pass | up to 79x |
 | [oxiport-jsonschema](packages/jsonschema) | [jsonschema](https://github.com/python-jsonschema/jsonschema) 4.26.0 | 7,288 of 7,288 pass | up to 23x |
+| [oxiport-markdown-it-py](packages/markdown-it-py) | [markdown-it-py](https://github.com/executablebooks/markdown-it-py) 4.4.0 | 1,499 of 1,499 pass | up to 17x |
 | [oxiport-mistune](packages/mistune) | [mistune](https://github.com/lepture/mistune) 3.4.0 | 1,324 of 1,324 pass | up to 23x |
 | [oxiport-phonenumbers](packages/phonenumbers) | [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) 9.0.46 | 329 of 329 pass | up to 22x |
 | [oxiport-pygments](packages/pygments) | [Pygments](https://github.com/pygments/pygments) 2.21.0 | 5,329 of 5,329 pass | up to 30x |
@@ -23,6 +25,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-pyspellchecker](packages/pyspellchecker) | [pyspellchecker](https://github.com/barrust/pyspellchecker) 0.9.1 | 59 of 59 pass | up to 104x |
 | [oxiport-sqlparse](packages/sqlparse) | [sqlparse](https://github.com/andialbrecht/sqlparse) 0.6.1 | 538 of 538 pass | up to 184x |
 | [oxiport-tabulate](packages/tabulate) | [tabulate](https://github.com/astanin/python-tabulate) 0.10.0 | 318 of 318 pass | up to 37x |
+| [oxiport-tomlkit](packages/tomlkit) | [tomlkit](https://github.com/python-poetry/tomlkit) 0.15.3 | 1,482 of 1,482 pass | up to 38x |
 | [oxiport-faker](packages/faker) | [Faker](https://github.com/joke2k/faker) 40.83.0 | 2,685 of 2,685 pass | up to 8.3x |
 | [oxiport-tldextract](packages/tldextract) | [tldextract](https://github.com/john-kurkowski/tldextract) 5.4.0 | 92 of 92 pass | up to 42x |
 | [oxiport-trafilatura](packages/trafilatura) | [trafilatura](https://github.com/adbar/trafilatura) 2.4.0 | 5,255 of 5,255 pass | up to 5.5x |

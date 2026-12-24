@@ -7,8 +7,10 @@
 packages/icalendar/tests/upstream/fuzzed/** -text
 packages/jsonschema/tests/upstream/** -text
 packages/markdown/tests/upstream/** -text
+packages/markdown-it-py/tests/upstream/** -text
 packages/mistune/tests/upstream/** -text
 packages/pygments/tests/upstream/** -text
+packages/tomlkit/tests/upstream/** -text
 packages/trafilatura/tests/upstream/** -text
 
 # Left out of the GitHub language bar: the original tests, and the Python

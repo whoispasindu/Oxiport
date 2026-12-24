@@ -1,0 +1,20 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "jmespath 1.1.0",
+  "date": "2026-12-24",
+  "note": "Median times, the lower speedup of two runs. Starting Python is part of the start measurement.",
+  "results": [
+    { "name": "Filter 1,000 objects and build a new one from each", "original_ms": 6.35, "port_ms": 0.435, "speedup": 15 },
+    { "name": "max_by with 1,000 objects", "original_ms": 0.526, "port_ms": 0.0557, "speedup": 9.4 },
+    { "name": "sort_by with 1,000 objects", "original_ms": 0.54, "port_ms": 0.102, "speedup": 5.3 },
+    { "name": "One field of 1,000 objects", "original_ms": 0.318, "port_ms": 0.0704, "speedup": 4.5 },
+    { "name": "Compile an expression of 90 characters", "original_ms": 0.0313, "port_ms": 0.00866, "speedup": 3.6 },
+    { "name": "sum of 100,000 numbers", "original_ms": 6.12, "port_ms": 2.33, "speedup": 2.6 },
+    { "name": "One field of one object", "original_ms": 0.00169, "port_ms": 0.0016, "speedup": 1.1 },
+    { "name": "One field of 20 objects", "original_ms": 0.00657, "port_ms": 0.00645, "speedup": 1 },
+    { "name": "a.b.c", "original_ms": 0.00173, "port_ms": 0.00174, "speedup": 1 },
+    { "name": "Compile a.b.c", "original_ms": 0.00504, "port_ms": 0.00501, "speedup": 1 },
+    { "name": "Start Python, import and search once", "original_ms": 133, "port_ms": 170, "speedup": 0.78 }
+  ]
+}

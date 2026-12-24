@@ -83,6 +83,33 @@
       "credit": "The API, the rules and the Python code come from jsonschema by Julian Berman and contributors."
     },
     {
+      "id": "markdown-it-py",
+      "replaces": "markdown-it-py",
+      "downloads": 613.8,
+      "original": "https://github.com/executablebooks/markdown-it-py",
+      "originalVersion": "4.4.0",
+      "does": "Turn Markdown into HTML, by the CommonMark rules",
+      "status": "built",
+      "package": "oxiport-markdown-it-py",
+      "published": false,
+      "pitch": "Turns Markdown into HTML exactly as the CommonMark standard describes it. Rich, Jupyter Book and many documentation tools use it. The original tries its rules on every line and letter in Python. Here Rust does this work, and gives you the same tokens and the same HTML.",
+      "swap": {
+        "before": "from markdown_it import MarkdownIt",
+        "after": "from oxiport_markdown_it import MarkdownIt"
+      },
+      "example": ["MarkdownIt().render('# Hello\\n\\nThis is *fast*.')"],
+      "output": "'<h1>Hello</h1>\\n<p>This is <em>fast</em>.</p>\\n'",
+      "upstreamTests": { "passed": 1499, "total": 1499 },
+      "differences": [
+        "Finding bare links (linkify, as in the gfm-like preset), parser rules of your own and nesting deeper than 100 levels run at the original's speed.",
+        "With a highlight function or render rules of your own, only the parsing is faster.",
+        "Plugins from other packages import markdown_it itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API, the rules and the Python code come from markdown-it-py by Chris Sewell and the Executable Books project, a port of markdown-it by Vitaly Puzrin and Alex Kocharin."
+    },
+    {
       "id": "mistune",
       "replaces": "mistune",
       "downloads": 73.4,
@@ -250,6 +277,33 @@
       ],
       "license": "BSD-3-Clause",
       "credit": "The API, the language data and the Python code come from dateparser by Scrapinghub and the dateparser contributors."
+    },
+    {
+      "id": "jmespath",
+      "replaces": "jmespath",
+      "downloads": 623.8,
+      "original": "https://github.com/jmespath/jmespath.py",
+      "originalVersion": "1.1.0",
+      "does": "Search and reshape JSON data with short expressions",
+      "status": "built",
+      "package": "oxiport-jmespath",
+      "published": true,
+      "pitch": "Picks, filters and reshapes data from JSON with one short expression. The AWS tools use it for their --query option. The original walks through every element in Python, which takes long for big answers. Rust does the loops here, and short searches keep running the original's Python code.",
+      "swap": {
+        "before": "import jmespath",
+        "after": "import oxiport_jmespath as jmespath"
+      },
+      "example": ["data = {\"servers\": [{\"name\": \"a\", \"up\": True}, {\"name\": \"b\", \"up\": False}]}", "jmespath.search(\"servers[?up].name\", data)"],
+      "output": "['a']",
+      "upstreamTests": { "passed": 991, "total": 991 },
+      "differences": [
+        "Searches in lists of fewer than 24 elements run the Python code and take as long as with the original.",
+        "Data of other types than those that JSON gives runs at the original's speed.",
+        "The command is called oxiport-jp, not jp.py.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API and the Python code come from jmespath by James Saryerwinnie and contributors."
     },
     {
       "id": "json5",
@@ -563,6 +617,33 @@
       ],
       "license": "BSD-3-Clause",
       "credit": "The API and the Python code come from tldextract by John Kurkowski and contributors. The suffixes come from the Public Suffix List, under the Mozilla Public License 2.0."
+    },
+    {
+      "id": "tomlkit",
+      "replaces": "tomlkit",
+      "downloads": 603.7,
+      "original": "https://github.com/python-poetry/tomlkit",
+      "originalVersion": "0.15.3",
+      "does": "Read and change TOML files without losing comments",
+      "status": "built",
+      "package": "oxiport-tomlkit",
+      "published": true,
+      "pitch": "Reads a TOML file such as pyproject.toml, lets a program change it, and writes it back with every comment and space where it was. Poetry and many release tools use it. The original reads letter by letter in Python, so large lock files take long. Rust reads and writes them here, and gives you the same Python objects.",
+      "swap": {
+        "before": "import tomlkit",
+        "after": "import oxiport_tomlkit as tomlkit"
+      },
+      "example": ["doc = tomlkit.parse('version = \"1.0\"  # stable\\n')", "doc[\"version\"] = \"1.1\"", "tomlkit.dumps(doc)"],
+      "output": "'version = \"1.1\"  # stable\\n'",
+      "upstreamTests": { "passed": 1482, "total": 1482 },
+      "differences": [
+        "Changes to a document run at the original's speed. Reading and writing it are faster.",
+        "Files with an error, or with more than 40 levels of nesting, are read at the original's speed.",
+        "Programs from other packages import tomlkit itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API, the rules and the Python code come from TOML Kit by Sébastien Eustace and contributors."
     },
     {
       "id": "trafilatura",
