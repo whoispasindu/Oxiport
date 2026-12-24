@@ -3,7 +3,7 @@
 use super::{Inline, Item, Node, Raw, State};
 use crate::links::{label_end, link};
 use crate::text::{after, byte_at, part, unikey};
-use crate::token::{Attrs, Kind, Link, Title, Token};
+use crate::token::{Attrs, Kind, Link, Target, Token};
 
 const LABEL_LENGTH: usize = 999;
 
@@ -202,10 +202,8 @@ impl Inline<'_> {
 
     /// The address and the title that belong to a key.
     pub(super) fn reference_link(&self, key: &str) -> Option<Link> {
-        let reference = self.env.references.get(key)?;
         Some(Link {
-            url: reference.url.clone(),
-            title: reference.title.clone().map_or(Title::None, Title::Some),
+            target: Target::Reference(self.env.references.get(key)?.clone()),
             label: None,
         })
     }

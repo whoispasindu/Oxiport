@@ -1,7 +1,7 @@
 //! Attributes of HTML tags.
 
 use crate::text::{escape_into, safe_into};
-use crate::token::{Link, Title};
+use crate::token::Link;
 
 /// Adds an attribute, `HTMLRenderer.render_attrs`.
 pub fn attribute(made: &mut String, name: &str, value: &str) {
@@ -14,7 +14,7 @@ pub fn attribute(made: &mut String, name: &str, value: &str) {
 
 /// Adds the title of a link if it has one.
 pub fn title(made: &mut String, link: &Link) {
-    if let Title::Some(title) = &link.title
+    if let Some(title) = link.title()
         && !title.is_empty()
     {
         attribute(made, "title", title);

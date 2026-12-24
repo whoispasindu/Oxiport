@@ -4,7 +4,7 @@ use std::ops::Range;
 
 use crate::chars::is_link_space;
 use crate::text::{after, byte_at, is_escape, part, run, unescape_char};
-use crate::token::{Link, Title};
+use crate::token::Link;
 use crate::url::escape_url;
 
 const LABEL_LENGTH: usize = 999;
@@ -140,13 +140,7 @@ pub fn link(src: &str, start: usize, max_level: usize) -> Option<(Link, usize)> 
     if byte_at(src, end) != Some(b')') {
         return None;
     }
-    let link = Link {
-        url: escape_url(&unescape_char(part(src, range))),
-        title: match text {
-            Some(text) if !text.is_empty() => Title::Some(text),
-            _ => Title::Missing,
-        },
-        label: None,
-    };
-    Some((link, end + 1))
+    let url = escape_url(&unescape_char(part(src, range)));
+    let title = text.filter(|text| !text.is_empty());
+    Some((Link::direct(url, title), end + 1))
 }

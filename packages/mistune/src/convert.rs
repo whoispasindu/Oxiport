@@ -1,5 +1,7 @@
 //! What Python calls.
 
+use std::sync::Arc;
+
 use pyo3::intern;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList, PyString, PyTuple};
@@ -11,6 +13,7 @@ use crate::objects::list;
 use crate::plan::{Output, Plan};
 use crate::render::{Calls, Found, Options, Renderer, options, pieces};
 use crate::run::{Active, Document, normalize};
+use crate::shared::Shared;
 
 /// A renderer that is partly written in Python, `_plan.options` and a function that says whether nothing has changed.
 pub type PythonSide<'py> = (Bound<'py, PyAny>, Bound<'py, PyAny>, Bound<'py, PyAny>);
@@ -122,18 +125,13 @@ impl Plan {
 }
 
 /// The references that are there already, unless they are unusual.
-fn given(references: &Bound<'_, PyDict>) -> Option<Dict<Reference>> {
+fn given(references: &Bound<'_, PyDict>) -> Option<Dict<Arc<Reference>>> {
     let mut given = Dict::default();
     for (key, value) in references {
         let value = value.cast_into_exact::<PyDict>().ok()?;
         let get = |name: &str| value.get_item(name).ok().flatten();
-        let text = |value: Bound<'_, PyAny>| {
-            value
-                .cast_exact::<PyString>()
-                .ok()?
-                .extract::<String>()
-                .ok()
-        };
+        let text =
+            |value: Bound<'_, PyAny>| Shared::from_object(value.cast_exact::<PyString>().ok()?);
         let title = match get("title") {
             Some(title) if !title.is_none() => Some(text(title)?),
             _ => None,
@@ -143,7 +141,8 @@ fn given(references: &Bound<'_, PyDict>) -> Option<Dict<Reference>> {
             label: String::new(),
             title,
         };
-        given.set(text(key)?, reference);
+        let key = key.cast_exact::<PyString>().ok()?.extract().ok()?;
+        given.set(key, Arc::new(reference));
     }
     Some(given)
 }
@@ -152,10 +151,10 @@ fn add_references(references: &Bound<'_, PyDict>, env: &Env, count: usize) -> Py
     let py = references.py();
     for (key, reference) in env.references.items().iter().skip(count) {
         let made = PyDict::new(py);
-        made.set_item(intern!(py, "url"), &reference.url)?;
+        made.set_item(intern!(py, "url"), reference.url.object(py))?;
         made.set_item(intern!(py, "label"), &reference.label)?;
         if let Some(title) = &reference.title {
-            made.set_item(intern!(py, "title"), title)?;
+            made.set_item(intern!(py, "title"), title.object(py))?;
         }
         references.set_item(key, made)?;
     }

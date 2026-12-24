@@ -14,6 +14,7 @@ mod objects;
 mod plan;
 mod render;
 mod run;
+mod shared;
 mod text;
 mod token;
 mod url;

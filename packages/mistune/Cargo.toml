@@ -1,6 +1,6 @@
 [package]
 name = "oxiport-mistune"
-version = "0.1.0"
+version = "0.1.1"
 description = "Rust core of oxiport-mistune"
 license = "BSD-3-Clause"
 publish = false
