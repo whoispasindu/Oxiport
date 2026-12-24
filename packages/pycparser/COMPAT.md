@@ -2,7 +2,7 @@
 
 All 451 upstream tests of `pycparser` 3.12 also pass here, unmodified. `tests/upstream/` is a copy of the tests, the
 examples and the headers in the 3.12 release, and `tests/upstream/conftest.py` points `import pycparser` at the port.
-Seven of the tests need a C preprocessor and run only where there is one.
+Seven of the tests need a C preprocessor. Like the original, they run on Linux only, where there is one.
 
 Classes, arguments, trees, places in files, written code and errors match `pycparser` 3.12. Objects that are in more
 than one place of a tree of the original, such as the list of words before several names, are in the same places here.
