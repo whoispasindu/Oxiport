@@ -3,9 +3,11 @@
 use std::cmp::Reverse;
 use std::collections::HashMap;
 use std::ops::Range;
+use std::sync::Arc;
 
 use super::{Item, Raw, State};
 use crate::env::{Dict, Env, Key};
+use crate::shared::Shared;
 use crate::text::{after, part};
 use crate::token::{Attrs, Kind, Token};
 
@@ -19,7 +21,7 @@ pub struct Matcher {
 }
 
 impl Matcher {
-    fn new(abbreviations: &Dict<String>) -> Self {
+    fn new(abbreviations: &Dict<Arc<Shared>>) -> Self {
         let mut keys: Vec<String> = abbreviations
             .items()
             .iter()
@@ -73,7 +75,9 @@ pub fn process_text(env: &mut Env, state: &mut State<'_>, raw: Raw, is_active: b
         add_segments(state, &segments, pos..found.start);
         pos = found.end;
         let label = part(&text, found);
-        let title = abbreviations.get(label).cloned().unwrap_or_default();
+        let title = abbreviations
+            .get(label)
+            .map_or_else(|| Arc::new(Shared::new(String::new())), Arc::clone);
         let token = Token::parent(Kind::Abbr, vec![Token::raw(Kind::Text, label)]);
         state.push_parent(token.with(Attrs::Title(title)), 1, None);
     }

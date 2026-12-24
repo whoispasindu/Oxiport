@@ -185,7 +185,13 @@ fn env_items<'py>(src: &Bound<'py, PyString>, document: &Document) -> PyResult<B
                 let keys = env.notes.items().iter().map(|(key, _)| key.as_str());
                 made.set_item("footnotes", PyList::new(py, keys.collect::<Vec<_>>())?)?;
             }
-            Key::Abbreviations => made.set_item("ref_abbrs", texts(py, &env.abbreviations)?)?,
+            Key::Abbreviations => {
+                let titles = PyDict::new(py);
+                for (key, title) in env.abbreviations.items() {
+                    titles.set_item(key, title.object(py))?;
+                }
+                made.set_item("ref_abbrs", titles)?;
+            }
             Key::AbbreviationPattern => {
                 if let Some(matcher) = &env.matcher {
                     made.set_item("abbrs_re", pattern(py, &matcher.keys)?)?;
