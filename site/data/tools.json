@@ -578,7 +578,7 @@
       "does": "Turn Markdown into HTML",
       "status": "built",
       "package": "oxiport-markdown",
-      "published": false,
+      "published": true,
       "pitch": "Turns Markdown into HTML, with tables, footnotes, a table of contents and the other extensions of the original. The original takes every document apart with patterns in Python, many times over. The port follows the same steps in Rust, and your own extensions still work: the original Python code runs the steps they change.",
       "swap": {
         "before": "import markdown",
