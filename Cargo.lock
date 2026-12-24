@@ -131,6 +131,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxiport-jsbeautifier"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+]
+
+[[package]]
 name = "oxiport-json-repair"
 version = "0.1.0"
 dependencies = [
