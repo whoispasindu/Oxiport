@@ -61,7 +61,7 @@
       "does": "Turn Markdown into HTML, with your own renderers",
       "status": "built",
       "package": "oxiport-mistune",
-      "published": false,
+      "published": true,
       "pitch": "Turns Markdown text into HTML. mistune is popular because a program can change how each part is written, with a renderer of its own. That still works here: Rust reads the text and calls your Python methods only for the parts that you changed.",
       "swap": {
         "before": "import mistune",
