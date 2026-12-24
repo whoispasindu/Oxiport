@@ -1,0 +1,22 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "langdetect 1.0.9",
+  "date": "2026-12-24",
+  "note": "Median times, the lower of two runs. The short text has 46 letters, the medium one 520 and the long one 10,500. The texts in other languages have 42 to 75. Starting Python is part of the start measurement.",
+  "results": [
+    { "name": "detect, long text", "original_ms": 23.4, "port_ms": 0.466, "speedup": 50 },
+    { "name": "detect, uncertain text", "original_ms": 7.19, "port_ms": 0.214, "speedup": 34 },
+    { "name": "detect, short text", "original_ms": 0.858, "port_ms": 0.0359, "speedup": 24 },
+    { "name": "detect_langs, short text", "original_ms": 0.856, "port_ms": 0.0358, "speedup": 24 },
+    { "name": "A detector with append and detect", "original_ms": 0.856, "port_ms": 0.0357, "speedup": 24 },
+    { "name": "detect, medium text", "original_ms": 1.2, "port_ms": 0.0535, "speedup": 22 },
+    { "name": "detect_langs, medium text", "original_ms": 1.19, "port_ms": 0.0534, "speedup": 22 },
+    { "name": "detect, Arabic", "original_ms": 0.462, "port_ms": 0.0271, "speedup": 17 },
+    { "name": "detect, Vietnamese", "original_ms": 0.275, "port_ms": 0.0247, "speedup": 11 },
+    { "name": "detect, Japanese", "original_ms": 0.261, "port_ms": 0.0261, "speedup": 10 },
+    { "name": "Load the 55 language profiles", "original_ms": 231, "port_ms": 36.7, "speedup": 6.3 },
+    { "name": "get_probabilities a second time", "original_ms": 0.00173, "port_ms": 0.00183, "speedup": 0.95 },
+    { "name": "Start Python and detect once", "original_ms": 377, "port_ms": 144, "speedup": 2.6 }
+  ]
+}
