@@ -842,6 +842,7 @@ def test_reloading_a_module(name: str):
     code = f"""
 import importlib, oxiport_langdetect as package
 importlib.reload(package.{name})
+package.detector_factory.DetectorFactory.seed = 0
 print(package.detector_factory.detect('Hello my friend, how are you today?'))
 """
     assert fresh_python(code) == "en"
@@ -852,6 +853,7 @@ def test_another_name_in_sys_modules():
 import sys, oxiport_langdetect
 sys.modules['alias'] = oxiport_langdetect
 from alias.detector_factory import DetectorFactory, PROFILES_DIRECTORY
+DetectorFactory.seed = 0
 factory = DetectorFactory()
 factory.load_profile(PROFILES_DIRECTORY)
 found = factory.create()
