@@ -7,8 +7,11 @@ import copy
 import datetime
 import decimal
 import signal
+import subprocess
+import sys
 import threading
 import warnings
+from typing import Any
 
 import pytest
 
@@ -290,43 +293,54 @@ def test_dictionary_changed_while_nothing_else_runs():
     assert port.search("a.*", data) == list(range(1000))
 
 
-def nested(depth: int) -> list:
-    value: list = []
+DEEP = """
+import importlib, sys, threading
+
+def nested(depth):
+    value = []
     for _ in range(depth):
         value = [value]
     return value
 
+def run():
+    try:
+        library.search(sys.argv[3], {"a": [nested(100_000)] * 30, "b": [nested(90)] * 30})
+    except RecursionError:
+        pass
+    print("done")
+
+library = importlib.import_module(sys.argv[1])
+threading.stack_size(int(sys.argv[2]))
+thread = threading.Thread(target=run)
+thread.start()
+thread.join()
+"""
+
 
 @pytest.mark.parametrize("size", [0, 256 * 1024])
-def test_deep_input_on_small_threads(size: int):
-    deep = {"a": [nested(100_000)] * 30, "b": [nested(90)] * 30}
-    work = [
+@pytest.mark.parametrize(
+    "expression",
+    [
         "a[*]",
         "b[?@ == @]",
         "a" + "[*]" * 60,
         "b[*]." + "[" * 60 + "@" + "]" * 60,
         "b[*]" + " | [0]" * 400,
         "b[?" + "!" * 90 + "@]",
-    ]
-    failures = []
+    ],
+    ids=["elements", "comparison", "projections", "lists", "pipes", "negations"],
+)
+def test_deep_input_on_small_threads(original: Any, expression: str, size: int):
+    """Python itself runs out of a small stack in some versions, so the original has to survive first."""
 
-    def run():
-        for expression in work:
-            try:
-                port.search(expression, deep)
-            except RecursionError:
-                pass
-            except BaseException as error:
-                failures.append(error)
+    def survives(library: Any) -> bool:
+        command = [sys.executable, "-c", DEEP, library.__name__, str(size), expression]
+        result = subprocess.run(command, capture_output=True, check=False)
+        return result.returncode == 0 and result.stdout.split() == [b"done"]
 
-    previous = threading.stack_size(size)
-    try:
-        thread = threading.Thread(target=run)
-        thread.start()
-        thread.join()
-    finally:
-        threading.stack_size(previous)
-    assert not failures
+    if not survives(original):
+        pytest.skip("the original does not survive this")
+    assert survives(port)
 
 
 def test_an_error_from_a_signal_is_not_lost():
