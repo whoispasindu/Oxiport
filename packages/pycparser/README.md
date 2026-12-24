@@ -29,16 +29,16 @@ print(c_generator.CGenerator().visit(tree))
 
 | Operation | pycparser | oxiport | Speedup |
 | --- | ---: | ---: | ---: |
-| `parse`, a table of 5,000 numbers | 50 ms | 2.21 ms | 23x |
-| `parse`, a program of 3.7 KB | 3.78 ms | 0.226 ms | 17x |
-| `parse`, 31 KB of C with system headers | 13.9 ms | 0.97 ms | 14x |
-| `parse`, 4 declarations of a C library | 0.222 ms | 0.0328 ms | 6.8x |
-| Write the program as C | 0.401 ms | 0.0654 ms | 6.1x |
-| Write the code with system headers as C | 0.884 ms | 0.239 ms | 3.7x |
-| `parse` of `int a;` | 0.018 ms | 0.0133 ms | 1.3x |
-| `parse`, a program with an error at the end | 3.82 ms | 4.48 ms | 0.85x |
-| Write `int a;` | 0.00176 ms | 0.004 ms | 0.44x |
-| Start Python and parse `int a;` | 153 ms | 166 ms | 0.92x |
+| `parse`, a table of 5,000 numbers | 51.3 ms | 2.46 ms | 21x |
+| `parse`, a program of 3.7 KB | 3.98 ms | 0.235 ms | 17x |
+| `parse`, 31 KB of C with system headers | 14.2 ms | 1.12 ms | 13x |
+| `parse`, 4 declarations of a C library | 0.287 ms | 0.0465 ms | 6.2x |
+| Write the program as C | 0.416 ms | 0.0675 ms | 6.2x |
+| Write the code with system headers as C | 0.885 ms | 0.243 ms | 3.6x |
+| `parse` of `int a;` | 0.0181 ms | 0.0131 ms | 1.4x |
+| `parse`, a program with an error at the end | 3.83 ms | 4.56 ms | 0.84x |
+| Write `int a;` | 0.00175 ms | 0.00391 ms | 0.45x |
+| Start Python and parse `int a;` | 150 ms | 161 ms | 0.93x |
 
 An import, C code with an error in it and the smallest pieces take longer than with the original, as the table shows.
 

@@ -20,7 +20,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-markdown-it-py](packages/markdown-it-py) | [markdown-it-py](https://github.com/executablebooks/markdown-it-py) 4.4.0 | 1,499 of 1,499 pass | up to 17x |
 | [oxiport-mistune](packages/mistune) | [mistune](https://github.com/lepture/mistune) 3.4.0 | 1,324 of 1,324 pass | up to 23x |
 | [oxiport-phonenumbers](packages/phonenumbers) | [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) 9.0.46 | 329 of 329 pass | up to 22x |
-| [oxiport-pycparser](packages/pycparser) | [pycparser](https://github.com/eliben/pycparser) 3.12 | 451 of 451 pass | up to 23x |
+| [oxiport-pycparser](packages/pycparser) | [pycparser](https://github.com/eliben/pycparser) 3.12 | 451 of 451 pass | up to 21x |
 | [oxiport-pygments](packages/pygments) | [Pygments](https://github.com/pygments/pygments) 2.21.0 | 5,329 of 5,329 pass | up to 30x |
 | [oxiport-pyphen](packages/pyphen) | [Pyphen](https://github.com/Kozea/Pyphen) 0.19.0 | 17 of 17 pass | up to 24x |
 | [oxiport-pyspellchecker](packages/pyspellchecker) | [pyspellchecker](https://github.com/barrust/pyspellchecker) 0.9.1 | 59 of 59 pass | up to 104x |

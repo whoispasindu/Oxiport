@@ -7,6 +7,8 @@ mod expressions;
 mod statements;
 mod types;
 
+use std::borrow::Cow;
+
 use pyo3::prelude::*;
 use pyo3::types::{PyList, PyString};
 
@@ -136,13 +138,13 @@ impl<'l> Writer<'l> {
         if object.is_none() {
             return Ok(None);
         }
-        Ok(Some(text_of(&object)?.to_owned()))
+        Ok(Some(text_of(&object)?.into_owned()))
     }
 
     /// Writes the text that an attribute has.
     fn put(&mut self, node: &Node<'_>, field: Field) -> Found<()> {
         let object = self.get(node, field)?;
-        self.text.push_str(text_of(&object)?);
+        self.text.push_str(&text_of(&object)?);
         Ok(())
     }
 
@@ -153,7 +155,7 @@ impl<'l> Writer<'l> {
             if at > 0 {
                 self.text.push(' ');
             }
-            self.text.push_str(text_of(item)?);
+            self.text.push_str(&text_of(item)?);
         }
         Ok(!items.is_empty())
     }
@@ -209,7 +211,7 @@ impl<'l> Writer<'l> {
     }
 }
 
-fn text_of<'a>(object: &'a Bound<'_, PyAny>) -> Found<&'a str> {
+fn text_of<'a>(object: &'a Bound<'_, PyAny>) -> Found<Cow<'a, str>> {
     let text = object.cast_exact::<PyString>().map_err(|_| Stop::NotMine)?;
-    or_leave(text.to_str())
+    or_leave(text.to_cow())
 }

@@ -152,12 +152,12 @@ impl Library {
     ) -> Found<Read<'py>> {
         let py = parser.py();
         let text = text.cast_exact::<PyString>().map_err(|_| Stop::NotMine)?;
-        let text = text.to_str().map_err(|_| Stop::NotMine)?;
+        let text = text.to_cow().map_err(|_| Stop::NotMine)?;
         self.guard.check_reading(py)?;
         let is_c23 = self.is_c23(parser)?;
 
         let mut watch = Watch::default();
-        let mut scanner = Scanner::new(text, is_c23);
+        let mut scanner = Scanner::new(&text, is_c23);
         let mut work = || {
             scanner.run(&mut watch)?;
             let mut parser = Parser::new(&scanner.tokens, is_c23, &mut watch);
