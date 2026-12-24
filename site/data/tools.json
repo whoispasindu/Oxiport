@@ -569,6 +569,32 @@
       ],
       "license": "Apache-2.0",
       "credit": "The API and the Python code come from langdetect by Michal Danilak, a port of Google's language-detection by Nakatani Shuyo."
+    },
+    {
+      "id": "markdown",
+      "replaces": "Markdown",
+      "original": "https://github.com/Python-Markdown/markdown",
+      "originalVersion": "3.11.4",
+      "does": "Turn Markdown into HTML",
+      "status": "built",
+      "package": "oxiport-markdown",
+      "published": false,
+      "pitch": "Turns Markdown into HTML, with tables, footnotes, a table of contents and the other extensions of the original. The original takes every document apart with patterns in Python, many times over. The port follows the same steps in Rust, and your own extensions still work: the original Python code runs the steps they change.",
+      "swap": {
+        "before": "import markdown",
+        "after": "import oxiport_markdown as markdown"
+      },
+      "example": ["markdown.markdown(\"# Hello\\n\\nThis is *fast*.\", extensions=[\"toc\"])"],
+      "output": "'<h1 id=\"hello\">Hello</h1>\\n<p>This is <em>fast</em>.</p>'",
+      "upstreamTests": { "passed": 1313, "total": 1313 },
+      "differences": [
+        "The extensions smarty, wikilinks, meta and legacy_attrs run in the original Python code, and so does the work that your own extensions change.",
+        "Extensions from other packages import markdown, so they need a few lines that let that name stand for the port. The README shows them.",
+        "The command is oxiport-markdown, so that both libraries can be installed together.",
+        "__oxiport_version__ is the version of the port."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API, the rules and the Python code come from Python-Markdown by Manfred Stienstra, Yuri Takhteyev, Waylan Limberg, Dmitry Shachnev, Isaac Muse and contributors."
     }
   ],
   "communityChecked": "2026-12-18",

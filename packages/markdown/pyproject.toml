@@ -1,0 +1,41 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxiport-markdown"
+version = "0.1.0"
+description = "Rust-powered drop-in replacement for Markdown"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE", "THIRD-PARTY-LICENSES.txt"]
+requires-python = ">=3.11"
+keywords = ["markdown", "markdown-parser", "python-markdown", "markdown-to-html", "rust"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Text Processing :: Markup :: HTML",
+    "Topic :: Text Processing :: Markup :: Markdown",
+]
+
+[project.scripts]
+oxiport-markdown = "oxiport_markdown.__main__:run"
+
+[project.urls]
+Homepage = "https://oxiport.whoispasindu.workers.dev/tools/markdown/"
+Repository = "https://github.com/whoispasindu/Oxiport"
+Issues = "https://github.com/whoispasindu/Oxiport/issues"
+
+[dependency-groups]
+dev = [
+    { include-group = "upstream" },
+    "markdown==3.11.4",
+]
+upstream = ["pygments", "pytest>=9", "pytest-benchmark>=5", "pyyaml"]
+
+[tool.maturin]
+module-name = "oxiport_markdown._core"
+python-source = "python"
