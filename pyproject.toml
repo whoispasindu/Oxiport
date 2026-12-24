@@ -27,6 +27,7 @@ extend-exclude = [
     "packages/json-repair/python/oxiport_json_repair/{parse_string_helpers,utils}",
     "packages/jsbeautifier/python/oxiport_jsbeautifier/{__init__,__version__}.py",
     "packages/jsbeautifier/python/oxiport_jsbeautifier/{cli,core,javascript,tests,unpackers}",
+    "packages/jsonschema/python/oxiport_jsonschema/{__init__,__main__,_format,_keywords,_legacy_keywords,_types,_typing,_utils,cli,exceptions,protocols,validators}.py",
     "packages/langdetect/python/oxiport_langdetect/{__init__,detector,detector_factory,lang_detect_exception,language}.py",
     "packages/langdetect/python/oxiport_langdetect/utils",
     "packages/markdown/python/oxiport_markdown/{__init__,__main__,__meta__,blockparser,blockprocessors,core,htmlparser,inlinepatterns,postprocessors,preprocessors,serializers,test_tools,treeprocessors,util}.py",

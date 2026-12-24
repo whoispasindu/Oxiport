@@ -56,6 +56,33 @@
       "credit": "The API, the language rules and the Python code come from num2words by Taro Ogawa, Savoir-faire Linux and its contributors."
     },
     {
+      "id": "jsonschema",
+      "replaces": "jsonschema",
+      "downloads": 678.4,
+      "original": "https://github.com/python-jsonschema/jsonschema",
+      "originalVersion": "4.26.0",
+      "does": "Check JSON data against a JSON Schema",
+      "status": "built",
+      "package": "oxiport-jsonschema",
+      "published": false,
+      "pitch": "Checks whether data has the shape that a JSON Schema describes, and says exactly what is wrong if not. Jupyter and many API tools use it. The original calls a Python function for every rule and every value. Here Rust finds everything that is valid, and the original code writes the error messages, so they stay the same.",
+      "swap": {
+        "before": "import jsonschema",
+        "after": "import oxiport_jsonschema as jsonschema"
+      },
+      "example": ["schema = {'type': 'object', 'properties': {'price': {'type': 'number'}}}", "jsonschema.Draft202012Validator(schema).is_valid({'price': 'free'})"],
+      "output": "False",
+      "upstreamTests": { "passed": 7288, "total": 7288 },
+      "differences": [
+        "Valid data gains the most. Data in which almost everything is wrong takes about as long as before.",
+        "Keywords, types and formats of your own run in Python. Rust still checks everything around them.",
+        "Programs from other packages import jsonschema itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API, the rules and the Python code come from jsonschema by Julian Berman and contributors."
+    },
+    {
       "id": "markdown-it-py",
       "replaces": "markdown-it-py",
       "downloads": 613.8,

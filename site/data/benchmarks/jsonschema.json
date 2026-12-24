@@ -1,0 +1,22 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "jsonschema 4.26.0",
+  "date": "2026-12-24",
+  "note": "Median times, the lower speedup of two runs. Starting Python is part of the start measurement.",
+  "results": [
+    { "name": "jsonschema.validate, a small order", "original_ms": 3.86, "port_ms": 0.167, "speedup": 23 },
+    { "name": "check_schema, draft 2020-12", "original_ms": 3.58, "port_ms": 0.156, "speedup": 23 },
+    { "name": "400 dates and email addresses", "original_ms": 1.37, "port_ms": 0.075, "speedup": 18 },
+    { "name": "is_valid, an order with 1,000 lines", "original_ms": 25.3, "port_ms": 1.52, "speedup": 17 },
+    { "name": "unevaluatedProperties in 200 objects", "original_ms": 10.7, "port_ms": 0.866, "speedup": 12 },
+    { "name": "is_valid, an order with 3 lines", "original_ms": 0.127, "port_ms": 0.0132, "speedup": 9.6 },
+    { "name": "check_schema, draft 7", "original_ms": 0.297, "port_ms": 0.0319, "speedup": 9.3 },
+    { "name": "Make a validator and check a small order", "original_ms": 0.135, "port_ms": 0.0165, "speedup": 8.2 },
+    { "name": "1,000 lines with your own keyword", "original_ms": 25, "port_ms": 3.1, "speedup": 8.1 },
+    { "name": "iter_errors, one mistake in 1,000 lines", "original_ms": 26.7, "port_ms": 6.35, "speedup": 4.2 },
+    { "name": "iter_errors, 2 mistakes in a small order", "original_ms": 0.138, "port_ms": 0.0347, "speedup": 4 },
+    { "name": "is_valid of one number", "original_ms": 0.00104, "port_ms": 0.00104, "speedup": 1 },
+    { "name": "Start Python and import the library", "original_ms": 325, "port_ms": 337, "speedup": 0.96 }
+  ]
+}
