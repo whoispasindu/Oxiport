@@ -195,13 +195,13 @@ impl<'l, 'py> Builder<'l, 'py> {
             Class::AtKeyword => Kind::AtKeyword,
             Class::Curly => Kind::Curly,
             Class::Ident if is_after_bang => {
-                match text(value, intern!(py, "lower_value"))?.to_str()? {
+                match &*text(value, intern!(py, "lower_value"))?.to_cow()? {
                     "important" => Kind::Important,
                     _ => Kind::Ident,
                 }
             }
             Class::Ident => Kind::Ident,
-            Class::Literal => match text(value, intern!(py, "value"))?.to_str()? {
+            Class::Literal => match &*text(value, intern!(py, "value"))?.to_cow()? {
                 ";" => Kind::Semicolon,
                 ":" => Kind::Colon,
                 "!" => Kind::Bang,

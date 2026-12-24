@@ -27,15 +27,15 @@ tinycss2.serialize(rules)
 
 | Operation | tinycss2 | oxiport | Speedup |
 | --- | ---: | ---: | ---: |
-| `serialize`, the same stylesheet | 4.25 ms | 0.597 ms | 7.1x |
+| `serialize`, the same stylesheet | 4.19 ms | 0.6 ms | 7x |
 | `parse_stylesheet`, 35 KB of CSS | 14.4 ms | 2.58 ms | 5.6x |
-| `parse_blocks_contents`, a style attribute | 0.0214 ms | 0.00524 ms | 4.1x |
-| `serialize`, 3 values | 0.00242 ms | 0.000645 ms | 3.7x |
-| `parse_blocks_contents` of its 150 rules | 0.697 ms | 0.283 ms | 2.5x |
-| `serialize_identifier` | 0.000777 ms | 0.000305 ms | 2.5x |
-| `color3.parse_color` of `rgb(10, 20, 30)` | 0.0114 ms | 0.00485 ms | 2.4x |
-| `parse_one_component_value` of one word | 0.00127 ms | 0.000772 ms | 1.6x |
-| Start Python and parse one rule | 88 ms | 91.8 ms | 0.96x |
+| `parse_blocks_contents`, a style attribute | 0.0211 ms | 0.00533 ms | 4x |
+| `serialize`, 3 values | 0.00256 ms | 0.000698 ms | 3.7x |
+| `serialize_identifier` | 0.000833 ms | 0.00031 ms | 2.7x |
+| `parse_blocks_contents` of its 150 rules | 0.701 ms | 0.296 ms | 2.4x |
+| `color3.parse_color` of `rgb(10, 20, 30)` | 0.0116 ms | 0.00475 ms | 2.4x |
+| `parse_one_component_value` of one word | 0.00133 ms | 0.000821 ms | 1.6x |
+| Start Python and parse one rule | 87.4 ms | 89.2 ms | 0.98x |
 
 ## What runs in Rust
 

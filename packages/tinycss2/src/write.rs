@@ -1,5 +1,7 @@
 //! Writes CSS, as `serializer.py` and the methods in `ast.py` do.
 
+use std::borrow::Cow;
+
 use pyo3::intern;
 use pyo3::prelude::*;
 use pyo3::types::{PyBool, PyInt, PyList, PyString, PyTuple};
@@ -30,7 +32,7 @@ pub fn node<'py>(job: &Job<'_, 'py>, node: &Any<'py>) -> Found<String> {
 /// `serialize_identifier`.
 pub fn identifier(value: &Any<'_>) -> Found<String> {
     let mut out = String::new();
-    push_identifier(&mut out, plain(value)?)?;
+    push_identifier(&mut out, &plain(value)?)?;
     Ok(out)
 }
 
@@ -143,10 +145,10 @@ enum Kind<'py> {
 }
 
 impl Kind<'_> {
-    fn name(&self) -> Found<&str> {
+    fn name(&self) -> Found<Cow<'_, str>> {
         match self {
-            Self::Named(name) => Ok(name),
-            Self::Literal(value) => Ok(value.to_str()?),
+            Self::Named(name) => Ok(Cow::Borrowed(name)),
+            Self::Literal(value) => Ok(value.to_cow()?),
         }
     }
 }
@@ -189,9 +191,9 @@ impl<'j, 'l, 'py> Writer<'j, 'l, 'py> {
                 Class::Literal => Kind::Literal(text(&node, intern!(self.job.py, "value"))?),
                 _ => Kind::Named(class.kind()),
             };
-            self.separate(previous.name()?, kind.name()?, &node)?;
+            self.separate(&previous.name()?, &kind.name()?, &node)?;
             match &kind {
-                Kind::Literal(value) => self.out.push_str(value.to_str()?),
+                Kind::Literal(value) => self.out.push_str(&value.to_cow()?),
                 Kind::Named(_) => self.node(&node, class, depth)?,
             }
             if kind.name()? == "declaration" {
@@ -209,7 +211,7 @@ impl<'j, 'l, 'py> Writer<'j, 'l, 'py> {
         } else if first == "\\" {
             let is_new_line = second == "whitespace"
                 && text(node, intern!(self.job.py, "value"))?
-                    .to_str()?
+                    .to_cow()?
                     .starts_with('\n');
             if !is_new_line {
                 self.out.push('\n');
@@ -219,12 +221,12 @@ impl<'j, 'l, 'py> Writer<'j, 'l, 'py> {
     }
 
     fn push(&mut self, node: &Any<'py>, name: &Bound<'py, PyString>) -> Found<()> {
-        self.out.push_str(text(node, name)?.to_str()?);
+        self.out.push_str(&text(node, name)?.to_cow()?);
         Ok(())
     }
 
     fn identifier(&mut self, node: &Any<'py>, name: &Bound<'py, PyString>) -> Found<()> {
-        push_identifier(&mut self.out, text(node, name)?.to_str()?)
+        push_identifier(&mut self.out, &text(node, name)?.to_cow()?)
     }
 
     fn block(
@@ -286,25 +288,25 @@ impl<'j, 'l, 'py> Writer<'j, 'l, 'py> {
     fn dimension(&mut self, node: &Any<'py>) -> Found<()> {
         self.push(node, intern!(self.job.py, "representation"))?;
         let unit = text(node, intern!(self.job.py, "unit"))?;
-        let unit = unit.to_str()?;
+        let unit = unit.to_cow()?;
         match unit.strip_prefix(['e', 'E']) {
             Some(rest) if rest.is_empty() || rest.starts_with('-') => {
                 self.out.push_str("\\65 ");
                 push_name(&mut self.out, rest);
                 Ok(())
             }
-            _ => push_identifier(&mut self.out, unit),
+            _ => push_identifier(&mut self.out, &unit),
         }
     }
 
     fn hash(&mut self, node: &Any<'py>) -> Found<()> {
         self.out.push('#');
         let value = text(node, intern!(self.job.py, "value"))?;
-        let value = value.to_str()?;
+        let value = value.to_cow()?;
         if flag(&get(node, intern!(self.job.py, "is_identifier"))?)? {
-            push_identifier(&mut self.out, value)
+            push_identifier(&mut self.out, &value)
         } else {
-            push_name(&mut self.out, value);
+            push_name(&mut self.out, &value);
             Ok(())
         }
     }
@@ -321,11 +323,11 @@ impl<'j, 'l, 'py> Writer<'j, 'l, 'py> {
 
     fn error(&mut self, node: &Any<'py>) -> Found<()> {
         let kind = text(node, intern!(self.job.py, "kind"))?;
-        let kind = kind.to_str()?;
-        self.out.push_str(match kind {
+        let kind = kind.to_cow()?;
+        self.out.push_str(match &*kind {
             "bad-string" => "\"[bad string]\n",
             "bad-url" => "url([bad url])",
-            ")" | "]" | "}" => kind,
+            own @ (")" | "]" | "}") => own,
             "eof-in-string" | "eof-in-url" => "",
             _ => return Err(Stop::NotMine),
         });
@@ -377,7 +379,7 @@ impl<'j, 'l, 'py> Writer<'j, 'l, 'py> {
             let last = arguments.get_item(count - 1)?;
             if self.job.class_of(&last)? == Class::Error {
                 let kind = text(&last, intern!(self.job.py, "kind"))?;
-                return Ok(kind.to_str()? == "eof-in-string");
+                return Ok(kind.to_cow()? == "eof-in-string");
             }
             function = last;
         }
@@ -398,9 +400,9 @@ pub fn text<'py>(node: &Any<'py>, name: &Bound<'py, PyString>) -> Found<Bound<'p
 }
 
 /// Ordinary text without halves of surrogate pairs.
-fn plain<'v>(value: &'v Any<'_>) -> Found<&'v str> {
+fn plain<'v>(value: &'v Any<'_>) -> Found<Cow<'v, str>> {
     let value = value.cast_exact::<PyString>().map_err(|_| Stop::NotMine)?;
-    value.to_str().map_err(|_| Stop::NotMine)
+    value.to_cow().map_err(|_| Stop::NotMine)
 }
 
 /// An attribute or an argument that has to be `True` or `False`.
