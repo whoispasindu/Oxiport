@@ -1,5 +1,6 @@
 import { html } from "./html.js";
-import { bestResult, formatMs, formatSpeedup, median } from "./parts.js";
+import { moreButton } from "./more.js";
+import { formatMs, formatSpeedup, median } from "./parts.js";
 
 const LOWEST = 0.4;
 const HIGHEST = 6000;
@@ -43,8 +44,9 @@ export const speedChart = (built) => html`<div class="speed-chart" data-speed-ch
     <span class="speed-value">Typical</span>
     <span class="speed-value">Best</span>
   </div>
-  <ul>
-    ${built.toSorted((a, b) => bestResult(b.bench).speedup - bestResult(a.bench).speedup).map(row)}
+  <ul id="speed-rows">
+    ${built.map(row)}
   </ul>
+  ${moreButton("speed-rows")}
   <div class="speed-tip" data-tip hidden><strong></strong><span></span><em></em></div>
 </div>`;

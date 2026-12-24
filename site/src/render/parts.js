@@ -34,6 +34,9 @@ export const copyLine = (command, packageName) => html`<div class="copy-line">
 export const bestResult = (bench) =>
   bench.results.reduce((best, result) => (result.speedup > best.speedup ? result : best));
 
+/** The best known libraries first. */
+export const byDownloads = (built) => built.toSorted((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0));
+
 export const median = (values) => {
   const sorted = values.toSorted((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);

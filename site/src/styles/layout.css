@@ -74,9 +74,31 @@
 
   .port {
     display: grid;
-    gap: 0.9rem 2rem;
-    padding-block: 1.35rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 0.6rem;
     border-top: 1px solid var(--line);
+  }
+
+  .port-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .port-speed {
+    font: 0.8125rem var(--font-mono);
+    color: var(--quiet);
+  }
+
+  .port-speed strong {
+    font-size: 1rem;
+    color: var(--accent-text);
+  }
+
+  .port .copy {
+    padding-right: 0;
   }
 
   .port h3 a {
@@ -116,9 +138,10 @@
   }
 
   @media (min-width: 48rem) {
-    .port {
-      grid-template-columns: minmax(0, 1fr) 23rem;
+    .port-side {
+      flex-direction: row;
       align-items: center;
+      gap: 1.5rem;
     }
   }
 }

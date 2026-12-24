@@ -1,7 +1,18 @@
 import { html } from "./html.js";
-import { bestResult, copyLine, formatCount, formatDate, formatSpeedup, installCommand, installNote } from "./parts.js";
+import { moreButton } from "./more.js";
+import { bestResult, formatDate, formatSpeedup, installCommand, installNote } from "./parts.js";
 
-const row = ({ kind, badge, names, search, href, title, text, meta, warning, action }) => html`<li
+const copyInstall = (command, packageName) => html`<button
+  type="button"
+  class="copy"
+  title="${command}"
+  data-copy="${command}"
+  ${packageName && html`data-package="${packageName}"`}
+>
+  Copy install
+</button>`;
+
+const row = ({ kind, badge, names, search, href, title, text, note, warning, speed, action }) => html`<li
   class="port"
   data-kind="${kind}"
   data-names="${names.join("|")}"
@@ -9,29 +20,29 @@ const row = ({ kind, badge, names, search, href, title, text, meta, warning, act
 >
   <div>
     <h3 class="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <a class="font-mono text-lg font-bold" href="${href}">${title}</a>
-      <span class="badge badge-${kind}">${badge}</span>
+      <a class="font-mono font-bold" href="${href}">${title}</a>
+      ${badge && html`<span class="badge badge-${kind}">${badge}</span>`}
     </h3>
-    <p class="mt-1">${text}</p>
-    ${meta && html`<p class="mt-1 text-sm text-muted">${meta}</p>`}
-    ${warning && html`<p class="mt-1 text-sm"><strong class="text-hot">Careful:</strong> ${warning}</p>`}
+    <p class="text-sm text-muted">${text}</p>
+    ${note && html`<p class="text-sm text-muted">${note}</p>`}
+    ${warning && html`<p class="text-sm"><strong class="text-hot">Careful:</strong> ${warning}</p>`}
   </div>
-  <div>${action}</div>
+  <div class="port-side">
+    ${speed && html`<p class="port-speed">${speed}</p>`} ${action}
+  </div>
 </li>`;
 
 const ours = (tool) =>
   row({
     kind: "ours",
-    badge: "Ours",
     names: [tool.replaces],
     search: `${tool.package} ${tool.does} ${tool.swap.before}`,
     href: `/tools/${tool.id}/`,
     title: tool.replaces,
     text: tool.does,
-    meta: html`<span class="font-semibold text-hot">Up to ${formatSpeedup(bestResult(tool.bench).speedup)}</span> ·
-      ${formatCount(tool.upstreamTests.passed)} of ${formatCount(tool.upstreamTests.total)} original tests pass
-      ${!tool.published && html`· ${installNote(tool)}`}`,
-    action: copyLine(installCommand(tool), tool.published && tool.package),
+    note: !tool.published && installNote(tool),
+    speed: html`up to <strong>${formatSpeedup(bestResult(tool.bench).speedup)}</strong>`,
+    action: copyInstall(installCommand(tool), tool.published && tool.package),
   });
 
 const theirs = (port) =>
@@ -42,10 +53,11 @@ const theirs = (port) =>
     search: port.name,
     href: port.source,
     title: port.replaces.join(", "),
-    text: html`<span class="font-mono text-sm">${port.name}</span> ${port.version}. We have not measured its speed.`,
-    meta: port.note,
+    text: html`<span class="font-mono">${port.name}</span> ${port.version}`,
+    note: port.note,
     warning: port.warning,
-    action: copyLine(`pip install ${port.name}==${port.version}`),
+    speed: "not measured",
+    action: copyInstall(`pip install ${port.name}==${port.version}`),
   });
 
 const planned = (tool) =>
@@ -57,7 +69,7 @@ const planned = (tool) =>
     href: tool.original,
     title: tool.replaces,
     text: tool.does,
-    action: html`<p class="text-sm md:text-right"><a class="link" href="#request">Need it soon? Tell us</a></p>`,
+    action: html`<a class="link text-sm" href="#request">Need it soon? Tell us</a>`,
   });
 
 const filter = (kind, label, count) => html`<button type="button" class="filter" data-filter="${kind}" aria-pressed="false">
@@ -88,7 +100,7 @@ requests"
           <p class="mt-2 text-sm text-muted">Your list stays in this browser.</p>
           <div class="mt-5 flex flex-wrap gap-2" role="group" aria-label="Show">
             ${filter("ours", "Ours", built.length)} ${filter("community", "Community", community.length)}
-            ${filter("planned", "Planned", next.length)}
+            ${next.length > 0 && filter("planned", "Planned", next.length)}
             ${filter("all", "All", built.length + community.length + next.length)}
           </div>
           <p class="mt-5 font-semibold" role="status" data-found></p>
@@ -103,9 +115,10 @@ requests"
         </p>
       </div>
       <div>
-        <ul data-ports>
+        <ul id="ports" data-ports>
           ${built.map(ours)} ${community.map(theirs)} ${next.map(planned)}
         </ul>
+        ${moreButton("ports")}
         <p class="border-t border-edge py-6" data-none hidden>
           No port of that yet. <a class="link" href="#request">Ask us to build it</a>.
         </p>

@@ -3,6 +3,7 @@
     {
       "id": "pyspellchecker",
       "replaces": "pyspellchecker",
+      "downloads": 3.7,
       "original": "https://github.com/barrust/pyspellchecker",
       "originalVersion": "0.9.1",
       "does": "Find misspelled words and suggest corrections",
@@ -29,6 +30,7 @@
     {
       "id": "num2words",
       "replaces": "num2words",
+      "downloads": 11.5,
       "original": "https://github.com/savoirfairelinux/num2words",
       "originalVersion": "0.5.14",
       "does": "Write numbers as words in 56 languages",
@@ -56,6 +58,7 @@
     {
       "id": "pyphen",
       "replaces": "Pyphen",
+      "downloads": 45.2,
       "original": "https://github.com/Kozea/Pyphen",
       "originalVersion": "0.19.0",
       "does": "Hyphenate words with 51 dictionaries",
@@ -83,6 +86,7 @@
     {
       "id": "exifread",
       "replaces": "ExifRead",
+      "downloads": 1,
       "original": "https://github.com/ianare/exif-py",
       "originalVersion": "3.5.1",
       "does": "Read EXIF metadata from photos",
@@ -110,6 +114,7 @@
     {
       "id": "inflect",
       "replaces": "inflect",
+      "downloads": 30.8,
       "original": "https://github.com/jaraco/inflect",
       "originalVersion": "7.6.0",
       "does": "Plurals, singulars, ordinals, and “a” or “an”",
@@ -138,6 +143,7 @@
     {
       "id": "icalendar",
       "replaces": "icalendar",
+      "downloads": 14.9,
       "original": "https://github.com/collective/icalendar",
       "originalVersion": "7.3.3",
       "does": "Read and write .ics calendar files",
@@ -165,6 +171,7 @@
     {
       "id": "dateparser",
       "replaces": "dateparser",
+      "downloads": 44.5,
       "original": "https://github.com/scrapinghub/dateparser",
       "originalVersion": "1.5.1",
       "does": "Parse dates such as “2 days ago” in 200+ locales",
@@ -193,6 +200,7 @@
     {
       "id": "json5",
       "replaces": "json5",
+      "downloads": 49.1,
       "original": "https://github.com/dpranke/pyjson5",
       "originalVersion": "0.17.3",
       "does": "Read and write JSON with comments and trailing commas",
@@ -221,6 +229,7 @@
     {
       "id": "jsbeautifier",
       "replaces": "jsbeautifier",
+      "downloads": 6.7,
       "original": "https://github.com/beautifier/js-beautify",
       "originalVersion": "2.0.3",
       "does": "Format JavaScript code",
@@ -247,6 +256,7 @@
     {
       "id": "sqlparse",
       "replaces": "sqlparse",
+      "downloads": 126.9,
       "original": "https://github.com/andialbrecht/sqlparse",
       "originalVersion": "0.6.1",
       "does": "Split, format and parse SQL",
@@ -275,6 +285,7 @@
     {
       "id": "pygments",
       "replaces": "Pygments",
+      "downloads": 1205.5,
       "original": "https://github.com/pygments/pygments",
       "originalVersion": "2.21.0",
       "does": "Syntax highlighting for 500+ languages",
@@ -307,6 +318,7 @@
     {
       "id": "phonenumbers",
       "replaces": "phonenumbers",
+      "downloads": 50.9,
       "original": "https://github.com/daviddrysdale/python-phonenumbers",
       "originalVersion": "9.0.46",
       "does": "Parse, validate and format phone numbers",
@@ -337,6 +349,7 @@
     {
       "id": "tabulate",
       "replaces": "tabulate",
+      "downloads": 226.6,
       "original": "https://github.com/astanin/python-tabulate",
       "originalVersion": "0.10.0",
       "does": "Print rows of data as plain-text tables",
@@ -364,6 +377,7 @@
     {
       "id": "xmltodict",
       "replaces": "xmltodict",
+      "downloads": 115.1,
       "original": "https://github.com/martinblech/xmltodict",
       "originalVersion": "1.1.1",
       "does": "Turn XML into dictionaries and back",
@@ -391,6 +405,7 @@
     {
       "id": "ftfy",
       "replaces": "ftfy",
+      "downloads": 18.6,
       "original": "https://github.com/rspeer/python-ftfy",
       "originalVersion": "6.3.1",
       "does": "Repair garbled Unicode text",
@@ -417,6 +432,7 @@
     {
       "id": "chardet",
       "replaces": "chardet",
+      "downloads": 162.2,
       "original": "https://github.com/chardet/chardet",
       "originalVersion": "7.7.0",
       "does": "Guess the text encoding of raw bytes",
@@ -443,6 +459,7 @@
     {
       "id": "humanize",
       "replaces": "humanize",
+      "downloads": 51.7,
       "original": "https://github.com/python-humanize/humanize",
       "originalVersion": "4.17.0",
       "does": "Write numbers, dates and sizes the way people say them",
@@ -469,6 +486,7 @@
     {
       "id": "tldextract",
       "replaces": "tldextract",
+      "downloads": 41.1,
       "original": "https://github.com/john-kurkowski/tldextract",
       "originalVersion": "5.4.0",
       "does": "Split a URL into subdomain, domain and suffix",
@@ -495,6 +513,7 @@
     {
       "id": "trafilatura",
       "replaces": "trafilatura",
+      "downloads": 17.2,
       "original": "https://github.com/adbar/trafilatura",
       "originalVersion": "2.4.0",
       "does": "Extract the main text from web pages",
@@ -521,6 +540,7 @@
     {
       "id": "faker",
       "replaces": "Faker",
+      "downloads": 75.7,
       "original": "https://github.com/joke2k/faker",
       "originalVersion": "40.83.0",
       "does": "Generate realistic fake data for tests",
@@ -547,6 +567,7 @@
     {
       "id": "json-repair",
       "replaces": "json-repair",
+      "downloads": 49.2,
       "original": "https://github.com/mangiucugna/json_repair",
       "originalVersion": "0.64.10",
       "does": "Repair broken JSON, such as the output of language models",
@@ -573,6 +594,7 @@
     {
       "id": "langdetect",
       "replaces": "langdetect",
+      "downloads": 12.4,
       "original": "https://github.com/Mimino666/langdetect",
       "originalVersion": "1.0.9",
       "does": "Detect the language of a text",
@@ -599,6 +621,7 @@
     {
       "id": "markdown",
       "replaces": "Markdown",
+      "downloads": 123.5,
       "original": "https://github.com/Python-Markdown/markdown",
       "originalVersion": "3.11.4",
       "does": "Turn Markdown into HTML",
@@ -625,6 +648,7 @@
     {
       "id": "snowballstemmer",
       "replaces": "snowballstemmer",
+      "downloads": 34,
       "original": "https://github.com/snowballstem/snowball",
       "originalVersion": "3.2.1",
       "does": "Reduce words to their stems, for search",
@@ -652,6 +676,7 @@
     {
       "id": "qrcode",
       "replaces": "qrcode",
+      "downloads": 42.4,
       "original": "https://github.com/lincolnloop/python-qrcode",
       "originalVersion": "8.3.1",
       "does": "Make QR codes as pictures, SVG or text",

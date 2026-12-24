@@ -1,3 +1,5 @@
+import { foldable } from "./more.js";
+
 const REACH_PX = 24;
 
 const chart = document.querySelector("[data-speed-chart]");
@@ -18,6 +20,7 @@ const start = () => {
   const tip = chart.querySelector("[data-tip]");
   const [speedup, name, times] = tip.children;
   let shown = null;
+  foldable(chart.querySelector("[data-more]"))([...chart.querySelectorAll("li")]);
 
   const show = (nut) => {
     if (nut === shown) return;
