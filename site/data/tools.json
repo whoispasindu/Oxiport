@@ -552,7 +552,7 @@
       "does": "Detect the language of a text",
       "status": "built",
       "package": "oxiport-langdetect",
-      "published": false,
+      "published": true,
       "pitch": "Tells which of 55 languages a text is written in. The original runs thousands of small random steps in Python for each text. The port takes the same steps in Rust with the same random numbers, so the same seed gives the same languages and the same probabilities.",
       "swap": {
         "before": "import langdetect",
