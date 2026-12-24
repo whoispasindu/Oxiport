@@ -54,6 +54,32 @@
       "credit": "The API, the language rules and the Python code come from num2words by Taro Ogawa, Savoir-faire Linux and its contributors."
     },
     {
+      "id": "mistune",
+      "replaces": "mistune",
+      "original": "https://github.com/lepture/mistune",
+      "originalVersion": "3.4.0",
+      "does": "Turn Markdown into HTML, with your own renderers",
+      "status": "built",
+      "package": "oxiport-mistune",
+      "published": false,
+      "pitch": "Turns Markdown text into HTML. mistune is popular because a program can change how each part is written, with a renderer of its own. That still works here: Rust reads the text and calls your Python methods only for the parts that you changed.",
+      "swap": {
+        "before": "import mistune",
+        "after": "import oxiport_mistune as mistune"
+      },
+      "example": ["mistune.html(\"This is *fast*.\")"],
+      "output": "'<p>This is <em>fast</em>.</p>\\n'",
+      "upstreamTests": { "passed": 1324, "total": 1324 },
+      "differences": [
+        "The first text of a new Markdown object runs at the original's speed if it has fewer than 400 characters.",
+        "Directives, and rules or hooks of your own, run at the original's speed.",
+        "Plugins from other packages import mistune itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API, the rules and the Python code come from mistune by Hsiaoming Yang and contributors."
+    },
+    {
       "id": "pyphen",
       "replaces": "Pyphen",
       "original": "https://github.com/Kozea/Pyphen",
