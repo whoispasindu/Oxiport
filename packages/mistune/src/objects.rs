@@ -118,7 +118,7 @@ pub fn attributes<'py>(py: Python<'py>, token: &Token) -> PyResult<Option<Bound<
             attrs.set_item(intern!(py, "index"), index)?;
         }
         Attrs::Checked(is_checked) => attrs.set_item(intern!(py, "checked"), is_checked)?,
-        Attrs::Title(title) => attrs.set_item(intern!(py, "title"), title)?,
+        Attrs::Title(title) => attrs.set_item(intern!(py, "title"), title.object(py))?,
         Attrs::Ruby(ruby) => attrs.set_item(intern!(py, "rt"), ruby)?,
     }
     Ok(Some(attrs))

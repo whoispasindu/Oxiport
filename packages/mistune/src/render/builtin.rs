@@ -128,7 +128,7 @@ impl Renderer<'_, '_> {
                 close
             }
             Attrs::Title(title) => {
-                abbreviation(&mut self.made, title);
+                abbreviation(&mut self.made, title.as_str());
                 "</abbr>"
             }
             Attrs::Note { index, .. } => {
