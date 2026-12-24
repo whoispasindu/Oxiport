@@ -202,7 +202,9 @@ jobs:
             pip install --group "packages/$PACKAGE/pyproject.toml:upstream"
             pip install --no-index --no-deps --only-binary=:all: --find-links dist "oxiport-$PACKAGE"
             pip install "oxiport-$PACKAGE"
-            pytest -p no:cacheprovider "packages/$PACKAGE/tests/upstream"
+            tests="packages/$PACKAGE/tests"
+            if [ -d "$tests/upstream" ]; then tests="$tests/upstream"; fi
+            pytest -p no:cacheprovider "$tests"
           '
 
   publish:

@@ -1,0 +1,25 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "snowballstemmer 3.2.1",
+  "date": "2026-12-24",
+  "note": "Median times, the lower of two runs. Each text has 800 to 1,300 words, the same 8 to 13 words again and again. Starting Python is part of the start measurement.",
+  "results": [
+    { "name": "stemWords, French", "original_ms": 33.2, "port_ms": 0.338, "speedup": 98 },
+    { "name": "stemWords, German", "original_ms": 28.4, "port_ms": 0.313, "speedup": 91 },
+    { "name": "stemWords, Greek", "original_ms": 69.5, "port_ms": 0.786, "speedup": 88 },
+    { "name": "stemWords, English", "original_ms": 23.8, "port_ms": 0.271, "speedup": 88 },
+    { "name": "stemWords, Russian", "original_ms": 13, "port_ms": 0.265, "speedup": 49 },
+    { "name": "stemWords, Finnish", "original_ms": 10.4, "port_ms": 0.217, "speedup": 48 },
+    { "name": "stemWord for each word, Greek", "original_ms": 69.6, "port_ms": 4.56, "speedup": 15 },
+    { "name": "stemWord for each word, German", "original_ms": 28.2, "port_ms": 1.93, "speedup": 15 },
+    { "name": "stemWord for each word, French", "original_ms": 33.7, "port_ms": 2.35, "speedup": 14 },
+    { "name": "stemWord for each word, English", "original_ms": 23.5, "port_ms": 2.42, "speedup": 9.7 },
+    { "name": "stemWords with a generator, English", "original_ms": 23.6, "port_ms": 2.49, "speedup": 9.5 },
+    { "name": "stemWord for each word, Russian", "original_ms": 13, "port_ms": 1.58, "speedup": 8.2 },
+    { "name": "stemWord for each word, Finnish", "original_ms": 10.5, "port_ms": 1.66, "speedup": 6.3 },
+    { "name": "stemWord for each of 900 very short words", "original_ms": 1.67, "port_ms": 1.4, "speedup": 1.2 },
+    { "name": "stemWord of your own subclass", "original_ms": 23.5, "port_ms": 23.6, "speedup": 1 },
+    { "name": "Start Python and import the library", "original_ms": 213, "port_ms": 245, "speedup": 0.87 }
+  ]
+}
