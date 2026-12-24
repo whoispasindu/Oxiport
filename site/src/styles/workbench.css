@@ -62,6 +62,20 @@
     color: inherit;
   }
 
+  .bench-all {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent-text);
+  }
+
+  .bench-all:hover {
+    text-decoration: underline;
+  }
+
   .bench-panel {
     display: grid;
     gap: 2.25rem 3rem;

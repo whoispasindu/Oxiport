@@ -35,20 +35,27 @@ const facts = (tool, best) => html`<dl class="mt-8 flex flex-wrap gap-x-10 gap-y
   ${fact(formatCount(tool.upstreamTests.passed), "Original tests passed")}
 </dl>`;
 
+const NEIGHBOURS = 6;
+
+/** The tools that follow this one in the list, so that every page is linked from some others. */
+const neighbours = (tool, built) => {
+  const at = built.findIndex(({ id }) => id === tool.id);
+  return [...built.slice(at + 1), ...built.slice(0, at)].slice(0, NEIGHBOURS);
+};
+
 const others = (tool, built) => html`<section class="band">
   <div class="wrap py-16">
     <h2 class="title">More tools</h2>
     <ul class="mt-6 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
-      ${built
-        .filter(({ id }) => id !== tool.id)
-        .map(
-          (other) => html`<li>
-            <a class="more-tool" href="/tools/${other.id}/"
-              >${other.replaces}<span>up to ${formatSpeedup(bestResult(other.bench).speedup)}</span></a
-            >
-          </li>`,
-        )}
+      ${neighbours(tool, built).map(
+        (other) => html`<li>
+          <a class="more-tool" href="/tools/${other.id}/"
+            >${other.replaces}<span>up to ${formatSpeedup(bestResult(other.bench).speedup)}</span></a
+          >
+        </li>`,
+      )}
     </ul>
+    <p class="mt-6"><a class="link" href="/#directory">See all ${built.length} libraries</a></p>
   </div>
 </section>`;
 

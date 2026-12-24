@@ -126,7 +126,7 @@ test("the race says how its time compares with reality", () => {
 
 test("the home page shows every tool and every measurement", () => {
   const { body } = homePage(data, built);
-  for (const { id } of built) assert.ok(body.includes(`id="bench-${id}"`), id);
+  for (const { id } of built) assert.ok(body.includes(`href="/tools/${id}/"`), id);
   const measurements = built.reduce((sum, { bench }) => sum + bench.results.length, 0);
   assert.equal(body.split("data-speedup=").length - 1, measurements);
   for (const { bench } of built) {

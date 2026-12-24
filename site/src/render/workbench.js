@@ -2,6 +2,7 @@ import { html } from "./html.js";
 import { bars, bestResult, copyLine, formatSpeedup, installCommand, session, swap } from "./parts.js";
 
 const RACE_MS = 1400;
+const SHOWN = 8;
 
 const rough = new Intl.NumberFormat("en", { maximumSignificantDigits: 2 });
 
@@ -54,11 +55,12 @@ const panel = (tool, index) => {
   </div>`;
 };
 
-/** Every built tool in one box: pick a library, see the change, a real result and a race. */
+/** The first tools in one box: pick a library, see the change, a real result and a race. */
 export const workbench = (built) => html`<div class="bench" id="tools" data-bench>
   <div class="bench-side">
     <p class="bench-caption" id="bench-caption">Pick a library</p>
-    <div class="bench-options" data-options>${built.map(option)}</div>
+    <div class="bench-options" data-options>${built.slice(0, SHOWN).map(option)}</div>
+    <a class="bench-all" href="#directory">See all ${built.length}</a>
   </div>
-  <div class="bench-panels">${built.map(panel)}</div>
+  <div class="bench-panels">${built.slice(0, SHOWN).map(panel)}</div>
 </div>`;

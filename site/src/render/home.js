@@ -2,7 +2,7 @@ import { contribute, faq, request } from "./community.js";
 import { directory } from "./directory.js";
 import { html } from "./html.js";
 import { REPO, page } from "./layout.js";
-import { formatCount } from "./parts.js";
+import { byDownloads, formatCount } from "./parts.js";
 import { speedChart } from "./speed-chart.js";
 import { workbench } from "./workbench.js";
 
@@ -35,8 +35,8 @@ const benchmarks = (built) => {
     <div class="wrap py-20">
       <h2 class="title">Every measurement, slow ones included</h2>
       <p class="lead mt-4">
-        Each hexagon is one benchmark against the original library. ${slower} of ${results.length} are slower, and we show
-        them too.
+        Each hexagon is one benchmark against the original library, with the most downloaded libraries first. ${slower}
+        of ${results.length} are slower, and we show them too.
       </p>
       <div class="mt-10">${speedChart(built)}</div>
       <p class="mt-6 text-sm text-muted">
@@ -74,8 +74,9 @@ const proof = (built) => {
   </section>`;
 };
 
-export const homePage = (data, built) =>
-  page({
+export const homePage = (data, tools) => {
+  const built = byDownloads(tools);
+  return page({
     path: "/",
     title: "Oxiport: Rust speed for slow Python libraries",
     description:
@@ -83,3 +84,4 @@ export const homePage = (data, built) =>
     main: html`${hero(built)} ${benchmarks(built)} ${proof(built)} ${directory(data, built)} ${request} ${contribute}
     ${faq}`,
   });
+};
