@@ -226,7 +226,7 @@
       "does": "Format JavaScript code",
       "status": "built",
       "package": "oxiport-jsbeautifier",
-      "published": false,
+      "published": true,
       "pitch": "Makes messy or minified JavaScript readable again: one statement on each line, with even indentation. The original reads the code piece by piece with regular expressions in Python. Rust does that work here, and gives the same text with every option.",
       "swap": {
         "before": "import jsbeautifier",
