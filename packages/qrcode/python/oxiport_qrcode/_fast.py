@@ -67,6 +67,8 @@ def make(qr: QRCode, fit: Any) -> bool:
         return False
     try:
         version, cache = state["_version"], state["data_cache"]
+        if cache is not None and type(cache) is not list:
+            return False
         made = _core.make(
             state["data_list"],
             _library("util")["QRData"],

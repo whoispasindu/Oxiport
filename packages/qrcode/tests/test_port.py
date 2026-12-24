@@ -155,6 +155,20 @@ def test_kept_data_is_used_again():
     assert qr.modules != before
 
 
+def test_data_with_a_wrong_length():
+    class Long(list):
+        def __len__(self):
+            return 2**62
+
+    qr = qrcode.QRCode(version=1)
+    qr.add_data("x")
+    qr.make()
+    before = qr.modules
+    qr.data_cache = Long(qr.data_cache)
+    qr.make(fit=False)
+    assert qr.modules == before
+
+
 def test_too_much_data():
     qr = qrcode.QRCode()
     qr.add_data("x" * 3000)
