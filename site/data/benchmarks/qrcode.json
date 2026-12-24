@@ -1,0 +1,26 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "qrcode 8.3.1",
+  "date": "2026-12-24",
+  "note": "Median times, the lower of two runs. The link has 54 characters. The rows that start with Draw use a symbol that is ready. Starting Python is part of the start measurement.",
+  "results": [
+    { "name": "get_matrix, 1,500 letters", "original_ms": 78.5, "port_ms": 0.546, "speedup": 140 },
+    { "name": "Draw with a square gradient", "original_ms": 166, "port_ms": 2.15, "speedup": 77 },
+    { "name": "Draw with a horizontal gradient", "original_ms": 158, "port_ms": 2.06, "speedup": 77 },
+    { "name": "Draw with a round gradient", "original_ms": 171, "port_ms": 2.24, "speedup": 76 },
+    { "name": "get_matrix, a link", "original_ms": 3.56, "port_ms": 0.0495, "speedup": 72 },
+    { "name": "make and get_ascii", "original_ms": 3.86, "port_ms": 0.0553, "speedup": 70 },
+    { "name": "make", "original_ms": 3.96, "port_ms": 0.221, "speedup": 18 },
+    { "name": "make with SvgPathImage", "original_ms": 5.2, "port_ms": 0.391, "speedup": 13 },
+    { "name": "Draw rounded shapes with StyledPilImage", "original_ms": 4.27, "port_ms": 0.51, "speedup": 8.4 },
+    { "name": "make and save a PNG file", "original_ms": 4.56, "port_ms": 0.787, "speedup": 5.8 },
+    { "name": "make with SvgImage", "original_ms": 8.85, "port_ms": 2.31, "speedup": 3.8 },
+    { "name": "Draw circles with StyledPilImage", "original_ms": 1.1, "port_ms": 0.475, "speedup": 2.3 },
+    { "name": "Draw small squares with StyledPilImage", "original_ms": 0.843, "port_ms": 0.487, "speedup": 1.7 },
+    { "name": "Draw squares with StyledPilImage", "original_ms": 0.805, "port_ms": 0.526, "speedup": 1.5 },
+    { "name": "make and save with PyPNGImage", "original_ms": 11.3, "port_ms": 7.85, "speedup": 1.4 },
+    { "name": "get_matrix of a subclass with its own map_data", "original_ms": 3.54, "port_ms": 3.63, "speedup": 0.98 },
+    { "name": "Start Python and import the library", "original_ms": 105, "port_ms": 112, "speedup": 0.93 }
+  ]
+}

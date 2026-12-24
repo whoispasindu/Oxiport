@@ -622,6 +622,32 @@
       ],
       "license": "BSD-3-Clause",
       "credit": "The API, the Python code and the stemming algorithms come from Snowball by Martin Porter, Richard Boulton, Olly Betts and contributors. The Python version is by Yoshiki Shibukawa."
+    },
+    {
+      "id": "qrcode",
+      "replaces": "qrcode",
+      "original": "https://github.com/lincolnloop/python-qrcode",
+      "originalVersion": "8.3.1",
+      "does": "Make QR codes as pictures, SVG or text",
+      "status": "built",
+      "package": "oxiport-qrcode",
+      "published": false,
+      "pitch": "Turns a link or any other text into a QR code. The original tries eight patterns for every code and counts their dark and light cells in Python, then draws each cell one by one. Rust does both here, and gives the same picture, pixel for pixel.",
+      "swap": {
+        "before": "import qrcode",
+        "after": "import oxiport_qrcode as qrcode"
+      },
+      "example": ["qr = qrcode.QRCode()", "qr.add_data(\"https://example.com\")", "len(qr.get_matrix())"],
+      "output": "33",
+      "upstreamTests": { "passed": 213, "total": 213 },
+      "differences": [
+        "The command is called oxiport-qr, so that both libraries can be installed at the same time.",
+        "Your own module drawers, colour masks and subclasses that replace a drawing method run at the original's speed.",
+        "Pictures still need Pillow or PyPNG, as in the original.",
+        "__oxiport_version__ is the version of the port."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API and the Python code come from qrcode by Lincoln Loop and contributors, based on pyqrnative by Sam Curren and QRCode for JavaScript by Kazuhiko Arase."
     }
   ],
   "communityChecked": "2026-12-18",

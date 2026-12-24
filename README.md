@@ -29,6 +29,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-humanize](packages/humanize) | [humanize](https://github.com/python-humanize/humanize) 4.17.0 | 891 of 891 pass | up to 17x |
 | [oxiport-markdown](packages/markdown) | [Markdown](https://github.com/Python-Markdown/markdown) 3.11.4 | 1,313 of 1,313 pass | up to 21x |
 | [oxiport-snowballstemmer](packages/snowballstemmer) | [snowballstemmer](https://github.com/snowballstem/snowball) 3.2.1 | 38 of 38 word lists pass | up to 98x |
+| [oxiport-qrcode](packages/qrcode) | [qrcode](https://github.com/lincolnloop/python-qrcode) 8.3.1 | 213 of 213 pass | up to 140x |
 
 Each package has its own license, kept from the library it replaces. Everything outside `packages/` is under the
 [MIT license](LICENSE).
