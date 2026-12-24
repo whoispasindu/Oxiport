@@ -1,0 +1,22 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "markdown-it-py 4.4.0",
+  "date": "2026-12-24",
+  "note": "Median times, the lower speedup of two runs. Starting Python is part of the start measurement.",
+  "results": [
+    { "name": "A page, 3 KB", "original_ms": 2.68, "port_ms": 0.157, "speedup": 17 },
+    { "name": "The page with typographer", "original_ms": 3.05, "port_ms": 0.189, "speedup": 16 },
+    { "name": "A long document, 83 KB", "original_ms": 71.5, "port_ms": 5.87, "speedup": 12 },
+    { "name": "Plain words, 12 KB", "original_ms": 0.363, "port_ms": 0.0622, "speedup": 5.8 },
+    { "name": "parse the page into tokens", "original_ms": 2.38, "port_ms": 0.414, "speedup": 5.7 },
+    { "name": "The page with a highlight function", "original_ms": 2.6, "port_ms": 0.651, "speedup": 4 },
+    { "name": "The page with your own render rule", "original_ms": 2.47, "port_ms": 0.62, "speedup": 4 },
+    { "name": "A comment, 102 characters", "original_ms": 0.105, "port_ms": 0.03, "speedup": 3.5 },
+    { "name": "renderInline of the comment", "original_ms": 0.0786, "port_ms": 0.0287, "speedup": 2.7 },
+    { "name": "parse the comment into tokens", "original_ms": 0.0748, "port_ms": 0.0321, "speedup": 2.3 },
+    { "name": "MarkdownIt() and one comment", "original_ms": 0.414, "port_ms": 0.345, "speedup": 1.2 },
+    { "name": "The page with the gfm-like preset", "original_ms": 3.85, "port_ms": 4.4, "speedup": 0.88 },
+    { "name": "Start Python, import and convert once", "original_ms": 196, "port_ms": 202, "speedup": 0.97 }
+  ]
+}

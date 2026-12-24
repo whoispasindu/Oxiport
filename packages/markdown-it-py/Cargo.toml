@@ -1,0 +1,19 @@
+[package]
+name = "oxiport-markdown-it-py"
+version = "0.1.0"
+description = "Rust core of oxiport-markdown-it-py"
+license = "MIT"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "oxiport_markdown_it_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["abi3-py310"] }
+
+[lints]
+workspace = true
