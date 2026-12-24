@@ -18,6 +18,7 @@ _BY_PYTHON = frozenset(
     ("__annotations__", "__annotate__", "__annotate_func__", "__annotations_cache__", "__slotnames__")
 )
 _names: dict[str, list[Kept]] = {}
+_known: dict[str, tuple[dict[str, Any], frozenset[str], int]] = {}
 _tables: dict[str, tuple[list[Any], list[Any]]] = {}
 _classes: dict[str, list[tuple[Mapping[str, Any], dict[str, Any]]]] = {}
 _stock: dict[type, str] = {}
@@ -27,6 +28,11 @@ def _copy(value: Any) -> Any:
     if type(value) is dict:
         return {key: _copy(each) for key, each in value.items()}
     return [_copy(each) for each in value] if type(value) is list else value
+
+
+def _has_new_names(module: dict[str, Any], names: frozenset[str], size: int) -> bool:
+    """Whether a program put something into a module, which can hide a built-in function there."""
+    return len(module) != size and any(name[:2] != "__" and name not in names for name in list(module))
 
 
 def _keep(place: Mapping[str, Any], names: Iterable[str]) -> Kept:
@@ -42,6 +48,7 @@ def remember(name: str, changing: Iterable[str] = (), methods: Mapping[type, Ite
     found = kept[2]
     short = name.removeprefix(PACKAGE + ".")
     _names[short] = [kept, *(_keep(vars(cls), each) for cls, each in (methods or {}).items())]
+    _known[short] = module, frozenset(names).union(changing), len(module)
     classes = [value for value in found if isinstance(value, type) and value.__module__ == name]
     _stock.update({cls: cls.__name__ for cls in classes})
     _classes.setdefault(short, []).extend((vars(cls), dict(vars(cls))) for cls in classes)
@@ -54,6 +61,8 @@ def is_unchanged(*modules: str) -> bool:
     """Whether some modules still do what the Rust code does."""
     try:
         for name in modules:
+            if _has_new_names(*_known[name]):
+                return False
             for place, get, values in _names[name]:
                 if get(place) != values:
                     return False

@@ -106,6 +106,13 @@ def test_replaced_function_runs(monkeypatch):
     assert made().modules == made(mask_pattern=0).modules != before
 
 
+def test_new_name_that_hides_a_built_in_is_used(monkeypatch):
+    before = made(mask_pattern=0).modules
+    monkeypatch.setattr(main, "range", lambda *numbers: list(range(*numbers))[:10], raising=False)
+    with contextlib.suppress(IndexError):
+        assert made(mask_pattern=0).modules != before
+
+
 def test_changed_table_is_used(monkeypatch):
     before = made().modules
     monkeypatch.setattr(main, "precomputed_qr_blanks", {})
