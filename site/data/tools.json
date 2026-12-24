@@ -225,6 +225,33 @@
       "credit": "The API, the language data and the Python code come from dateparser by Scrapinghub and the dateparser contributors."
     },
     {
+      "id": "jmespath",
+      "replaces": "jmespath",
+      "downloads": 623.8,
+      "original": "https://github.com/jmespath/jmespath.py",
+      "originalVersion": "1.1.0",
+      "does": "Search and reshape JSON data with short expressions",
+      "status": "built",
+      "package": "oxiport-jmespath",
+      "published": false,
+      "pitch": "Picks, filters and reshapes data from JSON with one short expression. The AWS tools use it for their --query option. The original walks through every element in Python, which takes long for big answers. Rust does the loops here, and short searches keep running the original's Python code.",
+      "swap": {
+        "before": "import jmespath",
+        "after": "import oxiport_jmespath as jmespath"
+      },
+      "example": ["data = {\"servers\": [{\"name\": \"a\", \"up\": True}, {\"name\": \"b\", \"up\": False}]}", "jmespath.search(\"servers[?up].name\", data)"],
+      "output": "['a']",
+      "upstreamTests": { "passed": 991, "total": 991 },
+      "differences": [
+        "Searches in lists of fewer than 24 elements run the Python code and take as long as with the original.",
+        "Data of other types than those that JSON gives runs at the original's speed.",
+        "The command is called oxiport-jp, not jp.py.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API and the Python code come from jmespath by James Saryerwinnie and contributors."
+    },
+    {
       "id": "json5",
       "replaces": "json5",
       "downloads": 49.1,
