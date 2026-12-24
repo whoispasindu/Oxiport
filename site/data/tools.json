@@ -545,6 +545,32 @@
       "credit": "The API, the repair rules and the Python code come from json-repair by Stefano Baccianella and contributors."
     },
     {
+      "id": "langdetect",
+      "replaces": "langdetect",
+      "original": "https://github.com/Mimino666/langdetect",
+      "originalVersion": "1.0.9",
+      "does": "Detect the language of a text",
+      "status": "built",
+      "package": "oxiport-langdetect",
+      "published": false,
+      "pitch": "Tells which of 55 languages a text is written in. The original runs thousands of small random steps in Python for each text. The port takes the same steps in Rust with the same random numbers, so the same seed gives the same languages and the same probabilities.",
+      "swap": {
+        "before": "import langdetect",
+        "after": "import oxiport_langdetect as langdetect"
+      },
+      "example": ["langdetect.detect(\"War doesn't show who's right, just who's left.\")"],
+      "output": "'en'",
+      "upstreamTests": { "passed": 8, "total": 8 },
+      "differences": [
+        "Factories filled with add_profile, verbose mode and subclasses run at the original's speed.",
+        "The tests inside the original package, langdetect.tests, are not included.",
+        "A pickled detector or factory cannot be read by the original.",
+        "__oxiport_version__ is the version of the port."
+      ],
+      "license": "Apache-2.0",
+      "credit": "The API and the Python code come from langdetect by Michal Danilak, a port of Google's language-detection by Nakatani Shuyo."
+    },
+    {
       "id": "markdown",
       "replaces": "Markdown",
       "original": "https://github.com/Python-Markdown/markdown",
