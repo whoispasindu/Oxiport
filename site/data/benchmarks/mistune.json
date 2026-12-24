@@ -1,0 +1,19 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "mistune 3.4.0",
+  "date": "2026-12-24",
+  "note": "Median times, the lower of two runs. Starting Python is part of the start measurement.",
+  "results": [
+    { "name": "The page with eight plugins", "original_ms": 2.86, "port_ms": 0.125, "speedup": 23 },
+    { "name": "A page, 3 KB", "original_ms": 2.61, "port_ms": 0.12, "speedup": 22 },
+    { "name": "A long document, 90 KB", "original_ms": 66, "port_ms": 3.77, "speedup": 17 },
+    { "name": "The page as tokens (renderer=\"ast\")", "original_ms": 2.09, "port_ms": 0.139, "speedup": 15 },
+    { "name": "The page with parse, which also gives the state", "original_ms": 2.66, "port_ms": 0.193, "speedup": 14 },
+    { "name": "The page with your own renderer", "original_ms": 2.55, "port_ms": 0.332, "speedup": 7.7 },
+    { "name": "Plain words without marks, 12 KB", "original_ms": 0.276, "port_ms": 0.0452, "speedup": 6.1 },
+    { "name": "A comment, 102 characters", "original_ms": 0.0574, "port_ms": 0.0173, "speedup": 3.3 },
+    { "name": "create_markdown() and one comment", "original_ms": 0.0733, "port_ms": 0.0749, "speedup": 0.98 },
+    { "name": "Start Python and import the library", "original_ms": 116, "port_ms": 138, "speedup": 0.84 }
+  ]
+}

@@ -14,6 +14,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-json-repair](packages/json-repair) | [json-repair](https://github.com/mangiucugna/json_repair) 0.64.10 | 552 of 552 pass | up to 53x |
 | [oxiport-langdetect](packages/langdetect) | [langdetect](https://github.com/Mimino666/langdetect) 1.0.9 | 8 of 8 pass | up to 50x |
 | [oxiport-num2words](packages/num2words) | [num2words](https://github.com/savoirfairelinux/num2words) 0.5.14 | 1,434 of 1,434 pass | up to 79x |
+| [oxiport-mistune](packages/mistune) | [mistune](https://github.com/lepture/mistune) 3.4.0 | 1,324 of 1,324 pass | up to 23x |
 | [oxiport-phonenumbers](packages/phonenumbers) | [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) 9.0.46 | 329 of 329 pass | up to 22x |
 | [oxiport-pygments](packages/pygments) | [Pygments](https://github.com/pygments/pygments) 2.21.0 | 5,329 of 5,329 pass | up to 30x |
 | [oxiport-pyphen](packages/pyphen) | [Pyphen](https://github.com/Kozea/Pyphen) 0.19.0 | 17 of 17 pass | up to 24x |

@@ -24,7 +24,22 @@ markdown("A note[^1]\n\n[^1]: here")
 
 ## Speed
 
-The numbers are added after the final measurement. Run `pytest bench` to measure it yourself.
+| Operation | mistune | oxiport | Speedup |
+| --- | ---: | ---: | ---: |
+| The page with eight plugins | 2.86 ms | 0.125 ms | 23x |
+| A page, 3 KB | 2.61 ms | 0.12 ms | 22x |
+| A long document, 90 KB | 66 ms | 3.77 ms | 17x |
+| The page with `renderer="ast"` | 2.09 ms | 0.139 ms | 15x |
+| The page with `parse`, which also gives the state | 2.66 ms | 0.193 ms | 14x |
+| The page with your own renderer | 2.55 ms | 0.332 ms | 7.7x |
+| Plain words, 12 KB | 0.276 ms | 0.0452 ms | 6.1x |
+| A comment, 102 characters | 0.0574 ms | 0.0173 ms | 3.3x |
+| `create_markdown()` and one comment | 0.0733 ms | 0.0749 ms | 0.98x |
+| Start Python and import the library | 116 ms | 138 ms | 0.84x |
+
+Measured on an Intel Core i5-13420H, Windows 11, CPython 3.12.15, mistune 3.4.0, on Dec 24, 2026. Run `pytest bench` to
+measure it yourself. Both libraries ran on the same processor cores, and the table shows the lower of two runs. The
+rows that do not name a function or an option use `mistune.html`, apart from the plugins and your own renderer.
 
 A short first text of a new `Markdown` object is converted by the original Python code, so `create_markdown()` for each
 short text gains nothing. Starting is a little slower, because there are more files to load.

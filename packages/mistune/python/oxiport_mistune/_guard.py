@@ -62,10 +62,9 @@ def value_of(module: str, name: str) -> Any:
     return _VALUES.get(module, {}).get(name)
 
 
-def _has_new_names(name: str, size: int) -> bool:
+def _has_new_names(name: str) -> bool:
     """Whether a program put something into a module, which can hide a built-in function there."""
-    module = _NAMES[name][0]
-    return len(module) != size and any(key[:2] != "__" and key not in _VALUES[name] for key in list(module))
+    return any(key[:2] != "__" and key not in _VALUES[name] for key in list(_NAMES[name][0]))
 
 
 class Guard:
@@ -73,7 +72,9 @@ class Guard:
 
     def __init__(self, modules: Iterable[str]) -> None:
         self.names = [_NAMES[name] for name in modules]
-        self.sizes = [(name, _SIZES[name]) for name in modules]
+        self.modules = list(modules)
+        self.dictionaries = [_NAMES[name][0] for name in modules]
+        self.sizes = [_SIZES[name] for name in modules]
         classes = [cls for name in modules for cls in _OWN[name]]
         self.found = [vars(cls) for cls in classes]
         self.saved = [_CLASSES[cls] for cls in classes]
@@ -89,7 +90,9 @@ class Guard:
                     return False
         except KeyError:
             return False
-        if self.live != self.copies or any(_has_new_names(*size) for size in self.sizes):
+        if self.live != self.copies:
+            return False
+        if list(map(len, self.dictionaries)) != self.sizes and any(map(_has_new_names, self.modules)):
             return False
         return self.found == self.saved or all(map(is_same, self.found, self.saved))
 

@@ -37,6 +37,7 @@ These give the same results using the original Python code for a part of the wor
 - the first text of a new `Markdown` object if it has fewer than 400 characters
 - a `BlockState` that was already used, or has more than links in it
 - text with half of a surrogate pair, and a `max_nested_level` over 50
+- more than 64 blocks inside each other, or quotes and lists that end each other that often without a blank line
 - calls with fewer than about 400 levels left on Python's stack
 
 Everything runs in the original Python code in all interpreters but the first that uses the library, in programs with
