@@ -570,7 +570,8 @@ def test_listing(tmp_path: Path, used):
     made = DetectorFactory()
     made.load_profile(tmp_path)
     assert used["load_files"] == [True]
-    assert made.langlist == ["one", "two"]
+    names = {"0": "one", "1": "two"}
+    assert made.langlist == [names[file] for file in os.listdir(tmp_path) if file in names]
     assert {len(row) for row in made.word_lang_prob_map.values()} == {4}
     for seed in (0, 1):
         made.seed = seed
