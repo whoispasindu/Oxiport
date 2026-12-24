@@ -94,7 +94,7 @@ pub struct Env {
     pub note_texts: Dict<String>,
     /// The numbers of the footnotes that are in use, by their key.
     pub notes: Dict<usize>,
-    pub abbreviations: Dict<String>,
+    pub abbreviations: Dict<Arc<Shared>>,
     pub matcher: Option<Matcher>,
     pub toc: Vec<TocItem>,
     pub keys: Vec<Key>,
