@@ -28,6 +28,8 @@ extend-exclude = [
     "packages/langdetect/python/oxiport_langdetect/utils",
     "packages/markdown/python/oxiport_markdown/{__init__,__main__,__meta__,blockparser,blockprocessors,core,htmlparser,inlinepatterns,postprocessors,preprocessors,serializers,test_tools,treeprocessors,util}.py",
     "packages/markdown/python/oxiport_markdown/extensions",
+    "packages/mistune/python/oxiport_mistune/{__init__,__main__,block_parser,core,helpers,inline_parser,list_parser,markdown,toc,util}.py",
+    "packages/mistune/python/oxiport_mistune/{_inline,directives,plugins,renderers}",
     "packages/num2words/python/oxiport_num2words/{base,cli,compat,currency,utils}.py",
     "packages/num2words/python/oxiport_num2words/lang_*.py",
     "packages/phonenumbers/python/oxiport_phonenumbers",
