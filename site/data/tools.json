@@ -654,7 +654,7 @@
       "does": "Read and write CSS",
       "status": "built",
       "package": "oxiport-tinycss2",
-      "published": false,
+      "published": true,
       "pitch": "Splits CSS into rules, declarations and values that a program can look at and change, and writes them back as text. WeasyPrint and CairoSVG use it to make PDFs and pictures. The original goes through the text character by character in Python. Here Rust does that, and you get the same Python objects.",
       "swap": {
         "before": "import tinycss2",
