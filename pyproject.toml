@@ -26,6 +26,8 @@ extend-exclude = [
     "packages/json-repair/python/oxiport_json_repair/{parse_string_helpers,utils}",
     "packages/langdetect/python/oxiport_langdetect/{__init__,detector,detector_factory,lang_detect_exception,language}.py",
     "packages/langdetect/python/oxiport_langdetect/utils",
+    "packages/markdown/python/oxiport_markdown/{__init__,__main__,__meta__,blockparser,blockprocessors,core,htmlparser,inlinepatterns,postprocessors,preprocessors,serializers,test_tools,treeprocessors,util}.py",
+    "packages/markdown/python/oxiport_markdown/extensions",
     "packages/num2words/python/oxiport_num2words/{base,cli,compat,currency,utils}.py",
     "packages/num2words/python/oxiport_num2words/lang_*.py",
     "packages/phonenumbers/python/oxiport_phonenumbers",

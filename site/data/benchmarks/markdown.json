@@ -1,0 +1,19 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "Markdown 3.11.4",
+  "date": "2026-12-24",
+  "note": "Median times, the lower of two runs. extra stands for the extension that turns on tables, footnotes, fenced code and more. The text for the extensions has 3.9 KB. Starting Python is part of the start measurement.",
+  "results": [
+    { "name": "A book of 100 KB", "original_ms": 112, "port_ms": 5.42, "speedup": 21 },
+    { "name": "A page of 2.9 KB", "original_ms": 3.74, "port_ms": 0.215, "speedup": 17 },
+    { "name": "convert with extra and toc", "original_ms": 7.15, "port_ms": 0.469, "speedup": 15 },
+    { "name": "Plain paragraphs, 12 KB", "original_ms": 1.91, "port_ms": 0.133, "speedup": 14 },
+    { "name": "markdown with extra and toc", "original_ms": 7.62, "port_ms": 0.543, "speedup": 14 },
+    { "name": "A comment of 102 characters", "original_ms": 0.202, "port_ms": 0.0342, "speedup": 5.9 },
+    { "name": "The same with code coloured by Pygments", "original_ms": 13.1, "port_ms": 6.19, "speedup": 2.1 },
+    { "name": "markdown with extra and smarty", "original_ms": 13.4, "port_ms": 8.3, "speedup": 1.6 },
+    { "name": "A new Markdown object for a comment", "original_ms": 0.335, "port_ms": 0.378, "speedup": 0.89 },
+    { "name": "Start Python and convert once", "original_ms": 169, "port_ms": 189, "speedup": 0.9 }
+  ]
+}

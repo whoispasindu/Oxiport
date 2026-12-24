@@ -27,6 +27,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-ftfy](packages/ftfy) | [ftfy](https://github.com/rspeer/python-ftfy) 6.3.1 | 336 of 336 pass | up to 212x |
 | [oxiport-chardet](packages/chardet) | [chardet](https://github.com/chardet/chardet) 7.7.0 | 12,024 of 12,024 pass | up to 153x |
 | [oxiport-humanize](packages/humanize) | [humanize](https://github.com/python-humanize/humanize) 4.17.0 | 891 of 891 pass | up to 17x |
+| [oxiport-markdown](packages/markdown) | [Markdown](https://github.com/Python-Markdown/markdown) 3.11.4 | 1,313 of 1,313 pass | up to 21x |
 | [oxiport-snowballstemmer](packages/snowballstemmer) | [snowballstemmer](https://github.com/snowballstem/snowball) 3.2.1 | 38 of 38 word lists pass | up to 98x |
 
 Each package has its own license, kept from the library it replaces. Everything outside `packages/` is under the
