@@ -64,7 +64,7 @@
       "does": "Check JSON data against a JSON Schema",
       "status": "built",
       "package": "oxiport-jsonschema",
-      "published": false,
+      "published": true,
       "pitch": "Checks whether data has the shape that a JSON Schema describes, and says exactly what is wrong if not. Jupyter and many API tools use it. The original calls a Python function for every rule and every value. Here Rust finds everything that is valid, and the original code writes the error messages, so they stay the same.",
       "swap": {
         "before": "import jsonschema",
