@@ -219,6 +219,32 @@
       "credit": "The API and the Python code come from json5 by Dirk Pranke and contributors."
     },
     {
+      "id": "jsbeautifier",
+      "replaces": "jsbeautifier",
+      "original": "https://github.com/beautifier/js-beautify",
+      "originalVersion": "2.0.3",
+      "does": "Format JavaScript code",
+      "status": "built",
+      "package": "oxiport-jsbeautifier",
+      "published": false,
+      "pitch": "Makes messy or minified JavaScript readable again: one statement on each line, with even indentation. The original reads the code piece by piece with regular expressions in Python. Rust does that work here, and gives the same text with every option.",
+      "swap": {
+        "before": "import jsbeautifier",
+        "after": "import oxiport_jsbeautifier as jsbeautifier"
+      },
+      "example": ["jsbeautifier.beautify(\"if(a){b()}\")"],
+      "output": "'if (a) {\\n    b()\\n}'",
+      "upstreamTests": { "passed": 12, "total": 12 },
+      "differences": [
+        "The command is called oxiport-js-beautify, so that both libraries can be installed at the same time.",
+        "A Beautifier object that you make yourself runs at the original's speed. beautify, beautify_file and the command are fast.",
+        "Importing the library takes a little longer than the original.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API and the Python code come from jsbeautifier by Einar Lielmanis, Liam Newman and contributors."
+    },
+    {
       "id": "sqlparse",
       "replaces": "sqlparse",
       "original": "https://github.com/andialbrecht/sqlparse",
@@ -622,32 +648,6 @@
       ],
       "license": "BSD-3-Clause",
       "credit": "The API, the Python code and the stemming algorithms come from Snowball by Martin Porter, Richard Boulton, Olly Betts and contributors. The Python version is by Yoshiki Shibukawa."
-    },
-    {
-      "id": "jsbeautifier",
-      "replaces": "jsbeautifier",
-      "original": "https://github.com/beautifier/js-beautify",
-      "originalVersion": "2.0.3",
-      "does": "Format JavaScript code",
-      "status": "built",
-      "package": "oxiport-jsbeautifier",
-      "published": false,
-      "pitch": "Makes messy or minified JavaScript readable again: one statement on each line, with even indentation. The original reads the code piece by piece with regular expressions in Python. Rust does that work here, and gives the same text with every option.",
-      "swap": {
-        "before": "import jsbeautifier",
-        "after": "import oxiport_jsbeautifier as jsbeautifier"
-      },
-      "example": ["jsbeautifier.beautify(\"if(a){b()}\")"],
-      "output": "'if (a) {\\n    b()\\n}'",
-      "upstreamTests": { "passed": 12, "total": 12 },
-      "differences": [
-        "The command is called oxiport-js-beautify, so that both libraries can be installed at the same time.",
-        "A Beautifier object that you make yourself runs at the original's speed. beautify, beautify_file and the command are fast.",
-        "Importing the library takes a little longer than the original.",
-        "__oxiport_version__ is the version of the port. __version__ is that of the original."
-      ],
-      "license": "MIT",
-      "credit": "The API and the Python code come from jsbeautifier by Einar Lielmanis, Liam Newman and contributors."
     }
   ],
   "communityChecked": "2026-12-18",

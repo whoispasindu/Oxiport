@@ -60,3 +60,9 @@ def _copy(values):
 def test_import(benchmark, module):
     benchmark.group = "import"
     benchmark.pedantic(subprocess.run, ([sys.executable, "-c", f"import {module}"],), {"check": True}, rounds=10)
+
+
+@pytest.mark.parametrize("library", [original, oxiport_jsbeautifier], ids=["original", "oxiport"])
+def test_own_beautifier(benchmark, library):
+    benchmark.group = "own_beautifier"
+    benchmark(lambda: library.Beautifier(library.default_options()).beautify(SCRIPT))
