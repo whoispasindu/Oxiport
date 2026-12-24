@@ -1,0 +1,19 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "tomlkit 0.15.3",
+  "date": "2026-12-24",
+  "note": "Median times, the lower speedup of two runs. Starting Python is part of the start measurement.",
+  "results": [
+    { "name": "dumps a dictionary, 52 KB", "original_ms": 31.8, "port_ms": 0.846, "speedup": 38 },
+    { "name": "dumps a dictionary, 0.9 KB", "original_ms": 0.709, "port_ms": 0.0285, "speedup": 25 },
+    { "name": "Parse a pyproject.toml, 0.9 KB", "original_ms": 1.18, "port_ms": 0.102, "speedup": 12 },
+    { "name": "Parse, change and write a pyproject.toml", "original_ms": 1.38, "port_ms": 0.156, "speedup": 8.8 },
+    { "name": "Parse a lock file, 52 KB", "original_ms": 48, "port_ms": 5.76, "speedup": 8.3 },
+    { "name": "Write the parsed lock file", "original_ms": 4.28, "port_ms": 1.15, "speedup": 3.7 },
+    { "name": "Write the parsed pyproject.toml", "original_ms": 0.0875, "port_ms": 0.026, "speedup": 3.4 },
+    { "name": "Parse three lines", "original_ms": 0.052, "port_ms": 0.0172, "speedup": 3 },
+    { "name": "unwrap() of the lock file", "original_ms": 1.08, "port_ms": 0.669, "speedup": 1.6 },
+    { "name": "Start Python, import and parse once", "original_ms": 222, "port_ms": 282, "speedup": 0.79 }
+  ]
+}
