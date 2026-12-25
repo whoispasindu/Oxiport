@@ -820,6 +820,33 @@
       "credit": "The API and the Python code come from langdetect by Michal Danilak, a port of Google's language-detection by Nakatani Shuyo."
     },
     {
+      "id": "linkify-it-py",
+      "replaces": "linkify-it-py",
+      "downloads": 72.7,
+      "original": "https://github.com/tsutsu3/linkify-it-py",
+      "originalVersion": "2.2.3",
+      "does": "Find links in text",
+      "status": "built",
+      "package": "oxiport-linkify-it-py",
+      "published": false,
+      "pitch": "Finds web and e-mail addresses in ordinary text, also without http in front and with letters from any script. Markdown programs use it to make bare addresses clickable. The original runs several very long regular expressions over the text. Here Rust reads the text instead.",
+      "swap": {
+        "before": "from linkify_it import LinkifyIt",
+        "after": "from oxiport_linkify_it import LinkifyIt"
+      },
+      "example": ["linkify = LinkifyIt()", "[match.url for match in linkify.match(\"See github.com or write to me@example.com.\")]"],
+      "output": "['http://github.com', 'mailto:me@example.com']",
+      "upstreamTests": { "passed": 306, "total": 306 },
+      "differences": [
+        "Schemas with a check of your own run at the original's speed in texts that have their prefix.",
+        "35 more tests of the original compare it with its JavaScript version. They need Node.js and are skipped.",
+        "Programs from other packages import linkify_it itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API, the patterns and the Python code come from linkify-it-py by tsutsu3, after linkify-it by Vitaly Puzrin."
+    },
+    {
       "id": "markdown",
       "replaces": "Markdown",
       "downloads": 123.5,
