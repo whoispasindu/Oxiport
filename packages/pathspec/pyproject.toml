@@ -1,0 +1,46 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxiport-pathspec"
+version = "0.1.0"
+description = "Rust-powered drop-in replacement for pathspec"
+readme = "README.md"
+license = "MPL-2.0"
+license-files = ["LICENSE", "THIRD-PARTY-LICENSES.txt"]
+requires-python = ">=3.9"
+keywords = ["gitignore", "pathspec", "glob", "pattern", "rust"]
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.optional-dependencies]
+hyperscan = ["hyperscan>=0.7"]
+optional = ["typing-extensions>=4"]
+re2 = ["google-re2>=1.1"]
+
+[project.urls]
+Homepage = "https://oxiport.whoispasindu.workers.dev/tools/pathspec/"
+Repository = "https://github.com/whoispasindu/Oxiport"
+Issues = "https://github.com/whoispasindu/Oxiport/issues"
+
+[dependency-groups]
+dev = [
+    { include-group = "upstream" },
+    "pathspec==1.1.1",
+]
+upstream = [
+    "pytest>=8",
+    "pytest-benchmark>=5",
+]
+
+[tool.maturin]
+module-name = "oxiport_pathspec._core"
+python-source = "python"

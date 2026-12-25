@@ -455,6 +455,33 @@
       "credit": "The API, the phone number data and the Python code come from phonenumbers by David Drysdale and contributors, a port of Google's libphonenumber."
     },
     {
+      "id": "pathspec",
+      "replaces": "pathspec",
+      "downloads": 670.9,
+      "original": "https://github.com/cpburnz/python-pathspec",
+      "originalVersion": "1.1.1",
+      "does": "Match files with .gitignore patterns",
+      "status": "built",
+      "package": "oxiport-pathspec",
+      "published": false,
+      "pitch": "Finds out which files the lines of a .gitignore file leave out. Black, Hatch, mypy and yamllint use it to decide what to look at. The original tries a regular expression for each line on each file. Here Rust reads the lines once and goes through each path a single time.",
+      "swap": {
+        "before": "import pathspec",
+        "after": "import oxiport_pathspec as pathspec"
+      },
+      "example": ["spec = pathspec.GitIgnoreSpec.from_lines([\"*.pyc\", \"build/\", \"!keep.pyc\"])", "list(spec.match_files([\"a.pyc\", \"keep.pyc\", \"src/build/x\", \"a.py\"]))"],
+      "output": "['a.pyc', 'src/build/x']",
+      "upstreamTests": { "passed": 473, "total": 473 },
+      "differences": [
+        "Going through folders is still Python. Matching the files in them is faster.",
+        "Regular expressions of your own, and the optional engines hyperscan and re2, run at the original's speed.",
+        "Programs from other packages import pathspec itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MPL-2.0",
+      "credit": "The API, the rules and the Python code come from pathspec by Caleb P. Burns and contributors."
+    },
+    {
       "id": "pycparser",
       "replaces": "pycparser",
       "downloads": 1311.5,

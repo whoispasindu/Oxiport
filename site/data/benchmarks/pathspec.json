@@ -1,0 +1,18 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "pathspec 1.1.1",
+  "date": "2026-12-25",
+  "note": "Median times, the lower speedup of two runs. Going through folders is still Python.",
+  "results": [
+    { "name": "match_files of PathSpec, 5,000 files", "original_ms": 28.6, "port_ms": 2.77, "speedup": 10 },
+    { "name": "match_files of GitIgnoreSpec, 5,000 files", "original_ms": 26.9, "port_ms": 2.76, "speedup": 9.7 },
+    { "name": "match_files, 5,000 Path objects", "original_ms": 28, "port_ms": 3.81, "speedup": 7.3 },
+    { "name": "match_file", "original_ms": 0.00529, "port_ms": 0.00105, "speedup": 5 },
+    { "name": "check_files, 5,000 files", "original_ms": 28.9, "port_ms": 6.45, "speedup": 4.5 },
+    { "name": "from_lines, 30 lines", "original_ms": 0.09, "port_ms": 0.0457, "speedup": 2 },
+    { "name": "match_tree_files, 400 files in 20 folders", "original_ms": 4.8, "port_ms": 3.12, "speedup": 1.5 },
+    { "name": "match_file with one pattern", "original_ms": 0.000658, "port_ms": 0.000564, "speedup": 1.2 },
+    { "name": "Start Python and match one file", "original_ms": 126, "port_ms": 133, "speedup": 0.95 }
+  ]
+}
