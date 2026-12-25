@@ -92,7 +92,7 @@ jobs:
         if: matrix.package == 'pygments'
         with:
           repository: pygments/pygments
-          ref: a43b45dcf081b6010c6ab4428f149f7f6d2499c4
+          ref: 64507438bea2cfa7407900a05c14b18310549f2e
           path: pygments-source
           persist-credentials: false
       - run: mv pygments-source/tests/examplefiles packages/pygments/tests/upstream/examplefiles

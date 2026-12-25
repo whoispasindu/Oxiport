@@ -395,7 +395,7 @@
       "replaces": "Pygments",
       "downloads": 1205.5,
       "original": "https://github.com/pygments/pygments",
-      "originalVersion": "2.21.0",
+      "originalVersion": "2.21.1",
       "does": "Syntax highlighting for 500+ languages",
       "status": "built",
       "package": "oxiport-pygments",
@@ -411,14 +411,14 @@
         "highlight(\"x = 1\", PythonLexer(), HtmlFormatter(nowrap=True))"
       ],
       "output": "'<span class=\"n\">x</span> <span class=\"o\">=</span> <span class=\"mi\">1</span>\\n'",
-      "upstreamTests": { "passed": 5329, "total": 5329 },
+      "upstreamTests": { "passed": 5431, "total": 5431 },
       "differences": [
         "Lexers that contain Python functions, such as C and shell sessions, gain less. The few without rules, such as Delphi, run at the original's speed.",
         "Very short texts in a few languages, and starting Python, take slightly longer than before.",
         "Formatters other than HTML and terminal, and guessing the language, use the original Python code.",
         "Sphinx, Rich and IPython import pygments themselves and keep using the original. Token types of the two packages do not mix.",
         "Your own lexers, filters, subclasses and replaced functions work as before.",
-        "The command line tool is called oxiport-pygmentize. __version__ stays 2.21.0, the version it matches."
+        "The command line tool is called oxiport-pygmentize. __version__ stays 2.21.1, the version it matches."
       ],
       "license": "BSD-2-Clause",
       "credit": "The API, the lexers, the styles and the Python code come from Pygments by Georg Brandl, Matthäus Chajdas and contributors."

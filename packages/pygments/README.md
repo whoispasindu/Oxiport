@@ -60,7 +60,7 @@ other than HTML and terminal are the original Python code, and so is guessing th
 
 ## Compatibility
 
-All 5,329 passing upstream tests of Pygments 2.21.0 also pass here, unmodified. Damaged sample files, random lexers and
+All 5,431 passing upstream tests of Pygments 2.21.1 also pass here, unmodified. Damaged sample files, random lexers and
 random patterns are also compared with the original on every change.
 [COMPAT.md](https://github.com/whoispasindu/Oxiport/blob/main/packages/pygments/COMPAT.md) lists the known differences.
 

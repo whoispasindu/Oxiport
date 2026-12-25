@@ -28,7 +28,7 @@ from io import StringIO, BytesIO
 
 from oxiport_pygments import _fast
 
-__version__ = '2.21.0'
+__version__ = '2.21.1'
 __oxiport_version__ = _fast.core.__version__
 __docformat__ = 'restructuredtext'
 
