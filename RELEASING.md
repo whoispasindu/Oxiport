@@ -3,6 +3,8 @@
 Merging a pull request that sets a new version releases that package. Every pull request that changes a package first
 builds and tests all its wheels, so a release is only a merge away.
 
+[UPDATING.md](UPDATING.md) explains how to follow a new version of an original.
+
 ## Once per package
 
 1. On PyPI, open [Publishing](https://pypi.org/manage/account/publishing/) and add a pending GitHub publisher:
