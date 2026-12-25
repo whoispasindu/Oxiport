@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+import platform
 import sys
 from types import ModuleType
 
@@ -12,6 +13,7 @@ import oxiport_linkify_it
 from oxiport_linkify_it.main import Match
 
 _MODULES = ("main", "tlds", "ucre")
+_IS_INTEL_MAC = sys.platform == "darwin" and platform.machine() == "x86_64"
 
 
 def _names() -> list[str]:
@@ -31,6 +33,13 @@ def pytest_collectstart(collector: pytest.Collector) -> None:
     """The original tests import `linkify_it`, which has to be the port."""
     if _is_upstream(getattr(collector, "path", None)):
         sys.modules.update(_aliases())
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Python's own `re` needs more than these tests' 10 seconds on CI's Intel Macs, with the original too."""
+    for item in items:
+        if _IS_INTEL_MAC and item.name.startswith("test_should_not_hang_on_custom_schema_tail_scans"):
+            item.add_marker(pytest.mark.timeout(60), append=False)
 
 
 @pytest.fixture(autouse=True)

@@ -3,6 +3,8 @@
 The upstream tests of `linkify-it-py` 2.2.3 also pass here, unmodified. `tests/upstream/` is a copy of the tests in the
 2.2.3 release, and `tests/conftest.py` points `import linkify_it` at the port for them. The tests in
 `test_upstream_parity.py` compare the original with the JavaScript library and need Node.js; they are skipped.
+On Intel Macs, `test_should_not_hang_on_custom_schema_tail_scans` gets 60 seconds instead of 10. It measures Python's own
+`re` with the pattern of a custom schema, which takes the original just as long.
 
 Classes, methods, arguments, results and exceptions match `linkify-it-py` 2.2.3, and so do the attributes of
 `LinkifyIt` and `Match` objects, with the patterns in `linkify.re`.
