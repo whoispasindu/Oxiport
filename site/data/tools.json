@@ -258,7 +258,7 @@
       "does": "Internet domain names in every script",
       "status": "built",
       "package": "oxiport-idna",
-      "published": false,
+      "published": true,
       "pitch": "Turns domain names with letters such as ü, д or 例 into the form that the internet uses, and back. Requests, HTTPX and nearly every web program in Python use it, also for plain names. The original checks each character in Python. Here Rust does that with the same tables.",
       "swap": {
         "before": "import idna",
