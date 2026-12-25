@@ -882,7 +882,7 @@
       "does": "Find links in text",
       "status": "built",
       "package": "oxiport-linkify-it-py",
-      "published": false,
+      "published": true,
       "pitch": "Finds web and e-mail addresses in ordinary text, also without http in front and with letters from any script. Markdown programs use it to make bare addresses clickable. The original runs several very long regular expressions over the text. Here Rust reads the text instead.",
       "swap": {
         "before": "from linkify_it import LinkifyIt",
