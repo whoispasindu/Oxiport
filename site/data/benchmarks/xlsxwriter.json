@@ -1,0 +1,18 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "XlsxWriter 3.3.7",
+  "date": "2026-12-25",
+  "note": "Median times, the lower speedup of two runs. Formats, charts, images and tables are still Python.",
+  "results": [
+    { "name": "write_row, 5,000 rows of 8 cells", "original_ms": 107, "port_ms": 19.3, "speedup": 5.6 },
+    { "name": "write_formula and write with names such as \"A1\"", "original_ms": 59, "port_ms": 12.4, "speedup": 4.8 },
+    { "name": "write, 5,000 rows of 5 cells", "original_ms": 81.8, "port_ms": 28.9, "speedup": 2.8 },
+    { "name": "write_number, 25,000 cells", "original_ms": 64.1, "port_ms": 26.3, "speedup": 2.4 },
+    { "name": "write_string, 25,000 different texts", "original_ms": 104, "port_ms": 44.6, "speedup": 2.3 },
+    { "name": "Rows with heights and formats, and autofit", "original_ms": 63.4, "port_ms": 29.9, "speedup": 2.1 },
+    { "name": "write with constant_memory, 5,000 rows", "original_ms": 111, "port_ms": 53.9, "speedup": 2.1 },
+    { "name": "A small file with a chart", "original_ms": 1.04, "port_ms": 1.03, "speedup": 1 },
+    { "name": "Start Python and import it", "original_ms": 281, "port_ms": 285, "speedup": 0.99 }
+  ]
+}
