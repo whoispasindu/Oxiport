@@ -1,0 +1,22 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "linkify-it-py 2.2.3",
+  "date": "2026-12-25",
+  "note": "Median times, the lower speedup of two runs. Schemas with a check of your own run at the original's speed.",
+  "results": [
+    { "name": "match, 5 KB without a link", "original_ms": 3.15, "port_ms": 0.155, "speedup": 20 },
+    { "name": "match, 7 KB with 120 links", "original_ms": 4.03, "port_ms": 0.33, "speedup": 12 },
+    { "name": "match, 5 KB with 300 links", "original_ms": 2.89, "port_ms": 0.377, "speedup": 7.6 },
+    { "name": "pretest, a sentence without a link", "original_ms": 0.00697, "port_ms": 0.000973, "speedup": 7.2 },
+    { "name": "LinkifyIt()", "original_ms": 0.117, "port_ms": 0.0193, "speedup": 6.1 },
+    { "name": "match, one link", "original_ms": 0.0209, "port_ms": 0.00403, "speedup": 5.2 },
+    { "name": "match, a line with 4 links", "original_ms": 0.036, "port_ms": 0.00726, "speedup": 5 },
+    { "name": "test, a sentence without a link", "original_ms": 0.0068, "port_ms": 0.00165, "speedup": 4.1 },
+    { "name": "test, one link", "original_ms": 0.00678, "port_ms": 0.00234, "speedup": 2.9 },
+    { "name": "pretest, one word", "original_ms": 0.00155, "port_ms": 0.000646, "speedup": 2.4 },
+    { "name": "match_at_start, one link", "original_ms": 0.00648, "port_ms": 0.003, "speedup": 2.2 },
+    { "name": "match_at_start, no link", "original_ms": 0.000662, "port_ms": 0.000557, "speedup": 1.2 },
+    { "name": "Start Python and find one link", "original_ms": 79.1, "port_ms": 70.8, "speedup": 1.1 }
+  ]
+}

@@ -1,0 +1,85 @@
+%
+% Cases that fail only in this port, not in upstream linkify-it.
+%
+
+%
+% `;` in the email name. Upstream's src_email_name has allowed it since 5.0.0,
+% but this port dropped it from both halves of the character class.
+%
+a;b@example.com
+
+foo;bar;baz@example.com
+
+;a@example.com
+
+a;@example.com
+
+mailto:a;b@example.com
+
+%
+% Astral-plane characters in host names. uc-micro-py's classes are UTF-16
+% surrogate-pair regexes from JavaScript, so they never fire on Python str and
+% these hosts are not recognized. linkify-it handles them.
+%
+𠮷.com
+
+𠮷野家.com
+
+𝔞𝔟.com
+
+example@𠮷.com
+
+%
+% Punctuation terminates a host. These are BMP controls: they already pass and
+% agree with linkify-it, and they are what makes the astral expectation in the
+% next block the consistent one.
+%
+a、b.com
+b.com
+
+a·b.com
+b.com
+
+a።b.com
+b.com
+
+%
+% Non-ASCII digits after a host. Python's `\d` matches any Unicode digit, while
+% linkify-it's `\d` is ASCII only, so the port must not take Arabic-Indic digits.
+%
+http://example.com:٨٠
+http://example.com
+
+example.com:٨٠
+example.com
+
+1.2.3.4:٨٠
+1.2.3.4
+
+%
+% Non-ASCII letters that Python's case-insensitive matching folds to ASCII:
+% U+0130 "İ" and U+0131 "ı" to "i", U+017F "ſ" to "s", U+212A "K" to "k".
+% linkify-it (no `u` flag) does not, so `[a-zA-Z0-9%/&]` after ".." in a path
+% must not take them and the link ends before the dots.
+%
+http://a.com/x..ſy
+http://a.com/x
+
+http://a.com/x..Ky
+http://a.com/x
+
+http://a.com/x..İy
+http://a.com/x
+
+%
+% Upper-case ASCII still matches case-insensitively, and so does Cyrillic.
+%
+EXAMPLE.COM
+
+EXAMPLE.IO
+
+FOO@EXAMPLE.COM
+
+a.XN--P1AI
+
+пример.РФ

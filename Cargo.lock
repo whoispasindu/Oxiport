@@ -180,6 +180,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxiport-linkify-it-py"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+]
+
+[[package]]
 name = "oxiport-markdown"
 version = "0.1.0"
 dependencies = [
