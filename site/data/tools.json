@@ -463,7 +463,7 @@
       "does": "Match files with .gitignore patterns",
       "status": "built",
       "package": "oxiport-pathspec",
-      "published": false,
+      "published": true,
       "pitch": "Finds out which files the lines of a .gitignore file leave out. Black, Hatch, mypy and yamllint use it to decide what to look at. The original tries a regular expression for each line on each file. Here Rust reads the lines once and goes through each path a single time.",
       "swap": {
         "before": "import pathspec",
