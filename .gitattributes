@@ -5,6 +5,7 @@
 *.bin binary
 *.ics -text
 packages/icalendar/tests/upstream/fuzzed/** -text
+packages/idna/tests/upstream/** -text
 packages/jsonschema/tests/upstream/** -text
 packages/markdown/tests/upstream/** -text
 packages/markdown-it-py/tests/upstream/** -text
