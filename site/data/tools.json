@@ -250,6 +250,33 @@
       "credit": "The API and the Python code come from icalendar by the Plone Foundation and the icalendar contributors."
     },
     {
+      "id": "idna",
+      "replaces": "idna",
+      "downloads": 1868.2,
+      "original": "https://github.com/kjd/idna",
+      "originalVersion": "3.22",
+      "does": "Internet domain names in every script",
+      "status": "built",
+      "package": "oxiport-idna",
+      "published": false,
+      "pitch": "Turns domain names with letters such as ü, д or 例 into the form that the internet uses, and back. Requests, HTTPX and nearly every web program in Python use it, also for plain names. The original checks each character in Python. Here Rust does that with the same tables.",
+      "swap": {
+        "before": "import idna",
+        "after": "import oxiport_idna as idna"
+      },
+      "example": ["idna.encode(\"münchen.example\")"],
+      "output": "b'xn--mnchen-3ya.example'",
+      "upstreamTests": { "passed": 6476, "total": 6476 },
+      "differences": [
+        "Names that are not valid raise the same errors as in the original, slightly slower.",
+        "Both libraries register the codec idna2008. Python keeps the one that was imported first.",
+        "Programs from other packages import idna itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API, the tables and the Python code come from idna by Kim Davies and contributors."
+    },
+    {
       "id": "dateparser",
       "replaces": "dateparser",
       "downloads": 44.5,

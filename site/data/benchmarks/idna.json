@@ -1,0 +1,26 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "idna 3.22",
+  "date": "2026-12-25",
+  "note": "Median times, the lower speedup of two runs. Names that are not valid are slightly slower, because the original Python code raises the error.",
+  "results": [
+    { "name": "decode, the long Japanese name", "original_ms": 0.335, "port_ms": 0.0126, "speedup": 27 },
+    { "name": "encode, a Japanese name with 125 characters", "original_ms": 0.226, "port_ms": 0.00979, "speedup": 23 },
+    { "name": "encode, an Arabic name", "original_ms": 0.0401, "port_ms": 0.00235, "speedup": 17 },
+    { "name": "encode, a Cyrillic name", "original_ms": 0.0364, "port_ms": 0.00231, "speedup": 16 },
+    { "name": "encode, www.example.com", "original_ms": 0.00332, "port_ms": 0.00049, "speedup": 6.8 },
+    { "name": "decode, xn--mnchen-3ya.example.com", "original_ms": 0.0126, "port_ms": 0.00187, "speedup": 6.7 },
+    { "name": "encode, münchen.example.com", "original_ms": 0.0106, "port_ms": 0.00165, "speedup": 6.4 },
+    { "name": "encode with uts46=True, Bücher.Example", "original_ms": 0.0111, "port_ms": 0.00197, "speedup": 5.6 },
+    { "name": "decode, www.example.com", "original_ms": 0.00299, "port_ms": 0.000574, "speedup": 5.2 },
+    { "name": "uts46_remap, a Cyrillic name", "original_ms": 0.00373, "port_ms": 0.00169, "speedup": 2.2 },
+    { "name": "check_bidi, 3 letters", "original_ms": 0.000266, "port_ms": 0.000166, "speedup": 1.6 },
+    { "name": "check_label, 3 letters", "original_ms": 0.000284, "port_ms": 0.000243, "speedup": 1.2 },
+    { "name": "uts46_remap, WWW.Example.com", "original_ms": 0.000243, "port_ms": 0.000243, "speedup": 1 },
+    { "name": "encode with an error, münchen_.com", "original_ms": 0.00635, "port_ms": 0.00724, "speedup": 0.88 },
+    { "name": "encode with an error, a..b", "original_ms": 0.00262, "port_ms": 0.00332, "speedup": 0.79 },
+    { "name": "encode with an error, foo_bar.com", "original_ms": 0.00524, "port_ms": 0.00673, "speedup": 0.78 },
+    { "name": "Start Python and encode one name", "original_ms": 80.8, "port_ms": 81.8, "speedup": 0.99 }
+  ]
+}
