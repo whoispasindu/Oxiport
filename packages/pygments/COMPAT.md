@@ -1,11 +1,11 @@
-# Compatibility with Pygments 2.21.0
+# Compatibility with Pygments 2.21.1
 
-All 5,329 passing upstream tests of Pygments 2.21.0 also pass here, unmodified. Another 8 pass when Pillow is installed,
-and 8 are skipped for the original too. `tests/upstream/` is an unmodified copy of the `tests/` folder of the 2.21.0
+All 5,431 passing upstream tests of Pygments 2.21.1 also pass here, unmodified. Another 8 pass when Pillow is installed,
+and 9 are skipped for the original too. `tests/upstream/` is an unmodified copy of the `tests/` folder of the 2.21.1
 release, without `examplefiles/`, which CI fetches from the original's repository because it has 38 MB. The checks in
 `contrast/` are left out: they need another package and only measure the colors of the styles, which are the original
 ones. `tests/conftest.py` points `import pygments` at the port. Lexers, formatters, styles, filters, signatures,
-exceptions, error messages, tokens and outputs match Pygments 2.21.0.
+exceptions, error messages, tokens and outputs match Pygments 2.21.1.
 
 ## Known differences
 
@@ -23,7 +23,7 @@ exceptions, error messages, tokens and outputs match Pygments 2.21.0.
   is repeated inside of a repeated group. The port reports what newer versions do. In random tests this happened about
   once in a million matches.
 
-`__version__` is `"2.21.0"`, the version that the port matches. `__oxiport_version__` is the version of the port.
+`__version__` is `"2.21.1"`, the version that the port matches. `__oxiport_version__` is the version of the port.
 
 ## Slower paths
 
@@ -40,4 +40,6 @@ These give the same results using the original Python code, so they run at about
   cannot share the compiled part
 - on Python 3.9 to 3.11, patterns with a group inside of `(?!...)` or `(?<!...)`
 - a match that needs more than about a million steps back
+- words or runs of blanks with thousands of characters in a few lexers, such as Earl Grey and G-code, which read them
+  again from every character. Rust needs up to four times as long as the original for these.
 - functions in rules that call their lexer again more than 16 levels deep

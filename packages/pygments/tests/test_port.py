@@ -39,7 +39,7 @@ def run_python(script: str, *options: str) -> subprocess.CompletedProcess[str]:
 
 
 def test_versions() -> None:
-    assert pygments.__version__ == "2.21.0"
+    assert pygments.__version__ == "2.21.1"
     assert pygments.__oxiport_version__ == version("oxiport-pygments")
 
 
@@ -326,8 +326,12 @@ def test_terminal_output_to_any_file() -> None:
         ("RubyLexer", '"#{' * 10000 + "<<A\nA\n" * 10000),
         ("EvoqueLexer", "\u00e9" + "$begin{a}" * 40000),
         ("PostgresLexer", "$\u00e9$x$\u00e9$ " * 20000),
+        ("OrgLexer", "#+BEGIN_SRC\n" * 20000),
+        ("CSharpLexer", "a b\n" * 20000),
+        ("ChapelLexer", '"' + "\\" * 20000),
+        ("TurtleLexer", "a" * 20000),
     ],
-    ids=["slim", "ruby", "evoque", "postgres"],
+    ids=["slim", "ruby", "evoque", "postgres", "org", "csharp", "chapel", "turtle"],
 )
 def test_time_grows_with_the_length_only(name: str, text: str) -> None:
     lexer = getattr(pygments.lexers, name)()

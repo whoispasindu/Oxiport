@@ -24,7 +24,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-phonenumbers](packages/phonenumbers) | [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) 9.0.46 | 329 of 329 pass | up to 22x |
 | [oxiport-pathspec](packages/pathspec) | [pathspec](https://github.com/cpburnz/python-pathspec) 1.1.1 | 473 of 473 pass | up to 10x |
 | [oxiport-pycparser](packages/pycparser) | [pycparser](https://github.com/eliben/pycparser) 3.12 | 451 of 451 pass | up to 21x |
-| [oxiport-pygments](packages/pygments) | [Pygments](https://github.com/pygments/pygments) 2.21.0 | 5,329 of 5,329 pass | up to 30x |
+| [oxiport-pygments](packages/pygments) | [Pygments](https://github.com/pygments/pygments) 2.21.1 | 5,431 of 5,431 pass | up to 30x |
 | [oxiport-pyphen](packages/pyphen) | [Pyphen](https://github.com/Kozea/Pyphen) 0.19.0 | 17 of 17 pass | up to 24x |
 | [oxiport-pyspellchecker](packages/pyspellchecker) | [pyspellchecker](https://github.com/barrust/pyspellchecker) 0.9.1 | 59 of 59 pass | up to 104x |
 | [oxiport-sqlparse](packages/sqlparse) | [sqlparse](https://github.com/andialbrecht/sqlparse) 0.6.1 | 538 of 538 pass | up to 184x |
