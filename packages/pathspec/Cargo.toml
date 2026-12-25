@@ -1,0 +1,19 @@
+[package]
+name = "oxiport-pathspec"
+version = "0.1.0"
+description = "Rust core of oxiport-pathspec"
+license = "MPL-2.0"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "oxiport_pathspec_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3.workspace = true
+
+[lints]
+workspace = true
