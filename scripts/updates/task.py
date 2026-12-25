@@ -15,6 +15,7 @@ from originals import ROOT, Update, download, pypi
 
 OUTPUT = ROOT / "target" / "updates"
 MOST_FILES = 40
+SHARED_FILES = ["README.md", "site/data/tools.json"]
 AGENT_FILES = {".cursorrules", "AGENTS.md", "CLAUDE.md", "GEMINI.md"}
 LAST_FOLDERS = {"doc", "docs", "test", "tests"}
 
@@ -74,11 +75,11 @@ def changed_files(folder: Path) -> list[str]:
 
 
 def version_lines(update: Update) -> list[str]:
-    """List the lines of a package that name the old version, without the original's tests."""
+    """List the lines of a package and of the shared files that have the old version, without the original's tests."""
     version = re.compile(rf"(?<![\w.]){re.escape(update.old)}(?!\.?\w)")
     folder = f"packages/{update.package}"
     found = []
-    for path in git("ls-files", folder, f":!{folder}/tests/upstream").splitlines():
+    for path in git("ls-files", folder, *SHARED_FILES, f":!{folder}/tests/upstream").splitlines():
         lines = (ROOT / path).read_text(encoding="utf-8", errors="ignore").splitlines()
         found += [f"`{path}:{number}`" for number, line in enumerate(lines, 1) if version.search(line)]
     return found

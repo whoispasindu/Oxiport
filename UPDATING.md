@@ -43,7 +43,8 @@ Work on one package at a time, on a new branch `update/<name>` from the newest `
    git merge-file packages/<name>/python/<module>/<file> target/updates/<name>/old/<file> target/updates/<name>/new/<file>
    ```
 
-   Add new files, and remove those that the original removed.
+   If our files import the package under its new name, make the same replacement in a copy of `old/` and `new/` first.
+   Otherwise every changed import is a conflict. Add new files, and remove those that the original removed.
 3. **Rust code.** For every changed function, find out whether `src/` answers it. If so, make the same change there.
    When that is not possible, let Rust decline, so that the Python code answers.
 4. **Generated tables.** Run `scripts/<name>_tables.py` again for chardet, inflect and phonenumbers.
@@ -56,7 +57,7 @@ If the update needs a new design, stop and describe the problem in its issue ins
 ## 4. Change the versions
 
 - The lines listed in `TASK.md`, among them `__version__`, the `dev` group in `pyproject.toml`, `README.md` and
-  `COMPAT.md`.
+  `COMPAT.md`. In the shared files, only the lines of this package.
 - `originalVersion` in `site/data/tools.json`, and the row in the root `README.md`. Update the number of tests in both.
 - Our own version, with the last number one higher, in `pyproject.toml` and `Cargo.toml`, and `__oxiport_version__` where
   the package sets it by hand. Then run `cargo check` for `Cargo.lock`.
@@ -76,7 +77,8 @@ python scripts/third_party_licenses.py <name> --check
 
 - Install the `dev` group of the package first, so that the tests can compare with the new original. Then run the tests
   once more without the original, and once with the oldest Python that the package supports.
-- Compare many random inputs with the new original, mostly for the functions that changed.
+- Compare many random inputs with the new original, mostly for the functions that changed. Give each input a time limit,
+  because the original can hang too. If the release makes slow inputs fast, check that they are fast here as well.
 - Run `pytest packages/<name>/bench` twice on an idle computer. If a speed changed clearly, write the lower speedup of the
   two runs into the package's `README.md`, `site/data/benchmarks/<name>.json` and the root `README.md`, also when it got
   slower.
