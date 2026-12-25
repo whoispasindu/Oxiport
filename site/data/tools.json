@@ -606,7 +606,7 @@
       "does": "Write Excel files",
       "status": "built",
       "package": "oxiport-xlsxwriter",
-      "published": false,
+      "published": true,
       "pitch": "Writes .xlsx files with formats, formulas, charts and pictures. pandas can use it for its Excel output. With many rows, the original spends its time on storing each cell and writing it as text. Here Rust does both, and the content of the files stays the same, byte for byte.",
       "swap": {
         "before": "import xlsxwriter",
