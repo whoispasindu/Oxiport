@@ -598,6 +598,33 @@
       "credit": "The API and the Python code come from xmltodict by Martin Blech and contributors."
     },
     {
+      "id": "xlsxwriter",
+      "replaces": "XlsxWriter",
+      "downloads": 204.1,
+      "original": "https://github.com/jmcnamara/XlsxWriter",
+      "originalVersion": "3.3.7",
+      "does": "Write Excel files",
+      "status": "built",
+      "package": "oxiport-xlsxwriter",
+      "published": false,
+      "pitch": "Writes .xlsx files with formats, formulas, charts and pictures. pandas can use it for its Excel output. With many rows, the original spends its time on storing each cell and writing it as text. Here Rust does both, and the content of the files stays the same, byte for byte.",
+      "swap": {
+        "before": "import xlsxwriter",
+        "after": "import oxiport_xlsxwriter as xlsxwriter"
+      },
+      "example": ["workbook = xlsxwriter.Workbook(\"sales.xlsx\")", "sheet = workbook.add_worksheet()", "sheet.write_row(\"A1\", [\"January\", 1250.5])", "workbook.close()", "workbook.filename"],
+      "output": "'sales.xlsx'",
+      "upstreamTests": { "passed": 1915, "total": 1915 },
+      "differences": [
+        "Formats, charts, images and tables are the original Python code.",
+        "A sheet runs at the original's speed after a program has read worksheet.table, or has added a handler for its own classes.",
+        "Programs from other packages import xlsxwriter itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "BSD-2-Clause",
+      "credit": "The API and the Python code come from XlsxWriter by John McNamara."
+    },
+    {
       "id": "ftfy",
       "replaces": "ftfy",
       "downloads": 18.6,
