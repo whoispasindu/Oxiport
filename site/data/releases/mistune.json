@@ -1,0 +1,23 @@
+[
+  {
+    "version": "0.1.2",
+    "original": "3.4.0",
+    "changes": [
+      "Uses of the same abbreviation share its title in memory, as in the original. A very long title used 2,000 times needed 161 MB as tokens and now needs 5 MB."
+    ],
+    "date": "2026-12-24"
+  },
+  {
+    "version": "0.1.1",
+    "original": "3.4.0",
+    "changes": [
+      "Links to the same reference share its address and title in memory, as in the original. A very long title used 2,000 times needed 161 MB as tokens and now needs 4 MB."
+    ],
+    "date": "2026-12-24"
+  },
+  {
+    "version": "0.1.0",
+    "original": "3.4.0",
+    "date": "2026-12-24"
+  }
+]

@@ -16,6 +16,9 @@ Everything shown comes from `data/`.
 - `data/tools.json` lists our tools and the community ports. Set `status` to `planned`, `building` or `built`.
 - A `built` tool also needs `data/benchmarks/<id>.json`, with the same numbers as the package README, and gets its own
   page.
+- `data/releases/<id>.json` lists the releases of a built tool, newest first, with what changed for users. The first
+  release needs no `changes`. Leave out `date`: the Release workflow adds it after the upload, and until then the site
+  does not show the entry.
 - `downloads` is how often the original is downloaded a month, in millions, from
   [top-pypi-packages](https://hugovk.github.io/top-pypi-packages/). It sets the order of the lists.
 - Set `published` to `true` only once the package is on PyPI. Until then the site shows how to build from source.

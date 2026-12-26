@@ -6,6 +6,7 @@ import { homePage } from "./src/render/home.js";
 import { notFoundPage } from "./src/render/not-found.js";
 import { sitemap } from "./src/render/sitemap.js";
 import { toolPage } from "./src/render/tool.js";
+import { updatesPage } from "./src/render/updates.js";
 
 const root = import.meta.dirname;
 const readJson = (path) => JSON.parse(readFileSync(resolve(root, path), "utf8"));
@@ -13,7 +14,16 @@ const readJson = (path) => JSON.parse(readFileSync(resolve(root, path), "utf8"))
 const data = readJson("data/tools.json");
 const built = data.ours
   .filter((tool) => tool.status === "built")
-  .map((tool) => ({ ...tool, bench: readJson(`data/benchmarks/${tool.id}.json`) }));
+  .map((tool) => ({
+    ...tool,
+    bench: readJson(`data/benchmarks/${tool.id}.json`),
+    releases: readJson(`data/releases/${tool.id}.json`),
+  }));
+
+const generated = new Map([
+  ["updates/", () => updatesPage(built)],
+  ...built.map((tool) => [`tools/${tool.id}/`, () => toolPage(tool, built)]),
+]);
 
 const fill = (template, page) =>
   template
@@ -27,10 +37,10 @@ function pages() {
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
         const path = new URL(request.url, "http://localhost").pathname;
-        const tool = built.find(({ id }) => path === `/tools/${id}/`);
-        if (!tool) return next();
+        const render = generated.get(path.slice(1));
+        if (!render) return next();
         const template = readFileSync(resolve(root, "tool.html"), "utf8");
-        const html = await server.transformIndexHtml(path, fill(template, toolPage(tool, built)));
+        const html = await server.transformIndexHtml(path, fill(template, render()));
         response.setHeader("Content-Type", "text/html");
         response.end(html);
       });
@@ -47,12 +57,8 @@ function pages() {
       order: "post",
       handler(_, bundle) {
         const template = bundle["tool.html"].source.toString();
-        for (const tool of built) {
-          this.emitFile({
-            type: "asset",
-            fileName: `tools/${tool.id}/index.html`,
-            source: fill(template, toolPage(tool, built)),
-          });
+        for (const [path, render] of generated) {
+          this.emitFile({ type: "asset", fileName: `${path}index.html`, source: fill(template, render()) });
         }
         this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap(built) });
         delete bundle["tool.html"];

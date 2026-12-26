@@ -1,0 +1,17 @@
+[
+  {
+    "version": "0.1.1",
+    "original": "3.5.1",
+    "changes": [
+      "Works in programs that run several Python interpreters, such as mod_wsgi.",
+      "Notices when a program replaces functions, methods or tag dictionaries of the library, and then does what the original does.",
+      "__version__ is now the version of the original. __oxiport_version__ is the version of our package."
+    ],
+    "date": "2026-12-22"
+  },
+  {
+    "version": "0.1.0",
+    "original": "3.5.1",
+    "date": "2026-12-20"
+  }
+]

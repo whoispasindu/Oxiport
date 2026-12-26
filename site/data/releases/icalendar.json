@@ -1,0 +1,17 @@
+[
+  {
+    "version": "0.1.1",
+    "original": "7.3.3",
+    "changes": [
+      "Works in programs that run several Python interpreters, such as mod_wsgi.",
+      "Notices more changes that a program makes to the library, such as a method replaced on one object or other entries in vRecur.types.",
+      "__version__ is now the version of the original. __oxiport_version__ is the version of our package."
+    ],
+    "date": "2026-12-22"
+  },
+  {
+    "version": "0.1.0",
+    "original": "7.3.3",
+    "date": "2026-12-21"
+  }
+]

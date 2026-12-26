@@ -4,7 +4,7 @@ Usage:
     python scripts/release.py tests     write packages=<json list> and tests=<json matrix> to GITHUB_OUTPUT
     python scripts/release.py plan      write packages=<json list>, oldest=<json map of each package to its oldest
                                         Python> and publish=<true|false> to GITHUB_OUTPUT
-    python scripts/release.py finish    tag each released package and mark it published on the website
+    python scripts/release.py finish    tag each released package and record it on the website
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGES = ROOT / "packages"
 TOOLS = ROOT / "site" / "data" / "tools.json"
+RELEASES = ROOT / "site" / "data" / "releases"
 RELEASE_FILES = {".github/workflows/release.yml", "scripts/release.py"}
 TEST_FILES = {".github/workflows/ci.yml", "scripts/release.py", "Cargo.toml", "rust-toolchain.toml"}
 LINUX = "ubuntu-24.04"
@@ -149,6 +150,21 @@ def mark_published(package: str) -> bool:
     return bool(count)
 
 
+def date_releases() -> list[str]:
+    tags = git("tag", "--list", "--format=%(refname:short) %(creatordate:short)")
+    dates = dict(line.split() for line in tags.splitlines())
+    dated = []
+    for path in sorted(RELEASES.glob("*.json")):
+        releases = json.loads(path.read_text(encoding="utf-8"))
+        latest = releases[0]
+        date = dates.get(f"{path.stem}-v{latest['version']}")
+        if date and "date" not in latest:
+            latest["date"] = date
+            path.write_text(json.dumps(releases, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+            dated.append(path.stem)
+    return dated
+
+
 def finish(packages: list[str], commit: str) -> None:
     tags = set(git("tag", "--list").split())
     new_tags = [tag(package) for package in packages if tag(package) not in tags]
@@ -156,9 +172,9 @@ def finish(packages: list[str], commit: str) -> None:
         git("tag", "-a", name, "-m", f"oxiport-{name.replace('-v', ' ', 1)}", commit)
     if new_tags:
         git("push", "origin", *new_tags)
-    published = [package for package in packages if mark_published(package)]
-    if published:
-        git("commit", "-m", f"Show {', '.join(published)} as published", "--", str(TOOLS))
+    shown = sorted({package for package in packages if mark_published(package)} | set(date_releases()))
+    if shown:
+        git("commit", "-m", f"Show {', '.join(shown)} as published", "--", str(TOOLS), str(RELEASES))
         git("pull", "--rebase", "origin", "main")
         git("push", "origin", "HEAD:main")
 
