@@ -4,7 +4,8 @@
     "original": "2.21.1",
     "changes": [
       "Includes the fixes of Pygments 2.21.1 for lexers that became very slow, or never finished, on some texts. 20,000 unfinished code blocks in an Org file took over 6 seconds and now take 0.03 seconds."
-    ]
+    ],
+    "date": "2026-12-26"
   },
   {
     "version": "0.1.0",
