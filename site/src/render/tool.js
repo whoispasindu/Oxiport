@@ -13,6 +13,7 @@ import {
   swap,
   testedOn,
 } from "./parts.js";
+import { history } from "./updates.js";
 
 const result = (entry, original) => html`<li
   class="grid gap-x-8 gap-y-3 border-t border-edge py-5 md:grid-cols-[1fr_2fr_7rem]"
@@ -79,6 +80,7 @@ export const toolPage = (tool, built = []) => {
               <a class="link" href="${REPO}/tree/main/packages/${tool.id}">Source</a>
               ${tool.published && html`<a class="link" href="https://pypi.org/project/${tool.package}/">PyPI</a>`}
               <a class="link" href="${tool.original}">Original library</a>
+              ${tool.published && html`<a class="link" href="#history">Version history</a>`}
             </p>
           </div>
           <div class="code-box">
@@ -101,7 +103,7 @@ export const toolPage = (tool, built = []) => {
         </div>
       </section>
       <section class="band">
-        <div class="wrap grid gap-x-14 gap-y-6 pt-16 lg:grid-cols-[21rem_1fr]">
+        <div class="wrap grid gap-x-14 gap-y-6 py-16 lg:grid-cols-[21rem_1fr]">
           <h2 class="title">Known differences</h2>
           <div>
             <p class="text-lg font-semibold text-patina">
@@ -119,6 +121,6 @@ export const toolPage = (tool, built = []) => {
           </div>
         </div>
       </section>
-      ${built.length > 1 && others(tool, built)}`,
+      ${history(tool)} ${built.length > 1 && others(tool, built)}`,
   });
 };

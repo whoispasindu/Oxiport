@@ -8,6 +8,7 @@ const PREVIEW_ALT = "Oxiport. Same Python. Rust speed. Drop-in replacements for 
 const LINKS = [
   ["Benchmarks", "/#benchmarks"],
   ["Find a library", "/#directory"],
+  ["Updates", "/updates/"],
   ["Contribute", "/#contribute"],
   ["GitHub", REPO],
 ];

@@ -1,0 +1,25 @@
+[
+  {
+    "version": "0.2.1",
+    "original": "0.5.14",
+    "changes": [
+      "Works in programs that run several Python interpreters, such as mod_wsgi.",
+      "Notices when a program changes the words of a language, and then writes what the original does.",
+      "__version__ is now the version of the original. __oxiport_version__ is the version of our package."
+    ],
+    "date": "2026-12-22"
+  },
+  {
+    "version": "0.2.0",
+    "original": "0.5.14",
+    "changes": [
+      "Rust now writes whole numbers in all 56 languages. Before, 27 of them ran at the original's speed, among them Italian, Japanese and Russian."
+    ],
+    "date": "2026-12-19"
+  },
+  {
+    "version": "0.1.0",
+    "original": "0.5.14",
+    "date": "2026-12-19"
+  }
+]

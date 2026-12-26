@@ -10,6 +10,7 @@ import { notFoundPage } from "../src/render/not-found.js";
 import { sitemap } from "../src/render/sitemap.js";
 import { position } from "../src/render/speed-chart.js";
 import { toolPage } from "../src/render/tool.js";
+import { updatesPage } from "../src/render/updates.js";
 import { raceNote } from "../src/render/workbench.js";
 
 const root = resolve(import.meta.dirname, "..");
@@ -17,7 +18,11 @@ const read = (path) => readFileSync(resolve(root, path), "utf8");
 const data = JSON.parse(read("data/tools.json"));
 const built = data.ours
   .filter((tool) => tool.status === "built")
-  .map((tool) => ({ ...tool, bench: JSON.parse(read(`data/benchmarks/${tool.id}.json`)) }));
+  .map((tool) => ({
+    ...tool,
+    bench: JSON.parse(read(`data/benchmarks/${tool.id}.json`)),
+    releases: JSON.parse(read(`data/releases/${tool.id}.json`)),
+  }));
 
 test("ids and names are unique", () => {
   for (const names of [data.ours.map(({ id }) => id), data.community.map(({ name }) => name)]) {
@@ -52,6 +57,34 @@ test("built tools have a package folder", () => {
   for (const { id } of built) assert.ok(existsSync(resolve(root, `../packages/${id}/COMPAT.md`)), id);
 });
 
+test("the history of every tool ends with its current version", () => {
+  for (const { id, originalVersion, releases } of built) {
+    const version = read(`../packages/${id}/pyproject.toml`).match(/^version = "(.+)"$/m)[1];
+    assert.equal(releases[0].version, version, id);
+    assert.equal(releases[0].original, originalVersion, id);
+    for (const [i, release] of releases.entries()) {
+      const older = releases[i + 1];
+      assert.ok(i === 0 || release.date, `${id} ${release.version} has no date`);
+      if (release.date) assert.match(release.date, /^\d{4}-\d{2}-\d{2}$/, id);
+      if (release.date && older) assert.ok(release.date >= older.date, id);
+      assert.equal(Boolean(release.changes?.length), Boolean(older), `${id} ${release.version}`);
+    }
+  }
+});
+
+test("a release is shown once it has a date", () => {
+  const releases = [
+    { version: "0.1.1", original: "2.0", changes: ["Faster <b>"] },
+    { version: "0.1.0", original: "1.0", date: "2026-01-02" },
+  ];
+  const tool = { ...built[0], replaces: "Lib", releases };
+  const dated = { ...tool, releases: [{ ...releases[0], date: "2026-01-03" }, releases[1]] };
+  for (const show of [(shown) => toolPage(shown).body, (shown) => updatesPage([shown]).body]) {
+    assert.ok(!show(tool).includes("Follows Lib 2.0") && show(tool).includes("First release"));
+    assert.ok(show(dated).includes("Follows Lib 2.0") && show(dated).includes("Faster &lt;b&gt;"));
+  }
+});
+
 test("an unpublished tool is never offered by its PyPI name", () => {
   const tool = { ...built[0], published: false };
   for (const { body } of [homePage(data, [tool]), toolPage(tool)]) {
@@ -70,7 +103,11 @@ test("request form fields exist in the issue form", () => {
 });
 
 test("search engines and link previews get one address per page", () => {
-  const pages = [["/", homePage(data, built)], ...built.map((tool) => [`/tools/${tool.id}/`, toolPage(tool)])];
+  const pages = [
+    ["/", homePage(data, built)],
+    ["/updates/", updatesPage(built)],
+    ...built.map((tool) => [`/tools/${tool.id}/`, toolPage(tool)]),
+  ];
   const listed = [...sitemap(built).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, address]) => address);
   assert.deepEqual(listed, pages.map(([path]) => SITE + path));
   for (const [path, { head }] of pages) {

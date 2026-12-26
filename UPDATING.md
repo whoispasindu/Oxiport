@@ -59,6 +59,8 @@ If the update needs a new design, stop and describe the problem in its issue ins
 - The lines listed in `TASK.md`, among them `__version__`, the `dev` group in `pyproject.toml`, `README.md` and
   `COMPAT.md`. In the shared files, only the lines of this package.
 - `originalVersion` in `site/data/tools.json`, and the row in the root `README.md`. Update the number of tests in both.
+- A new entry at the top of `site/data/releases/<name>.json`: our version, the original's version, and one or two
+  sentences for users about what changed. Leave out the date.
 - Our own version, with the last number one higher, in `pyproject.toml` and `Cargo.toml`, and `__oxiport_version__` where
   the package sets it by hand. Then run `cargo check` for `Cargo.lock`.
 - `requires-python`, if the original needs a newer Python now.
