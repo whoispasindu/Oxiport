@@ -21,6 +21,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-jsonschema](packages/jsonschema) | [jsonschema](https://github.com/python-jsonschema/jsonschema) 4.26.0 | 7,288 of 7,288 pass | up to 23x |
 | [oxiport-markdown-it-py](packages/markdown-it-py) | [markdown-it-py](https://github.com/executablebooks/markdown-it-py) 4.4.0 | 1,499 of 1,499 pass | up to 17x |
 | [oxiport-mistune](packages/mistune) | [mistune](https://github.com/lepture/mistune) 3.4.0 | 1,324 of 1,324 pass | up to 23x |
+| [oxiport-openpyxl](packages/openpyxl) | [openpyxl](https://foss.heptapod.net/openpyxl/openpyxl) 3.1.5 | 2,588 of 2,592 pass | up to 10x |
 | [oxiport-phonenumbers](packages/phonenumbers) | [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) 9.0.46 | 329 of 329 pass | up to 22x |
 | [oxiport-pathspec](packages/pathspec) | [pathspec](https://github.com/cpburnz/python-pathspec) 1.1.1 | 473 of 473 pass | up to 10x |
 | [oxiport-pycparser](packages/pycparser) | [pycparser](https://github.com/eliben/pycparser) 3.12 | 451 of 451 pass | up to 21x |
