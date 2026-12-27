@@ -1,7 +1,11 @@
 # Compatibility with xlrd 2.0.2
 
-The 2.0.2 source release has no tests. The tests here use xlwt, hand-built BIFF 2 through 8
-records and small OLE2 files. They compare the port with the original on workbook contents,
+84 of 84 upstream tests pass. `tests/upstream/` is an unmodified copy of the tests at tag
+[2.0.2](https://github.com/python-excel/xlrd/tree/2.0.2/tests), plus a `conftest.py` that points `import xlrd` at the
+port. Their sample workbooks are not in this repository. `python scripts/samples.py xlrd` downloads them, and CI does
+the same.
+
+Our own tests use xlwt, hand-built BIFF 2 through 8 records and small OLE2 files. They compare the port with the original on workbook contents,
 sheet attributes, shared objects, row access, formatting, exceptions and diagnostic output.
 
 Three cases of `test_early` are expected failures in both libraries. For BIFF 2, 3 and 4 in a

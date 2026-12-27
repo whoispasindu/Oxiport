@@ -614,7 +614,7 @@
       },
       "example": ["xlrd.xldate_as_datetime(45292, 0).date().isoformat()"],
       "output": "'2024-01-01'",
-      "upstreamTests": { "passed": 0, "total": 0 },
+      "upstreamTests": { "passed": 84, "total": 84 },
       "differences": [
         "The command is called oxiport-runxlrd.",
         "Wheels support CPython 3.9 and newer.",

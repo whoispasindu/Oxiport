@@ -4,6 +4,8 @@ A Rust-powered replacement for [xlrd 2.0.2](https://github.com/python-excel/xlrd
 It reads Excel `.xls` workbooks on CPython 3.9 and newer. Like xlrd, it reads the saved results of formulas.
 It does not calculate them or read `.xlsx` files.
 
+The [website](https://oxiport.whoispasindu.workers.dev/tools/xlrd/) shows every benchmark and the main differences.
+
 ```sh
 pip install oxiport-xlrd
 ```
