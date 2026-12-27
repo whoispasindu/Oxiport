@@ -33,7 +33,7 @@ SAMPLES = {
 
 
 def fetch(samples: Samples, target: Path) -> None:
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+    with tempfile.TemporaryDirectory() as folder:
 
         def git(*args: str) -> None:
             subprocess.run(["git", "-C", folder, "-c", "core.autocrlf=false", *args], check=True)
