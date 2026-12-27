@@ -15,6 +15,7 @@ packages/markdown-it-py/tests/upstream/** -text
 packages/mistune/tests/upstream/** -text
 packages/openpyxl/tests/upstream/** -text
 packages/pathspec/tests/upstream/** -text
+packages/pdfminer-six/tests/upstream/** -text
 packages/pycparser/tests/upstream/** -text
 packages/pygments/tests/upstream/** -text
 packages/tinycss2/tests/upstream/** -text

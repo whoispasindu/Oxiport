@@ -1090,6 +1090,33 @@
       ],
       "license": "BSD-3-Clause",
       "credit": "The API and the Python code come from qrcode by Lincoln Loop and contributors, based on pyqrnative by Sam Curren and QRCode for JavaScript by Kazuhiko Arase."
+    },
+    {
+      "id": "pdfminer-six",
+      "replaces": "pdfminer.six",
+      "downloads": 83.2,
+      "original": "https://github.com/pdfminer/pdfminer.six",
+      "originalVersion": "20260107",
+      "does": "Extract text and page layouts from PDFs",
+      "status": "built",
+      "package": "oxiport-pdfminer-six",
+      "published": false,
+      "pitch": "Extracts text and page layouts from PDFs. Rust reads PDF objects and drawing commands, decodes character maps and groups letters into lines and text boxes.",
+      "swap": {
+        "before": "from pdfminer.high_level import extract_text",
+        "after": "from oxiport_pdfminer.high_level import extract_text"
+      },
+      "example": ["extract_text(\"paper.pdf\", maxpages=1)"],
+      "output": "The text of the first page",
+      "upstreamTests": { "passed": 240, "total": 242 },
+      "differences": [
+        "Equal distances between boxes can give different reading orders. The original uses object addresses to break ties. Rust uses creation order.",
+        "Python resolves references, manages fonts and runs the drawing commands. It also handles unusual tokens and changed methods.",
+        "The commands are called oxiport-pdf2txt and oxiport-dumppdf.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The Python code, API and CMap data come from pdfminer.six by Yusuke Shinyama, Philippe Guglielmetti, Pieter Marsman and their contributors."
     }
   ],
   "communityChecked": "2026-12-18",
