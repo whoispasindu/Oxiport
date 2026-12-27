@@ -1,7 +1,8 @@
 """Decide what the CI and Release workflows run, and record a finished release.
 
 Usage:
-    python scripts/release.py tests     write packages=<json list> and tests=<json matrix> to GITHUB_OUTPUT
+    python scripts/release.py tests     write packages=<json list> and tests=<json map of each system to
+                                        its jobs> to GITHUB_OUTPUT
     python scripts/release.py plan      write packages=<json list>, oldest=<json map of each package to its oldest
                                         Python> and publish=<true|false> to GITHUB_OUTPUT
     python scripts/release.py finish    tag each released package and record it on the website
@@ -23,7 +24,14 @@ PACKAGES = ROOT / "packages"
 TOOLS = ROOT / "site" / "data" / "tools.json"
 RELEASES = ROOT / "site" / "data" / "releases"
 RELEASE_FILES = {".github/workflows/release.yml", "scripts/release.py"}
-TEST_FILES = {".github/workflows/ci.yml", "scripts/release.py", "Cargo.toml", "rust-toolchain.toml"}
+RELEASE_SAMPLES = {"chardet", "exifread", "pygments"}
+TEST_FILES = {
+    ".github/workflows/ci.yml",
+    ".github/workflows/test.yml",
+    "scripts/release.py",
+    "Cargo.toml",
+    "rust-toolchain.toml",
+}
 LINUX = "ubuntu-24.04"
 SYSTEMS = [LINUX, "macos-latest", "windows-latest"]
 NEWEST_PYTHON = "3.15"
@@ -70,11 +78,9 @@ def changed_files(base: str) -> set[str]:
     return set(git("diff", "--name-only", "--no-renames", "-z", base, "HEAD").split("\0")) - {""}
 
 
-def changed(files: set[str], shared: set[str]) -> list[str]:
-    if shared & files:
-        return all_packages()
+def changed_packages(files: set[str]) -> set[str]:
     names = {path.split("/")[1] for path in files if path.startswith("packages/") and path.count("/") > 1}
-    return sorted(name for name in names if (PACKAGES / name / "pyproject.toml").is_file())
+    return {name for name in names if (PACKAGES / name / "pyproject.toml").is_file()}
 
 
 def locked_crates(commit: str) -> dict[str, set[tuple[str, str, str]]]:
@@ -105,23 +111,25 @@ def packages_to_test() -> list[str]:
         return all_packages()
     base = git("merge-base", os.environ["BASE_SHA"], "HEAD").strip()
     files = changed_files(base)
+    if TEST_FILES & files:
+        return all_packages()
     if "pyproject.toml" in files and pytest_options(base) != pytest_options("HEAD"):
         return all_packages()
-    packages = set(changed(files, TEST_FILES))
+    packages = changed_packages(files)
     if "Cargo.lock" in files:
         before, after = locked_crates(base), locked_crates("HEAD")
         packages |= {package for package in all_packages() if before[package] != after[package]}
     return sorted(packages)
 
 
-def test_matrix(packages: list[str]) -> list[dict[str, str]]:
-    matrix = []
+def test_matrix(packages: list[str]) -> dict[str, list[dict[str, str]]]:
+    matrix = {system: [] for system in SYSTEMS}
     for package in packages:
         oldest = oldest_python(package)
         for system in SYSTEMS:
             extra = [EXTRA_LINUX_PYTHON[oldest]] if system == LINUX and oldest in EXTRA_LINUX_PYTHON else []
             for python in [oldest, *extra, NEWEST_PYTHON]:
-                matrix.append({"package": package, "os": system, "python": python})
+                matrix[system].append({"package": package, "python": python})
     return matrix
 
 
@@ -131,7 +139,8 @@ def plan() -> tuple[list[str], bool]:
         return [os.environ["INPUT_PACKAGE"]], False
     if event == "pull_request":
         base = git("merge-base", os.environ["BASE_SHA"], "HEAD").strip()
-        return changed(changed_files(base), RELEASE_FILES), False
+        files = changed_files(base)
+        return sorted(changed_packages(files) | (RELEASE_SAMPLES if RELEASE_FILES & files else set())), False
     if os.environ.get("GITHUB_REF_TYPE") == "tag":
         name = os.environ["GITHUB_REF_NAME"]
         package = name.rsplit("-v", 1)[0]

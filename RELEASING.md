@@ -38,6 +38,9 @@ builds and tests all its wheels, so a release is only a merge away.
    sets `published` to `true` in `site/data/tools.json`. It also writes the date into `site/data/releases/`, which
    makes the release appear in the website's history.
 
+If you merge again before a release has finished, the next run includes that package too. Files that are already on PyPI
+are skipped, and the run that finishes adds any missing tags. Merging a change to `release.yml` starts such a run too.
+
 Pushing a tag by hand still works the same way. To build a package without publishing, run the **Release** workflow by
 hand and pick the package.
 
@@ -50,10 +53,13 @@ from `requires-python` in the package's `pyproject.toml`, which must look like `
 | --- | --- | --- |
 | Files in `packages/<name>/` | that package | that package |
 | `Cargo.lock` | packages whose crates changed | none |
-| `Cargo.toml`, `rust-toolchain.toml`, `ci.yml` or the pytest options in `pyproject.toml` | all | none |
-| `release.yml` | none | all |
-| `scripts/release.py` | all | all |
+| `Cargo.toml`, `rust-toolchain.toml`, `ci.yml`, `test.yml` or the pytest options in `pyproject.toml` | all | none |
+| `release.yml` | none | chardet, exifread and pygments |
+| `scripts/release.py` | all | chardet, exifread and pygments |
 | Anything else, such as the website | none | none |
+
+GitHub allows 256 jobs in one matrix. So the tests have one matrix for each system, and a change to the release files
+builds only the three packages that have steps of their own.
 
 A push to `main` always tests all packages. A newer commit in a pull request cancels the runs of the older one. Release
 runs on `main` and for tags are never cancelled.
