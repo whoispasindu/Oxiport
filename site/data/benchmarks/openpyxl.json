@@ -1,0 +1,25 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "openpyxl 3.1.5",
+  "date": "2026-12-27",
+  "note": "Median times, the lower speedup of two runs. Both libraries used lxml.",
+  "results": [
+    { "name": "Read 20,000 values with read_only", "original_ms": 69.9, "port_ms": 6.82, "speedup": 10 },
+    { "name": "Load 5,000 texts", "original_ms": 43.6, "port_ms": 4.92, "speedup": 8.9 },
+    { "name": "Read 20,000 cells with read_only", "original_ms": 76.2, "port_ms": 9.8, "speedup": 7.8 },
+    { "name": "Load 5,000 formulas", "original_ms": 26.1, "port_ms": 4.51, "speedup": 5.8 },
+    { "name": "Load 20,000 cells", "original_ms": 83.5, "port_ms": 14.6, "speedup": 5.7 },
+    { "name": "Write 20,000 cells with write_only", "original_ms": 76.6, "port_ms": 24.1, "speedup": 3.2 },
+    { "name": "Save 20,000 cells", "original_ms": 72.6, "port_ms": 25.5, "speedup": 2.9 },
+    { "name": "Load 1,000 cells", "original_ms": 5.6, "port_ms": 2.16, "speedup": 2.6 },
+    { "name": "Save 5,000 cells with styles", "original_ms": 30.8, "port_ms": 14.7, "speedup": 2.1 },
+    { "name": "ws.dimensions, 20,000 cells", "original_ms": 0.93, "port_ms": 0.669, "speedup": 1.4 },
+    { "name": "Save 1,000 cells", "original_ms": 12.4, "port_ms": 10.4, "speedup": 1.2 },
+    { "name": "ws.cell(...), 1,000 cells", "original_ms": 1.18, "port_ms": 1.13, "speedup": 1 },
+    { "name": "ws.append(...), 1,000 cells", "original_ms": 0.829, "port_ms": 0.823, "speedup": 1 },
+    { "name": "Start Python and load a small file", "original_ms": 604, "port_ms": 611, "speedup": 0.99 },
+    { "name": "Load 5 sheets of 10 cells", "original_ms": 3.07, "port_ms": 3.12, "speedup": 0.98 },
+    { "name": "Go over 20,000 loaded cells", "original_ms": 6.53, "port_ms": 6.79, "speedup": 0.96 }
+  ]
+}

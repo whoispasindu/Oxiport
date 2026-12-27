@@ -180,6 +180,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxiport-langchain-text-splitters"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+]
+
+[[package]]
 name = "oxiport-langdetect"
 version = "0.1.0"
 dependencies = [
@@ -217,6 +224,13 @@ dependencies = [
 [[package]]
 name = "oxiport-num2words"
 version = "0.2.1"
+dependencies = [
+ "pyo3",
+]
+
+[[package]]
+name = "oxiport-openpyxl"
+version = "0.1.0"
 dependencies = [
  "pyo3",
 ]

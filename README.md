@@ -17,11 +17,13 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-json-repair](packages/json-repair) | [json-repair](https://github.com/mangiucugna/json_repair) 0.64.11 | 640 of 640 pass | up to 51x |
 | [oxiport-jsonpatch](packages/jsonpatch) | [jsonpatch](https://github.com/stefankoegl/python-json-patch) 1.49 | 400 of 400 pass | up to 11x |
 | [oxiport-langdetect](packages/langdetect) | [langdetect](https://github.com/Mimino666/langdetect) 1.0.9 | 8 of 8 pass | up to 50x |
+| [oxiport-langchain-text-splitters](packages/langchain-text-splitters) | [langchain-text-splitters](https://github.com/langchain-ai/langchain/tree/master/libs/text-splitters) 1.2.0 | 159 of 159 pass | up to 15x |
 | [oxiport-linkify-it-py](packages/linkify-it-py) | [linkify-it-py](https://github.com/tsutsu3/linkify-it-py) 2.2.3 | 306 of 306 pass | up to 20x |
 | [oxiport-num2words](packages/num2words) | [num2words](https://github.com/savoirfairelinux/num2words) 0.5.14 | 1,434 of 1,434 pass | up to 79x |
 | [oxiport-jsonschema](packages/jsonschema) | [jsonschema](https://github.com/python-jsonschema/jsonschema) 4.26.0 | 7,288 of 7,288 pass | up to 23x |
 | [oxiport-markdown-it-py](packages/markdown-it-py) | [markdown-it-py](https://github.com/executablebooks/markdown-it-py) 4.4.0 | 1,499 of 1,499 pass | up to 17x |
 | [oxiport-mistune](packages/mistune) | [mistune](https://github.com/lepture/mistune) 3.4.0 | 1,324 of 1,324 pass | up to 23x |
+| [oxiport-openpyxl](packages/openpyxl) | [openpyxl](https://foss.heptapod.net/openpyxl/openpyxl) 3.1.5 | 2,588 of 2,592 pass | up to 10x |
 | [oxiport-phonenumbers](packages/phonenumbers) | [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) 9.0.46 | 329 of 329 pass | up to 22x |
 | [oxiport-pathspec](packages/pathspec) | [pathspec](https://github.com/cpburnz/python-pathspec) 1.1.1 | 473 of 473 pass | up to 10x |
 | [oxiport-pycparser](packages/pycparser) | [pycparser](https://github.com/eliben/pycparser) 3.12 | 451 of 451 pass | up to 21x |
