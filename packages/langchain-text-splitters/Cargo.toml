@@ -1,0 +1,19 @@
+[package]
+name = "oxiport-langchain-text-splitters"
+version = "0.1.0"
+description = "Rust core of oxiport-langchain-text-splitters"
+license = "MIT"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "oxiport_langchain_text_splitters_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["abi3-py311"] }
+
+[lints]
+workspace = true

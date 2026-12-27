@@ -901,6 +901,33 @@
       "credit": "The API and the Python code come from langdetect by Michal Danilak, a port of Google's language-detection by Nakatani Shuyo."
     },
     {
+      "id": "langchain-text-splitters",
+      "replaces": "langchain-text-splitters",
+      "downloads": 41.2,
+      "original": "https://github.com/langchain-ai/langchain/tree/master/libs/text-splitters",
+      "originalVersion": "1.2.0",
+      "does": "Cut long texts into chunks for language models",
+      "status": "built",
+      "package": "oxiport-langchain-text-splitters",
+      "published": false,
+      "pitch": "Cuts documents into chunks that fit a language model, at paragraphs, headings, functions or JSON keys, before they go into a search index. The original splits a text and joins the pieces again in Python, one piece at a time. The port does both in Rust and returns the same chunks.",
+      "swap": {
+        "before": "from langchain_text_splitters import RecursiveCharacterTextSplitter",
+        "after": "from oxiport_langchain_text_splitters import RecursiveCharacterTextSplitter"
+      },
+      "example": ["splitter = RecursiveCharacterTextSplitter(chunk_size=10, chunk_overlap=2)", "splitter.split_text(\"one two\\nthree four\\nfive\")"],
+      "output": "['one two', 'three', 'four', 'five']",
+      "upstreamTests": { "passed": 159, "total": 159 },
+      "differences": [
+        "Splitters with a length function of your own run at about the original's speed, because Rust has to call it.",
+        "The HTML splitters and those built on NLTK, spaCy and other packages are the original Python code.",
+        "Short pieces that occur again in one call are given to the tokenizer only once.",
+        "Not made or endorsed by LangChain."
+      ],
+      "license": "MIT",
+      "credit": "The API and the Python code come from langchain-text-splitters by LangChain, Inc. and its contributors."
+    },
+    {
       "id": "linkify-it-py",
       "replaces": "linkify-it-py",
       "downloads": 72.7,

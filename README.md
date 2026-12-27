@@ -16,6 +16,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-jsbeautifier](packages/jsbeautifier) | [jsbeautifier](https://github.com/beautifier/js-beautify) 2.0.3 | 12 of 12 pass | up to 19x |
 | [oxiport-json-repair](packages/json-repair) | [json-repair](https://github.com/mangiucugna/json_repair) 0.64.11 | 640 of 640 pass | up to 51x |
 | [oxiport-langdetect](packages/langdetect) | [langdetect](https://github.com/Mimino666/langdetect) 1.0.9 | 8 of 8 pass | up to 50x |
+| [oxiport-langchain-text-splitters](packages/langchain-text-splitters) | [langchain-text-splitters](https://github.com/langchain-ai/langchain/tree/master/libs/text-splitters) 1.2.0 | 159 of 159 pass | up to 15x |
 | [oxiport-linkify-it-py](packages/linkify-it-py) | [linkify-it-py](https://github.com/tsutsu3/linkify-it-py) 2.2.3 | 306 of 306 pass | up to 20x |
 | [oxiport-num2words](packages/num2words) | [num2words](https://github.com/savoirfairelinux/num2words) 0.5.14 | 1,434 of 1,434 pass | up to 79x |
 | [oxiport-jsonschema](packages/jsonschema) | [jsonschema](https://github.com/python-jsonschema/jsonschema) 4.26.0 | 7,288 of 7,288 pass | up to 23x |

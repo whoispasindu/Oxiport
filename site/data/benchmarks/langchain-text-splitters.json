@@ -1,0 +1,23 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "langchain-text-splitters 1.2.0",
+  "date": "2026-12-27",
+  "note": "Median times, the lowest speedup of three runs. HTML splitters and length functions of your own run at the original's speed.",
+  "results": [
+    { "name": "ExperimentalMarkdownSyntaxTextSplitter, 57 KB", "original_ms": 21, "port_ms": 1.42, "speedup": 15 },
+    { "name": "RecursiveJsonSplitter, 31 KB", "original_ms": 1.52, "port_ms": 0.209, "speedup": 7.2 },
+    { "name": "Recursive with tiktoken, 15 KB", "original_ms": 10.1, "port_ms": 1.44, "speedup": 7 },
+    { "name": "Recursive, 300 characters", "original_ms": 0.0161, "port_ms": 0.00297, "speedup": 5.4 },
+    { "name": "Python code, 24 KB", "original_ms": 0.0668, "port_ms": 0.0157, "speedup": 4.3 },
+    { "name": "Recursive, 100 KB, chunks of 1,000", "original_ms": 0.218, "port_ms": 0.0642, "speedup": 3.4 },
+    { "name": "Recursive, 100 KB, chunks of 500", "original_ms": 0.235, "port_ms": 0.0768, "speedup": 3.1 },
+    { "name": "MarkdownHeaderTextSplitter, 14 KB", "original_ms": 1.06, "port_ms": 0.363, "speedup": 2.9 },
+    { "name": "CharacterTextSplitter, 100 KB", "original_ms": 0.15, "port_ms": 0.0579, "speedup": 2.6 },
+    { "name": "create_documents, 3 texts of 20 KB", "original_ms": 0.5, "port_ms": 0.303, "speedup": 1.7 },
+    { "name": "Markdown by its separators, 57 KB", "original_ms": 0.327, "port_ms": 0.246, "speedup": 1.3 },
+    { "name": "HTMLHeaderTextSplitter", "original_ms": 4.2, "port_ms": 4.17, "speedup": 1 },
+    { "name": "Start Python and split one text", "original_ms": 848, "port_ms": 860, "speedup": 0.99 },
+    { "name": "Recursive with your own length function, 100 KB", "original_ms": 0.82, "port_ms": 0.861, "speedup": 0.95 }
+  ]
+}
