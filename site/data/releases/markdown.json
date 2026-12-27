@@ -5,7 +5,8 @@
     "changes": [
       "Includes the fixes of Markdown 3.11.5: emphasis pairs the way CommonMark does it, also next to line breaks, footnotes inside footnotes stay text, and abbreviations such as C++ and .NET work.",
       "Long texts with many open tags, comments, brackets or backticks take much less time."
-    ]
+    ],
+    "date": "2026-12-27"
   },
   {
     "version": "0.1.0",

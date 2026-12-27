@@ -7,7 +7,8 @@
       "no_match_encoding and empty_input_encoding take None, for programs that want no guess.",
       "Better answers for UTF-7, UTF-16 without a mark, lists of file names separated by zeros, and short texts with a few accented letters.",
       "The command has the new options --prefer-superset and --no-compat-names."
-    ]
+    ],
+    "date": "2026-12-27"
   },
   {
     "version": "0.1.0",

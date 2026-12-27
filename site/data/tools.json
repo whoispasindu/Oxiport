@@ -909,7 +909,7 @@
       "does": "Make and apply JSON patches",
       "status": "built",
       "package": "oxiport-jsonpatch",
-      "published": false,
+      "published": true,
       "pitch": "Compares two JSON documents and writes down what changed as a JSON Patch (RFC 6902), or applies such a patch. LangChain is one of the libraries built on it. The original walks through both documents in Python. The port follows the same steps in Rust and gives the same patch, operation for operation.",
       "swap": {
         "before": "import jsonpatch",
@@ -936,7 +936,7 @@
       "does": "Cut long texts into chunks for language models",
       "status": "built",
       "package": "oxiport-langchain-text-splitters",
-      "published": false,
+      "published": true,
       "pitch": "Cuts documents into chunks that fit a language model, at paragraphs, headings, functions or JSON keys, before they go into a search index. The original splits a text and joins the pieces again in Python, one piece at a time. The port does both in Rust and returns the same chunks.",
       "swap": {
         "before": "from langchain_text_splitters import RecursiveCharacterTextSplitter",
@@ -1017,7 +1017,7 @@
       "does": "Read and write Excel files",
       "status": "built",
       "package": "oxiport-openpyxl",
-      "published": false,
+      "published": true,
       "pitch": "Reads and writes Excel files, also for pandas. Most of the time goes into the rows and cells of the sheets, which the original turns into XML and back one cell at a time in Python. The port does that in Rust and makes the same cell objects and the same files.",
       "swap": {
         "before": "from openpyxl import Workbook, load_workbook",
