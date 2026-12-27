@@ -1,0 +1,22 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "jsonpatch 1.49",
+  "date": "2026-12-27",
+  "note": "Median times, the lower speedup of two runs. Values that are not plain JSON run at the original's speed.",
+  "results": [
+    { "name": "make_patch, 200 shuffled numbers", "original_ms": 2.95, "port_ms": 0.268, "speedup": 11 },
+    { "name": "make_patch, equal settings", "original_ms": 0.124, "port_ms": 0.013, "speedup": 9.5 },
+    { "name": "JsonPatch(...), 100 operations", "original_ms": 0.112, "port_ms": 0.0126, "speedup": 8.9 },
+    { "name": "apply_patch, a list of 300 objects", "original_ms": 0.608, "port_ms": 0.0717, "speedup": 8.5 },
+    { "name": "make_patch, two small objects", "original_ms": 0.0578, "port_ms": 0.00771, "speedup": 7.5 },
+    { "name": "apply_patch, 20 operations", "original_ms": 0.0999, "port_ms": 0.0145, "speedup": 6.9 },
+    { "name": "apply_patch in place, 20 operations", "original_ms": 0.0787, "port_ms": 0.0116, "speedup": 6.8 },
+    { "name": "make_patch, lists of 300 objects", "original_ms": 2.83, "port_ms": 0.452, "speedup": 6.3 },
+    { "name": "make_patch, settings with 60 values", "original_ms": 0.149, "port_ms": 0.0243, "speedup": 6.1 },
+    { "name": "apply_patch, 20 operations as JSON text", "original_ms": 0.13, "port_ms": 0.0258, "speedup": 5 },
+    { "name": "apply_patch, one operation", "original_ms": 0.00646, "port_ms": 0.0023, "speedup": 2.8 },
+    { "name": "make_patch, objects with tuples", "original_ms": 0.245, "port_ms": 0.237, "speedup": 1 },
+    { "name": "Start Python and apply one patch", "original_ms": 83.7, "port_ms": 86.1, "speedup": 0.97 }
+  ]
+}

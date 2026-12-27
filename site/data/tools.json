@@ -901,6 +901,33 @@
       "credit": "The API and the Python code come from langdetect by Michal Danilak, a port of Google's language-detection by Nakatani Shuyo."
     },
     {
+      "id": "jsonpatch",
+      "replaces": "jsonpatch",
+      "downloads": 138.3,
+      "original": "https://github.com/stefankoegl/python-json-patch",
+      "originalVersion": "1.49",
+      "does": "Make and apply JSON patches",
+      "status": "built",
+      "package": "oxiport-jsonpatch",
+      "published": false,
+      "pitch": "Compares two JSON documents and writes down what changed as a JSON Patch (RFC 6902), or applies such a patch. LangChain is one of the libraries built on it. The original walks through both documents in Python. The port follows the same steps in Rust and gives the same patch, operation for operation.",
+      "swap": {
+        "before": "import jsonpatch",
+        "after": "import oxiport_jsonpatch as jsonpatch"
+      },
+      "example": ["jsonpatch.make_patch({\"name\": \"Ann\", \"tags\": [\"a\"]}, {\"name\": \"Bob\", \"tags\": [\"a\", \"b\"]}).to_string()"],
+      "output": "'[{\"op\": \"replace\", \"path\": \"/name\", \"value\": \"Bob\"}, {\"op\": \"add\", \"path\": \"/tags/1\", \"value\": \"b\"}]'",
+      "upstreamTests": { "passed": 400, "total": 400 },
+      "differences": [
+        "Tuples, subclasses of dict and other values that are not plain JSON run at the original's speed, and so does atomic=True.",
+        "Programs from other packages import jsonpatch itself. The README shows how to use them with the port.",
+        "The commands are called oxiport-jsonpatch and oxiport-jsondiff.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API and the Python code come from python-json-patch by Stefan Kögl and its contributors."
+    },
+    {
       "id": "linkify-it-py",
       "replaces": "linkify-it-py",
       "downloads": 72.7,
