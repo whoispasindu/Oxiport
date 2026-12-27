@@ -6,7 +6,7 @@ from types import ModuleType
 
 _MISSING = object()
 _WRITTEN_BY_PYTHON = frozenset(
-    ["__annotations__", "__annotations_cache__", "__annotate__", "__annotate_func__", "__slotnames__"]
+    ["__annotations__", "__annotations_cache__", "__annotate__", "__annotate_func__", "__doc__", "__slotnames__"]
 )
 _originals = {}
 _contents = []
@@ -52,11 +52,19 @@ def _by_the_library(mapping):
     return {key: value for key, value in mapping.items() if key not in _WRITTEN_BY_PYTHON}
 
 
+def _is_same(mapping, original):
+    """Tell whether only Python itself wrote something, which is remembered then."""
+    now = dict(mapping)
+    if _by_the_library(now) != _by_the_library(original):
+        return False
+    for key in _WRITTEN_BY_PYTHON:
+        original.pop(key, None)
+    original.update(now)
+    return True
+
+
 def is_changed():
     """Tell whether anything differs from what the library defines."""
     if replaced:
         return True
-    for mapping, original in _contents:
-        if mapping != original and _by_the_library(mapping) != _by_the_library(original):
-            return True
-    return False
+    return any(mapping != original and not _is_same(mapping, original) for mapping, original in _contents)

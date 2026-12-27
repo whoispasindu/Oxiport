@@ -9,7 +9,7 @@ from types import CodeType, ModuleType
 from typing import Any, Callable
 
 _KEPT_BY_PYTHON = frozenset(
-    ("__annotations__", "__annotate__", "__annotate_func__", "__annotations_cache__", "__slotnames__")
+    ("__annotations__", "__annotate__", "__annotate_func__", "__annotations_cache__", "__doc__", "__slotnames__")
 )
 _NAMES: dict[str, tuple[dict[str, Any], Callable[[dict[str, Any]], Any], Any]] = {}
 _VALUES: dict[str, dict[str, Any]] = {}
@@ -117,8 +117,11 @@ class Guard:
             return False
         if self.live != self.copies:
             return False
-        if list(map(len, self.dictionaries)) != self.sizes and any(map(_has_new_names, self.modules)):
-            return False
+        sizes = list(map(len, self.dictionaries))
+        if sizes != self.sizes:
+            if any(map(_has_new_names, self.modules)):
+                return False
+            self.sizes = sizes
         return self.found == self.saved or all(map(is_same, self.found, self.saved))
 
 

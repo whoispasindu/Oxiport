@@ -11,6 +11,7 @@ _KEPT_BY_PYTHON = frozenset(
         "__annotate_func__",
         "__annotations_cache__",
         "__conditional_annotations__",
+        "__doc__",
         "__slotnames__",
         "__warningregistry__",
     )

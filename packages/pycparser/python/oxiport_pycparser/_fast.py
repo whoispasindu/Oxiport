@@ -23,7 +23,7 @@ class _Nothing:
 
 library: Any = _Nothing()
 large: frozenset[type] = frozenset()
-__oxiport_version__ = "0.1.0"
+__oxiport_version__ = "0.1.1"
 
 
 def parse(parser: Any, text: Any, filename: Any) -> Any:
