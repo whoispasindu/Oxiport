@@ -26,22 +26,22 @@ json_repair.repair_json('Here you go: ```json\n{"done": true, "items": [1, 2,\n`
 
 | Operation | json-repair | oxiport | Speedup |
 | --- | ---: | ---: | ---: |
-| `load` of a file, missing quotes and commas | 10.8 ms | 0.204 ms | 53x |
-| `loads` without any quotes | 5.74 ms | 0.121 ms | 47x |
-| `loads` with single quotes | 8.95 ms | 0.295 ms | 30x |
-| `loads` with missing quotes and commas | 4.62 ms | 0.206 ms | 22x |
-| `repair_json` with missing quotes and commas | 4.63 ms | 0.213 ms | 22x |
-| `repair_json` with `logging=True` | 4.92 ms | 0.261 ms | 19x |
-| `loads` of text that is cut off | 3.81 ms | 0.259 ms | 15x |
-| `loads` of a chat answer with JSON in it | 1.04 ms | 0.0862 ms | 12x |
-| `loads` of 49 characters | 0.027 ms | 0.0035 ms | 7.7x |
-| `repair_json` of valid JSON | 0.134 ms | 0.135 ms | 0.99x |
-| `loads` of valid JSON | 0.0599 ms | 0.0625 ms | 0.96x |
-| `loads` with a schema | 9.05 ms | 9.04 ms | 1x |
-| Start Python and import the library | 164 ms | 163 ms | 1x |
+| `load` of a file, missing quotes and commas | 9.97 ms | 0.197 ms | 51x |
+| `loads` without any quotes | 5.4 ms | 0.122 ms | 44x |
+| `loads` with single quotes | 8.34 ms | 0.283 ms | 29x |
+| `loads` with missing quotes and commas | 4.34 ms | 0.199 ms | 22x |
+| `repair_json` with missing quotes and commas | 4.35 ms | 0.204 ms | 21x |
+| `repair_json` with `logging=True` | 4.5 ms | 0.246 ms | 18x |
+| `loads` of text that is cut off | 3.52 ms | 0.251 ms | 14x |
+| `loads` of a chat answer with JSON in it | 1 ms | 0.0843 ms | 12x |
+| `loads` of 49 characters | 0.0267 ms | 0.0034 ms | 7.9x |
+| `repair_json` of valid JSON | 0.125 ms | 0.127 ms | 0.99x |
+| `loads` of valid JSON | 0.0601 ms | 0.0617 ms | 0.97x |
+| `loads` with a schema | 8 ms | 7.97 ms | 1x |
+| Start Python and import the library | 128 ms | 131 ms | 0.98x |
 
 The texts have 3 to 13 KB unless the table says otherwise. Measured on an Intel Core i5-13420H, Windows 11, CPython
-3.12.15, json-repair 0.64.10, on Dec 24, 2026. Run `pytest bench` to measure it yourself. Both libraries ran on the same
+3.12.15, json-repair 0.64.11, on Dec 27, 2026. Run `pytest bench` to measure it yourself. Both libraries ran on the same
 processor cores, and the table shows the lower of two runs. Starting Python alone takes about 37 ms.
 
 JSON that is already valid is read by Python's own fast `json` module with both libraries, and repairs with a `schema` use
@@ -49,7 +49,7 @@ the original Python code. Neither is faster here.
 
 ## Compatibility
 
-All 552 upstream tests of json-repair 0.64.10 that test the results of the library also pass here, unmodified. Random
+All 640 upstream tests of json-repair 0.64.11 that test the results of the library also pass here, unmodified. Random
 damaged JSON, options and files are also compared with the original on every change.
 [COMPAT.md](https://github.com/whoispasindu/Oxiport/blob/main/packages/json-repair/COMPAT.md) lists the known differences.
 

@@ -1,11 +1,11 @@
-# Compatibility with json-repair 0.64.10
+# Compatibility with json-repair 0.64.11
 
-All 552 upstream tests of `json-repair` 0.64.10 that test the results of the library also pass here, unmodified.
+All 640 upstream tests of `json-repair` 0.64.11 that test the results of the library also pass here, unmodified.
 `tests/upstream/` is an unmodified copy of the tests of that version. `tests/conftest.py` points `src.json_repair` at the
 port and leaves out three files: `test_docs_app_schema.py` tests the original's demo website, `test_type_inference.py`
 runs mypy on the original, and `test_performance.py` compares times with limits for the author's computer.
 
-Functions, arguments, results, logs, exceptions and messages match `json-repair` 0.64.10.
+Functions, arguments, results, logs, exceptions and messages match `json-repair` 0.64.11.
 
 ## Known differences
 

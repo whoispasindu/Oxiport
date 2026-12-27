@@ -37,7 +37,8 @@ pub struct Draft {
     /// How many braces in the string are open.
     pub braces: usize,
     codes: Vec<u32>,
-    class_start: Option<usize>,
+    class_unchecked: Option<usize>,
+    class_has_space: bool,
     looks: Vec<Look>,
 }
 
@@ -57,7 +58,8 @@ impl Draft {
             is_endless: false,
             braces: 0,
             codes: Vec::new(),
-            class_start: None,
+            class_unchecked: None,
+            class_has_space: false,
             looks: Vec::new(),
         }
     }
@@ -83,8 +85,11 @@ impl Draft {
         match char::from_u32(code) {
             Some('{') => self.braces += 1,
             Some('}') => self.braces = self.braces.saturating_sub(1),
-            Some('[') => self.class_start = Some(self.codes.len()),
-            Some(']') => self.class_start = None,
+            Some('[') => {
+                self.class_unchecked = Some(self.codes.len());
+                self.class_has_space = false;
+            }
+            Some(']') => self.class_unchecked = None,
             _ => {}
         }
     }
@@ -101,13 +106,18 @@ impl Draft {
     }
 
     /// Whether the text since the last `[` has no spaces.
-    pub fn is_in_class(&self) -> bool {
-        self.class_start.is_some_and(|start| {
+    pub fn is_in_class(&mut self) -> bool {
+        let Some(start) = self.class_unchecked else {
+            return false;
+        };
+        if !self.class_has_space {
             let inside = self.codes.get(start..).unwrap_or_default();
-            !inside
+            self.class_has_space = inside
                 .iter()
-                .any(|code| char::from_u32(*code).is_some_and(is_space))
-        })
+                .any(|code| char::from_u32(*code).is_some_and(is_space));
+            self.class_unchecked = Some(self.codes.len());
+        }
+        !self.class_has_space
     }
 
     /// The finished string.

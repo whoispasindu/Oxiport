@@ -1,15 +1,15 @@
-# Compatibility with Markdown 3.11.4
+# Compatibility with Markdown 3.11.5
 
-All 1,313 upstream tests of `Markdown` 3.11.4 also pass here, unmodified, apart from five that the original leaves out
-itself. `tests/upstream/tests/` is an unmodified copy of the tests in the 3.11.4 release, and `tests/upstream/conftest.py`
-points `import markdown` at the port. 60 of them compare the colours of code with Pygments 2.7.1. Set `PYGMENTS_VERSION`
-to `2.7.1` and install that version to run those too.
+All 1,355 upstream tests of `Markdown` 3.11.5 also pass here, unmodified, apart from five that the original leaves out
+itself. `tests/upstream/tests/` is an unmodified copy of the tests in the 3.11.5 release, and `tests/upstream/conftest.py`
+points `import markdown` at the port. 62 of them compare the colours of code with Pygments 2.20.0. Set `PYGMENTS_VERSION`
+to `2.20.0` and install that version to run those too.
 
-Functions, classes, arguments, HTML, exceptions and what a `Markdown` object remembers match `Markdown` 3.11.4.
+Functions, classes, arguments, HTML, exceptions and what a `Markdown` object remembers match `Markdown` 3.11.5.
 
 ## Known differences
 
-- **Version.** `__version__` is the version of the original, `3.11.4`, because programs and extensions ask for it.
+- **Version.** `__version__` is the version of the original, `3.11.5`, because programs and extensions ask for it.
   `__oxiport_version__` is the version of the port.
 - **Command.** The command is called `oxiport-markdown`, so that both libraries can be installed together.
 - **Extensions from other packages.** They import `markdown`, which is the original. The README shows how to let that name

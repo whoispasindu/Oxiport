@@ -19,11 +19,20 @@ struct Found<'t> {
 type Reader = fn(&str, usize) -> Option<Found<'_>>;
 
 impl Parser<'_> {
-    pub(super) fn reference(&mut self, blocks: &mut Queue<'_>) -> Result<bool, Decline> {
+    pub(super) fn reference(
+        &mut self,
+        blocks: &mut Queue<'_>,
+        has_notes: bool,
+    ) -> Result<bool, Decline> {
         if !blocks.next().contains("]:") {
             return Ok(false);
         }
-        let Some(first) = search(blocks.next(), 0, read_reference) else {
+        let read = if has_notes {
+            read_no_note
+        } else {
+            read_reference
+        };
+        let Some(first) = search(blocks.next(), 0, read) else {
             return Ok(false);
         };
         let start = first.start;
@@ -42,7 +51,7 @@ impl Parser<'_> {
             let value = (link.to_owned(), found.title.map(str::to_owned));
             self.doc.references.set(lower(strip(found.name))?, value);
             end = found.end;
-            next = search(blocks.next(), end, read_reference);
+            next = search(blocks.next(), end, read);
         }
         put_back(blocks, start, end);
         Ok(true)
@@ -69,7 +78,7 @@ impl Parser<'_> {
     }
 
     pub(super) fn footnote(&mut self, blocks: &mut Queue<'_>) -> bool {
-        if !blocks.next().contains("[^") {
+        if self.doc.notes.is_parsing || !blocks.next().contains("[^") {
             return false;
         }
         let Some(mut found) = search(blocks.next(), 0, read_footnote) else {
@@ -255,6 +264,11 @@ fn read_reference(block: &str, start: usize) -> Option<Found<'_>> {
     let (index, title) =
         quotes.find_map(|(index, _)| Some((index, read_title(after(line, index))?)))?;
     found(from + index, end, title)
+}
+
+/// The pattern of `FootnoteReferenceProcessor`.
+fn read_no_note(block: &str, start: usize) -> Option<Found<'_>> {
+    read_reference(block, start).filter(|found| !found.name.starts_with('^'))
 }
 
 /// The title behind a whole link, and where the match ends.

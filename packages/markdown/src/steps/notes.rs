@@ -35,11 +35,10 @@ pub fn add_notes(
         let surrogate = tree.make("div");
         let text = doc.notes.texts.get(id).cloned().ok_or(Decline)?;
         let mut parser = Parser::new(tree, doc, rules, start);
+        parser.doc.notes.is_parsing = true;
         parser.parse(surrogate, &text)?;
+        parser.doc.notes.is_parsing = false;
         start = parser.start;
-        if doc.notes.texts.len() != ids.len() {
-            return Err(Decline);
-        }
         tree[item].children = std::mem::take(&mut tree[surrogate].children);
         let link = backlink(tree, doc, id, index + 1);
         add_link(tree, item, link)?;

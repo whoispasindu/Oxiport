@@ -3,6 +3,7 @@ from bisect import bisect_right
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
+from .parse_string_helpers.object_key_context import next_member_after_comma
 from .parse_string_helpers.object_value_context import classify_object_value_comma, update_inline_container_stack
 from .parse_string_helpers.parse_boolean_or_null import parse_boolean_or_null
 from .parse_string_helpers.parse_json_llm_block import parse_json_llm_block
@@ -36,7 +37,9 @@ class StringParseState:
     object_value_has_no_future_delimiter: bool = False
     lookahead_cache: dict[tuple[str, ...], tuple[int, int | None]] = field(default_factory=dict)
     object_value_unmatched_opening_braces: int = 0
-    regex_character_class_start: int | None = None
+    # Next unchecked character since the last opening bracket, or None outside a class.
+    regex_character_class_scan_index: int | None = None
+    regex_character_class_has_whitespace: bool = False
 
 
 def _outer_rstring_delimiter(state: StringParseState) -> str:
@@ -94,7 +97,9 @@ def _try_parse_simple_quoted_string(self: "JSONParser") -> str | None:
 
     current_context = self.context.current
     if current_context == ContextValues.OBJECT_KEY:
-        if next_char != ":":
+        if next_char != ":" and not (
+            next_char == "," and not self.stream_stable and next_member_after_comma(self, next_index - self.index)
+        ):
             return None
     elif current_context == ContextValues.OBJECT_VALUE:
         if next_char not in {",", "}", None}:
@@ -128,9 +133,10 @@ def _append_string_content(state: StringParseState, content: str) -> None:
         elif char == "}" and state.object_value_unmatched_opening_braces:
             state.object_value_unmatched_opening_braces -= 1
         elif char == "[":
-            state.regex_character_class_start = start_index + offset + 1
+            state.regex_character_class_scan_index = start_index + offset + 1
+            state.regex_character_class_has_whitespace = False
         elif char == "]":
-            state.regex_character_class_start = None
+            state.regex_character_class_scan_index = None
 
 
 def _quote_belongs_to_regex_character_class(
@@ -142,11 +148,15 @@ def _quote_belongs_to_regex_character_class(
     Returns:
         Whether the quote is inside a compact character class.
     """
-    start = state.regex_character_class_start
-    if start is None or any(char.isspace() for char in state.string_acc[start:]):
+    start = state.regex_character_class_scan_index
+    if start is None or state.regex_character_class_has_whitespace:
+        return False
+    state.regex_character_class_has_whitespace = any(char.isspace() for char in state.string_acc[start:])
+    state.regex_character_class_scan_index = len(state.string_acc)
+    if state.regex_character_class_has_whitespace:
         return False
 
-    closing_bracket_idx = self.skip_to_character("]", idx=1)
+    closing_bracket_idx = _cached_skip_to_character(self, state, "]", idx=1)
     return self.get_char_at(closing_bracket_idx) == "]"
 
 
@@ -771,6 +781,7 @@ def _scan_string_body(
                 else classify_object_value_comma(
                     self,
                     cached_skip_to_character,
+                    missing_quotes=state.missing_quotes,
                 )
             )
             if comma_classification == "member":

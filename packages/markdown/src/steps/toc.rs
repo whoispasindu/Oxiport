@@ -85,7 +85,7 @@ pub fn toc(
         let level = (level + settings.base_level).min(6);
         tree[id].tag = header_tag(level);
         let html = inner_html(tree, doc, id, post)?;
-        let mut name = strip_tags(&html);
+        let mut name = escaped(&strip_tags(&html));
         if tree[id].get("id").is_none_or(str::is_empty) {
             let new = ids.unique(slug(&name)?)?;
             tree[id].set("id", Some(new));
@@ -93,8 +93,7 @@ pub fn toc(
         let mut label = String::new();
         if let Some(given) = take_attribute(tree, id, "data-toc-label") {
             label = strip(&post::run(post, doc, unescape(&given)?)?).to_owned();
-            name = String::new();
-            escape(&strip_tags(&label), &mut name);
+            name = escaped(&strip_tags(&label));
         }
         let own = tree[id].get("id").unwrap_or_default().to_owned();
         if (settings.top..=settings.bottom).contains(&level) {
@@ -178,10 +177,11 @@ fn inner_html(tree: &mut Tree, doc: &Doc, id: Id, post: &[PostStep]) -> Result<S
     } else {
         id
     };
-    let html = unescape(&serialize(tree, id, doc.is_xhtml))?;
+    let html = serialize(tree, id, doc.is_xhtml);
     let start = html.find('>').ok_or(Decline)? + 1;
     let end = html.rfind('<').ok_or(Decline)?;
-    let html = post::run(post, doc, strip(part(&html, start..end)).to_owned())?;
+    let html = unescape(part(&html, start..end))?;
+    let html = post::run(post, doc, strip(&html).to_owned())?;
     Ok(strip(&html).to_owned())
 }
 
@@ -224,6 +224,13 @@ fn without_notes(tree: &mut Tree, id: Id) -> Result<Id, Decline> {
         }
     }
     Ok(copy)
+}
+
+/// `escape_cdata`.
+fn escaped(text: &str) -> String {
+    let mut output = String::with_capacity(text.len());
+    escape(text, &mut output);
+    output
 }
 
 /// `strip_tags`.

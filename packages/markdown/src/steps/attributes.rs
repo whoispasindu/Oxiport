@@ -171,15 +171,12 @@ fn inline(tree: &mut Tree, doc: &Doc, id: Id) {
     assign(tree, doc, id, found);
 }
 
-/// What stands behind `{`, an optional colon and spaces. It has to start with something else than a space.
+/// What stands behind `{`, an optional colon and spaces. It can not start with another colon.
 fn inside(text: &str) -> Option<&str> {
     let text = text.strip_prefix('{')?;
-    let is_right = |text: &&str| !text.starts_with('}') && !text.is_empty();
-    let without_colon = text
-        .strip_prefix(':')
-        .map(|text| text.trim_start_matches(' '))
-        .filter(is_right);
-    without_colon.or_else(|| Some(text.trim_start_matches(' ')).filter(is_right))
+    let list = text.strip_prefix(':').unwrap_or(text);
+    Some(list.trim_start_matches(' '))
+        .filter(|list| !list.is_empty() && !list.starts_with([':', '}']))
 }
 
 /// Finds a list at the end of a text, and where it starts with the space in front of it.
