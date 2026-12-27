@@ -1,10 +1,32 @@
 from __future__ import annotations
 
+import io
 import struct
+import tarfile
+import zipfile
 
 import pytest
 
-from chardet.pipeline.magic import detect_magic
+import chardet
+from chardet.pipeline.magic import (
+    _TEXT_GATE_BYTES,
+    _TEXT_PLAUSIBLE_PREFIXES,
+    detect_magic,
+)
+
+
+@pytest.mark.parametrize("comment", [b"", b"No files matched the export filter"])
+def test_empty_zip_archive(comment: bytes) -> None:
+    """A ZIP with no members consists of its end-of-central-directory record."""
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w") as archive:
+        archive.comment = comment
+    data = output.getvalue()
+
+    result = detect_magic(data)
+    assert result is not None
+    assert result.mime_type == "application/zip"
+    assert chardet.detect(data)["mime_type"] == "application/zip"
 
 
 @pytest.mark.parametrize(
@@ -17,7 +39,13 @@ from chardet.pipeline.magic import detect_magic
         (b"GIF87a" + b"\x00" * 8, "image/gif"),
         (b"GIF89a" + b"\x00" * 8, "image/gif"),
         (b"RIFF\x00\x00\x00\x00WEBP", "image/webp"),
-        (b"BM" + b"\x00" * 12, "image/bmp"),
+        # BMP: 14-byte file header, then the DIB header size
+        (b"BM" + b"\x00" * 12 + b"\x28\x00\x00\x00", "image/bmp"),
+        (b"BM" + b"\x00" * 12 + b"\x0c\x00\x00\x00", "image/bmp"),
+        (b"BM" + b"\x00" * 12 + b"\x7c\x00\x00\x00", "image/bmp"),
+        # BMP: OS/2 2.x headers of 24 and 48 bytes
+        (b"BM" + b"\x00" * 12 + b"\x18\x00\x00\x00", "image/bmp"),
+        (b"BM" + b"\x00" * 12 + b"\x30\x00\x00\x00", "image/bmp"),
         (b"MM\x00\x2a" + b"\x00" * 8, "image/tiff"),
         (b"II\x2a\x00" + b"\x00" * 8, "image/tiff"),
         (b"8BPS" + b"\x00" * 8, "image/vnd.adobe.photoshop"),
@@ -143,11 +171,197 @@ def test_detect_magic_ftyp_text_false_positive() -> None:
     assert result is None
 
 
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"BMW makes cars.\n",
+        b"MZ is a postcode area.\n",
+        b"ID3 tags hold the title.\n",
+        b"OTTO von Bismarck\n",
+        b"OggS and fLaC are containers.\n",
+        "BMW fährt schnell.\n".encode(),
+        "BMW fährt schnell.\n".encode("cp1252"),
+        b"BZh is where a bzip2 stream starts.\n",
+        b"MThd opens a MIDI file.\n",
+        b"PAR1 results are in.\n",
+        b"wOFF is the WOFF tag.\n",
+        b"wOF2 is the WOFF2 tag.\n",
+        b"8BPS opens a PSD file.\n",
+        b"qoif opens a QOI file.\n",
+        b"dex\nfiles hold Android bytecode.\n",
+        b"fLaC is lossless audio.\n",
+    ],
+)
+def test_detect_magic_short_signature_on_text_rejected(data: bytes) -> None:
+    """A short printable signature is a word when the window is plain text."""
+    assert detect_magic(data) is None
+
+
+_CONTROL_BYTES = [b"\x00", b"\x0b", b"\x0c", b"\x1b", b"\x7f"]
+
+
+@pytest.mark.parametrize("control", _CONTROL_BYTES)
+def test_detect_magic_short_signature_control_byte_in_gate(control: bytes) -> None:
+    """A control byte in the last byte the gate reads keeps the signature."""
+    data = b"MZ is a postcode area.".ljust(_TEXT_GATE_BYTES - 1) + control + b"\n"
+    result = detect_magic(data)
+    assert result is not None
+    assert result.mime_type == "application/vnd.microsoft.portable-executable"
+
+
+@pytest.mark.parametrize("control", _CONTROL_BYTES)
+def test_detect_magic_short_signature_control_byte_past_gate(control: bytes) -> None:
+    """A control byte past the bytes the gate reads leaves the text as text."""
+    data = b"MZ is a postcode area.".ljust(_TEXT_GATE_BYTES) + control + b"\n"
+    assert detect_magic(data) is None
+
+
+@pytest.mark.parametrize("signature", sorted(_TEXT_PLAUSIBLE_PREFIXES))
+def test_detect_magic_bare_short_signature_is_text(signature: bytes) -> None:
+    """A window holding only a short printable signature reads as text.
+
+    Accepted on purpose: with no header bytes after it, nothing tells the
+    signature apart from a word.
+    """
+    assert detect_magic(signature) is None
+
+
 def test_detect_magic_ftyp_ascii_prefix_rejected() -> None:
     """ASCII characters in bytes 0-3 produce box_size >> len(data)."""
     # "abcd" = 0x61626364 = ~1.6 billion, far exceeding the 16-byte input
     result = detect_magic(b"abcdftypisom" + b"\x00" * 4)
     assert result is None
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"BM",
+        b"BMI = weight / height^2\n",
+        b"BMW 320i, 2019, 45000 km\n",
+        # Byte 14 is a known size ("0" is 48, "l" is 108), but no NULs follow
+        b"BM-2024-11-14 03:00 build log\n",
+        b"BMW_export.html is ready\n",
+        b"BM" + b"\x00" * 12 + b"\x29\x00\x00\x00",
+    ],
+)
+def test_detect_magic_bmp_text_false_positive(data: bytes) -> None:
+    """Text that starts with "BM" is not a BMP image.
+
+    Without a known DIB header size at offset 14, the two-letter signature
+    is just the start of a word.
+    """
+    assert detect_magic(data) is None
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        b"BMW/readme.txt",
+        # 15 bytes: the last one and the name field's NULs sit at offset 14
+        # and read as a DIB header size ("l" is 108, "4" is 52)
+        b"BMW/config.yaml",
+        b"BMI_results.xml",
+        b"BMX/tracks_2024",
+    ],
+)
+def test_detect_magic_bm_tar_member_is_tar(name: bytes) -> None:
+    """A TAR whose first member name starts with "BM" is still a TAR."""
+    data = name.ljust(257, b"\x00") + b"ustar\x00" + b"\x00" * 8
+    result = detect_magic(data)
+    assert result is not None
+    assert result.mime_type == "application/x-tar"
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "MZreadme.txt",
+        "MZ" + "a" * 62,  # fills the DOS header, e_lfanew included
+        "MZ" + "a" * 80 + ".txt",
+        "ID3notes.txt",
+        "%PDF-report.txt",
+        "PAR1.csv",
+    ],
+)
+@pytest.mark.parametrize("archive_format", [tarfile.USTAR_FORMAT, tarfile.GNU_FORMAT])
+def test_tar_member_signature_does_not_override_archive(
+    name: str, archive_format: int
+) -> None:
+    header = tarfile.TarInfo(name).tobuf(format=archive_format)
+    result = detect_magic(header)
+    assert result is not None
+    assert result.mime_type == "application/x-tar"
+
+
+def test_tar_with_legacy_signed_checksum_takes_precedence() -> None:
+    header = bytearray(
+        tarfile.TarInfo("ID3-caf\u00e9.txt").tobuf(format=tarfile.USTAR_FORMAT)
+    )
+    header[148:156] = b" " * 8
+    checksum = sum(byte if byte < 128 else byte - 256 for byte in header)
+    header[148:156] = f"{checksum:06o}\0 ".encode("ascii")
+    result = detect_magic(bytes(header))
+    assert result is not None
+    assert result.mime_type == "application/x-tar"
+
+
+@pytest.mark.parametrize("checksum", [b"invalid!", b"000000\0 "])
+def test_tar_marker_without_valid_checksum_does_not_override_png(
+    checksum: bytes,
+) -> None:
+    data = bytearray(512)
+    data[:8] = b"\x89PNG\r\n\x1a\n"
+    data[148:156] = checksum
+    data[257:263] = b"ustar\0"
+    result = detect_magic(bytes(data))
+    assert result is not None
+    assert result.mime_type == "image/png"
+
+
+def _portable_executable() -> bytes:
+    data = bytearray(1024)
+    data[:2] = b"MZ"
+    data[60:64] = struct.pack("<I", 0x200)
+    data[0x200:0x204] = b"PE\x00\x00"
+    return bytes(data)
+
+
+def _jar() -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("META-INF/MANIFEST.MF", bytes(600))
+    return buffer.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("data", "mime_type"),
+    [
+        (_portable_executable(), "application/vnd.microsoft.portable-executable"),
+        (b"\x7fELF\x02\x01\x01", "application/x-elf"),
+        (b"%PDF-1.7\n%", "application/pdf"),
+        (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR", "image/png"),
+        (_jar(), "application/java-archive"),
+        (b"\x1f\x8b\x08\x04", "application/gzip"),
+        (b"dex\n035\x00", "application/vnd.android.dex"),
+    ],
+)
+def test_tar_header_stamped_into_another_format(data: bytes, mime_type: str) -> None:
+    """A valid TAR header does not hide what the file really is.
+
+    The bytes a TAR header needs are free in all of these formats, so a
+    caller that screens uploads on ``mime_type`` must still see the
+    executable.
+    """
+    stamped = bytearray(data.ljust(512, b"\x00"))
+    stamped[257:265] = b"ustar\x0000"
+    stamped[148:156] = b" " * 8
+    stamped[148:156] = b"%06o\x00 " % sum(stamped[:512])
+    # tarfile checks the checksum, so this raises if the stamp is not valid.
+    tarfile.TarInfo.frombuf(bytes(stamped[:512]), "latin-1", "strict")
+    result = detect_magic(bytes(stamped))
+    assert result is not None
+    assert result.mime_type == mime_type
 
 
 def _make_zip_local_entry(filename: bytes, content: bytes = b"") -> bytes:
@@ -248,6 +462,25 @@ class TestZipSubtypeDetection:
         assert result is not None
         assert result.mime_type == "application/epub+zip"
 
+    def test_epub_via_mimetype(self) -> None:
+        """A chapter before container.xml can push it past the ZIP scan limit."""
+        data = (
+            _make_zip_local_entry(b"mimetype", b"application/epub+zip")
+            + _make_zip_local_entry(b"chapter.xhtml", b"<p>Text</p>" * 500)
+            + _make_zip_local_entry(b"META-INF/container.xml")
+        )
+        result = detect_magic(data)
+        assert result is not None
+        assert result.mime_type == "application/epub+zip"
+
+    def test_epub_mimetype_must_be_first(self) -> None:
+        data = _make_zip_local_entry(b"notes.txt") + _make_zip_local_entry(
+            b"mimetype", b"application/epub+zip"
+        )
+        result = detect_magic(data)
+        assert result is not None
+        assert result.mime_type == "application/zip"
+
     def test_epub_via_container_xml(self) -> None:
         """EPUB detected by META-INF/container.xml even without mimetype entry."""
         data = _make_zip_local_entry(b"META-INF/container.xml")
@@ -308,6 +541,20 @@ class TestZipSubtypeDetection:
         assert result.mime_type == "application/vnd.oasis.opendocument.graphics"
 
     # --- False positive resistance ---
+
+    @pytest.mark.parametrize(
+        "filename",
+        [
+            b"META-INF/MANIFEST.MF.bak",
+            b"AndroidManifest.xml.bak",
+            b"META-INF/container.xml.bak",
+        ],
+    )
+    def test_backup_marker_is_not_a_subtype(self, filename: bytes) -> None:
+        """A backup of a format marker does not turn a plain ZIP into that format."""
+        result = detect_magic(_make_zip_local_entry(filename, b"backup"))
+        assert result is not None
+        assert result.mime_type == "application/zip"
 
     def test_zip_pk_in_file_content_not_misclassified(self) -> None:
         """PK signature inside stored file content must not cause false match.

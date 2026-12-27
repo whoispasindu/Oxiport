@@ -1,9 +1,9 @@
-# Compatibility with chardet 7.7.0
+# Compatibility with chardet 7.8.0
 
-12,024 upstream tests of `chardet` 7.7.0 pass here, unmodified, and the 12 that upstream marks as known failures fail here
-too. `tests/upstream/` has unmodified copies of the tests in the 7.7.0 release. `tests/conftest.py` points
+12,864 upstream tests of `chardet` 7.8.0 pass here, unmodified, and the 13 that upstream marks as known failures fail here
+too. `tests/upstream/` has unmodified copies of the tests in the 7.8.0 release. `tests/conftest.py` points
 `import chardet` and `python -m chardet` at the port. Functions, arguments, results, confidence values, warnings and error
-messages match `chardet` 7.7.0.
+messages match `chardet` 7.8.0.
 
 Four test files are left out. `test_benchmark.py` has speed limits that compare fast and slow parts of the original, and
 `test_kernel_pxd.py`, `test_substitutions.py` and `test_utils.py` check scripts and build files that are not part of the

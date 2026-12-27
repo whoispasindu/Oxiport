@@ -8,6 +8,9 @@ use std::collections::HashMap;
 
 use crate::bytes::{find, is_at};
 
+/// The encoding of a style sheet has to be within this many bytes.
+const CSS_MAX: usize = 1024;
+
 /// Whether a byte is a space for regular expressions.
 fn is_space(byte: &u8) -> bool {
     matches!(byte, b' ' | b'\t'..=b'\r')
@@ -40,74 +43,99 @@ fn name(bytes: &[u8]) -> Option<&str> {
     text.is_ascii().then(|| text.trim_matches(is_space))
 }
 
-/// Returns the bytes without HTML comments.
+/// Stands for an HTML comment, so that the text around it stays apart.
+const COMMENT: u8 = 0xFF;
+
+/// Returns the bytes with one byte for every HTML comment. An unfinished one goes to the end.
 pub fn without_comments(data: &[u8]) -> Cow<'_, [u8]> {
     let Some(mut start) = find(data, b"<!--", 0) else {
         return Cow::Borrowed(data);
     };
-    let mut kept = Vec::with_capacity(data.len());
-    let mut position = 0;
-    loop {
+    let mut kept = data[..start].to_vec();
+    while let Some(end) = find(data, b"-->", start + 2) {
+        let position = end + 3;
+        start = find(data, b"<!--", position).unwrap_or(data.len());
+        kept.push(COMMENT);
         kept.extend_from_slice(&data[position..start]);
-        let Some(end) = find(data, b"-->", start + 2) else {
-            return Cow::Owned(kept);
-        };
-        position = end + 3;
-        match find(data, b"<!--", position) {
-            Some(next) => start = next,
-            None => break,
-        }
     }
-    kept.extend_from_slice(&data[position..]);
     Cow::Owned(kept)
 }
 
-/// Returns the encoding in an XML declaration.
+/// Returns the encoding that a style sheet begins with, which may be empty.
 ///
-/// The original looks for `<\?xml\s[^<>]*encoding\s*=\s*['"]([^'"]+)['"]`.
+/// The original looks for `@charset "([^"]*)";`.
+pub fn css(data: &[u8]) -> Option<&str> {
+    let label = data[..data.len().min(CSS_MAX)].strip_prefix(b"@charset \"")?;
+    let end = label.iter().position(|byte| *byte == b'"')?;
+    label[end + 1..]
+        .starts_with(b";")
+        .then(|| name(&label[..end]))?
+}
+
+/// Returns the encoding in an XML declaration at the start, which may be empty.
+///
+/// The original looks for `(?:\xef\xbb\xbf)?[\s\xff]*<\?xml\s[^<>]*encoding\s*=\s*['"]([^'"]+)['"]`.
 pub fn xml(data: &[u8]) -> Option<&str> {
-    let mut starts = (0..data.len()).filter(|&at| data[at] == b'<' && is_at(data, at, b"<?xml"));
-    let value = starts.find_map(|start| {
-        data.get(start + 5).filter(|byte| is_space(byte))?;
-        let end = skip(data, start + 6, |byte| !is_bracket(byte));
-        (start + 6..end).rev().find_map(|at| {
-            if !is_at(data, at, b"encoding") {
-                return None;
-            }
-            let quote = after_equals(data, at + 8, is_space)?;
-            data.get(quote).filter(|byte| is_quote(byte))?;
-            let last = skip(data, quote + 1, |byte| !is_quote(byte));
-            (last > quote + 1 && last < data.len()).then(|| &data[quote + 1..last])
-        })
+    let text = data.strip_prefix(b"\xef\xbb\xbf").unwrap_or(data);
+    let start = skip(text, 0, |byte| is_space(byte) || *byte == COMMENT);
+    if !is_at(text, start, b"<?xml") || !text.get(start + 5).is_some_and(is_space) {
+        return None;
+    }
+    let end = skip(text, start + 6, |byte| !is_bracket(byte));
+    let value = (start + 6..end).rev().find_map(|at| {
+        if !is_at(text, at, b"encoding") {
+            return None;
+        }
+        let quote = after_equals(text, at + 8, is_space)?;
+        text.get(quote).filter(|byte| is_quote(byte))?;
+        let last = skip(text, quote + 1, |byte| !is_quote(byte));
+        (last > quote + 1 && last < text.len()).then(|| &text[quote + 1..last])
     })?;
     name(value)
 }
 
 /// Returns the encodings in the `meta` tags of HTML.
-///
-/// The original looks for `<meta\b([^<>]*)>`.
 pub fn html(data: &[u8]) -> impl Iterator<Item = &str> {
     let mut position = 0;
     std::iter::from_fn(move || {
-        while position < data.len() {
-            let start = position;
-            position += 1;
-            if data[start] != b'<' || !is_at(data, start, b"<meta") {
+        while let Some(start) = find(data, b"<", position) {
+            position = start + 1;
+            let Some((tag, attributes, end)) = tag(data, position) else {
                 continue;
-            }
-            let end = skip(data, start + 5, |byte| !is_bracket(byte));
-            let next = data.get(start + 5);
-            let is_word = next.is_some_and(|byte| byte.is_ascii_alphanumeric() || *byte == b'_');
-            if is_word || data.get(end) != Some(&b'>') {
-                continue;
-            }
-            position = end + 1;
-            if let Some(found) = charset(&data[start + 5..end]).and_then(name) {
+            };
+            position = end;
+            if tag.eq_ignore_ascii_case(b"meta")
+                && data.get(end) == Some(&b'>')
+                && let Some(found) = charset(attributes).and_then(name)
+            {
                 return Some(found);
             }
         }
         None
     })
+}
+
+/// Returns the name of the tag at a position, its attributes, and the position after them.
+///
+/// The original looks for `<(/?[a-z][^\s/<>=]*)((?:[^<>=]+|=\s*(?:"[^"]*"|'[^']*')?)*)(>?)`.
+fn tag(data: &[u8], start: usize) -> Option<(&[u8], &[u8], usize)> {
+    let letter = start + usize::from(data.get(start) == Some(&b'/'));
+    data.get(letter).filter(|byte| byte.is_ascii_alphabetic())?;
+    let is_name = |byte: &u8| !is_space(byte) && !matches!(byte, b'/' | b'<' | b'>' | b'=');
+    let name_end = skip(data, letter, is_name);
+    let mut end = name_end;
+    loop {
+        end = skip(data, end, |byte| !is_bracket(byte) && *byte != b'=');
+        if data.get(end) != Some(&b'=') {
+            return Some((&data[start..name_end], &data[name_end..end], end));
+        }
+        end = skip(data, end + 1, is_space);
+        if data.get(end).is_some_and(is_quote)
+            && let Some((_, after)) = quoted(data, end)
+        {
+            end = after;
+        }
+    }
 }
 
 /// Returns the encoding in the attributes of a `meta` tag.
@@ -124,7 +152,7 @@ fn charset(tag: &[u8]) -> Option<&[u8]> {
     is_type.then(|| content_charset(get(b"content")?)).flatten()
 }
 
-/// Returns the first value of every attribute, by its name in lower case.
+/// Returns the first value of every attribute, by its name in lower case. It is empty if there is none.
 ///
 /// The original looks for `([^\s=/>]+)(?:\s*=\s*(?:(["'])(.*?)\2|([^\s>"']+)))?`.
 fn attributes(tag: &[u8]) -> HashMap<Vec<u8>, &[u8]> {
@@ -139,10 +167,9 @@ fn attributes(tag: &[u8]) -> HashMap<Vec<u8>, &[u8]> {
         position = skip(tag, start, is_name);
         let name = tag[start..position].to_ascii_lowercase();
         let value = after_equals(tag, position, is_space).and_then(|at| quoted(tag, at));
-        if let Some((value, end)) = value {
-            position = end;
-            found.entry(name).or_insert(value);
-        }
+        let (value, end) = value.unwrap_or((&[], position));
+        position = end;
+        found.entry(name).or_insert(value);
     }
 }
 

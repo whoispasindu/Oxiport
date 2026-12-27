@@ -54,7 +54,7 @@ def run(*arguments: str, data: bytes = b"") -> bytes:
 
 def test_version():
     code = "import oxiport_chardet; print(oxiport_chardet.__oxiport_version__, oxiport_chardet.__version__)"
-    assert run("-c", code).decode().split() == [version("oxiport-chardet"), "7.7.0"]
+    assert run("-c", code).decode().split() == [version("oxiport-chardet"), "7.8.0"]
 
 
 @pytest.mark.parametrize("order", ["main other main", "other main other"])

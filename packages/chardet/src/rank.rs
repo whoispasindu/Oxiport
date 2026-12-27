@@ -1,9 +1,9 @@
 //! Ranks encodings by how much a text is like their models.
 
-use crate::corrections::{forced, scoring_floor};
+use crate::corrections::{DEAD_HEAT, forced, scoring_floor};
 use crate::found::Found;
 use crate::profile::Profile;
-use crate::score::Scores;
+use crate::score::{Coverage, Scores};
 use crate::tables::{Encodings, Id, MODEL_LANGUAGES, MODELS, maxima};
 
 /// With fewer different pairs of bytes than this, the original scores all models.
@@ -18,18 +18,52 @@ pub fn rank(data: &[u8], encodings: &[Id], is_full: bool) -> Vec<Found> {
     if profile.norm == 0.0 {
         return Vec::new();
     }
-    let scores = Scores::of(&profile);
-    let mut found: Vec<Found> = if is_full || profile.pairs.len() < MIN_PAIRS {
-        let all = encodings.iter().map(|&id| (id, scores.best(id)));
-        all.filter_map(|(id, best)| answer(id, best)).collect()
+    let mut contest = Contest::new(&profile);
+    if is_full || profile.pairs.len() < MIN_PAIRS {
+        encodings.iter().for_each(|id| contest.enter(*id));
     } else {
-        let best = Contest::run(&profile, &scores, encodings).best;
-        let all = encodings.iter().map(|&id| (id, best[id.index()]));
-        all.filter_map(|(id, best)| answer(id, (best?.score, Some(best?.language))))
-            .collect()
+        contest.run(&profile, encodings);
+    }
+    let known = encodings.iter().filter_map(|&id| {
+        let best = contest.best[id.index()].filter(|best| best.score > 0.0)?;
+        Some((id, best))
+    });
+    let mut best: Vec<(Id, Best)> = known.collect();
+    keep_dead_heats(&mut best);
+    let answer = |(id, best): (Id, Best)| Found {
+        language: Some(best.language),
+        ..Found::new(id, best.score)
     };
+    let mut found: Vec<Found> = best.into_iter().map(answer).collect();
     sort(&mut found);
     found
+}
+
+/// Raises the scores of encodings that are as much like the text as the best one, and only know less of it.
+fn keep_dead_heats(best: &mut [(Id, Best)]) {
+    let (mut top, mut first, mut second) = (0, 0.0, 0.0);
+    for (index, (_, it)) in best.iter().enumerate() {
+        if it.score > first {
+            second = first;
+            first = it.score;
+            top = index;
+        } else if it.score > second {
+            second = it.score;
+        }
+    }
+    let Some(&(_, leader)) = best.get(top) else {
+        return;
+    };
+    let floor = scoring_floor(first, second);
+    let near = leader.cosine - DEAD_HEAT..=leader.cosine + DEAD_HEAT;
+    let is_near = |it: &Best| it.score >= floor && near.contains(&it.cosine);
+    let cosines = best.iter().filter(|(_, it)| is_near(it));
+    let lead = cosines.fold(leader.cosine, |lead, (_, it)| lead.max(it.cosine));
+    for (index, (_, it)) in best.iter_mut().enumerate() {
+        if index != top && is_near(it) {
+            it.score = it.score.max(first - (lead - it.cosine));
+        }
+    }
 }
 
 /// Sorts answers by their confidence, highest first. Equal ones keep their order.
@@ -37,77 +71,92 @@ pub fn sort(found: &mut [Found]) {
     found.sort_by(|left, right| right.confidence.total_cmp(&left.confidence));
 }
 
-fn answer(encoding: Id, (score, language): (f64, Option<u8>)) -> Option<Found> {
-    (score > 0.0).then(|| Found {
-        language,
-        ..Found::new(encoding, score)
-    })
-}
-
+/// The best model of an encoding.
 #[derive(Clone, Copy)]
 struct Best {
+    /// How much the text is like the model, and how much of it the model knows.
     score: f64,
+    /// How much the text is like the model.
+    cosine: f64,
     language: u8,
     model: usize,
 }
 
 /// The models that the original scores, in its order, and the best ones so far.
-struct Contest<'a> {
-    scores: &'a Scores,
+struct Contest {
+    scores: Scores,
+    coverage: Coverage,
     best: [Option<Best>; ENCODINGS],
     leader: Option<Id>,
     first: f64,
     second: f64,
 }
 
-impl<'a> Contest<'a> {
-    fn run(profile: &Profile, scores: &'a Scores, encodings: &[Id]) -> Self {
-        let mut contest = Self {
-            scores,
+impl Contest {
+    fn new(profile: &Profile) -> Self {
+        Self {
+            scores: Scores::of(profile),
+            coverage: Coverage::of(profile),
             best: [None; ENCODINGS],
             leader: None,
             first: 0.0,
             second: 0.0,
-        };
+        }
+    }
+
+    /// Scores the models that can get near the top.
+    fn run(&mut self, profile: &Profile, encodings: &[Id]) {
         for &encoding in encodings.iter().filter(|id| id.info().cjk) {
-            contest.enter(encoding);
+            self.enter(encoding);
         }
         for (bound, encoding, model) in bounds(profile, encodings) {
-            if bound < scoring_floor(contest.first, contest.second) {
+            let floor = scoring_floor(self.first, self.second);
+            if bound < floor {
                 break;
             }
-            contest.record(encoding, model);
+            let bar = floor.max(self.score(encoding));
+            if bound >= bar && self.scores.get(model) >= bar {
+                self.record(encoding, model);
+            }
         }
-        let floor = scoring_floor(contest.first, contest.second);
+        let floor = scoring_floor(self.first, self.second);
         let mut near = Encodings::default();
         for &encoding in encodings {
-            if contest.best[encoding.index()].is_some_and(|best| best.score >= floor) {
+            if self.best[encoding.index()].is_some_and(|best| best.score >= floor) {
                 near.add(encoding);
             }
         }
         let wanted = forced(near);
         for &encoding in encodings.iter().filter(|&&id| wanted.has(id)) {
-            contest.enter(encoding);
+            self.enter(encoding);
         }
-        contest
     }
 
+    fn score(&self, encoding: Id) -> f64 {
+        self.best[encoding.index()].map_or(0.0, |best| best.score)
+    }
+
+    /// Scores the models of an encoding that can be better than its best one so far.
     fn enter(&mut self, encoding: Id) {
         for model in encoding.models() {
-            self.record(encoding, model);
+            let cosine = self.scores.get(model);
+            if cosine > 0.0 && cosine >= self.score(encoding) {
+                self.record(encoding, model);
+            }
         }
     }
 
     fn record(&mut self, encoding: Id, model: usize) {
-        let score = self.scores.get(model);
+        let cosine = self.scores.get(model);
+        let score = cosine * self.coverage.factor(model);
         let place = &mut self.best[encoding.index()];
         if place.is_some_and(|it| score < it.score || (score == it.score && model >= it.model)) {
             return;
         }
-        let language = MODEL_LANGUAGES[model];
         *place = Some(Best {
             score,
-            language,
+            cosine,
+            language: MODEL_LANGUAGES[model],
             model,
         });
         if self.leader == Some(encoding) {

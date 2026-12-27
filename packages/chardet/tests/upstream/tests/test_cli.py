@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -9,7 +10,7 @@ from pathlib import Path
 import pytest
 
 import chardet
-from chardet.cli import main
+from chardet.cli import _print_result, main
 
 
 def test_cli_detects_file(tmp_path: Path):
@@ -36,17 +37,62 @@ def test_cli_detects_utf8_file(tmp_path: Path):
     assert "utf-8" in result.stdout.lower()
 
 
-def test_cli_stdin():
+@pytest.mark.parametrize(
+    ("encoding", "expected_label"),
+    [
+        ("cp1252", r"café-€-\u65e5\u672c\u8a9e.txt"),
+        ("utf-8", "café-€-日本語.txt"),
+    ],
+)
+def test_cli_filenames_with_limited_output_encoding(
+    tmp_path: Path, encoding: str, expected_label: str
+):
+    first = "café-€-日本語.txt"
+    second = "second.txt"
+    (tmp_path / first).write_bytes(b"Hello world")
+    (tmp_path / second).write_bytes(b"Next file")
     result = subprocess.run(
-        [sys.executable, "-m", "chardet.cli"],
+        [sys.executable, "-m", "chardet.cli", first, second],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONIOENCODING": f"{encoding}:strict"},
+        capture_output=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stderr == b""
+    labels = [
+        line.split(": ", 1)[0] for line in result.stdout.decode(encoding).splitlines()
+    ]
+    assert labels == [expected_label, second]
+
+
+def test_cli_prints_surrogateescaped_filename(monkeypatch: pytest.MonkeyPatch):
+    result = chardet.detect(b"Hello world")
+    with (
+        io.TextIOWrapper(io.BytesIO(), encoding="utf-8", errors="strict") as output,
+        monkeypatch.context() as patch,
+    ):
+        patch.setattr(sys, "stdout", output)
+        _print_result(
+            result, "file-\udcbf.txt", minimal=False, language=False, mime_type=False
+        )
+        output.flush()
+        assert output.buffer.getvalue().startswith(rb"file-\udcbf.txt: ")
+
+
+@pytest.mark.parametrize("arguments", [[], ["-"]])
+def test_cli_stdin(arguments: list[str]):
+    result = subprocess.run(
+        [sys.executable, "-m", "chardet.cli", *arguments],
         input=b"Hello world",
         capture_output=True,
     )
     assert result.returncode == 0
     assert "ascii" in result.stdout.decode().lower()
+    assert result.stdout.decode().startswith("stdin: ")
 
 
-@pytest.mark.parametrize("source", ["file", "stdin"])
+@pytest.mark.parametrize("source", ["file", "stdin", "explicit-stdin"])
 @pytest.mark.parametrize(
     "data",
     [
@@ -77,6 +123,8 @@ def test_cli_preserves_input_truncation(
         argv.append(str(path))
     else:
         monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(data)))
+        if source == "explicit-stdin":
+            argv.append("-")
 
     main(argv)
     captured = capsys.readouterr()
@@ -123,6 +171,57 @@ def test_cli_multiple_files(tmp_path: Path):
     assert result.returncode == 0
     lines = result.stdout.strip().split("\n")
     assert len(lines) == 2
+
+
+def test_cli_stdin_mixed_with_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    path = tmp_path / "test.txt"
+    path.write_bytes(b"Hello world")
+    stdin = io.TextIOWrapper(io.BytesIO("Hello é".encode()))
+    monkeypatch.setattr(sys, "stdin", stdin)
+    main(["--minimal", "--mime-type", str(path), "-", str(path)])
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    assert captured.out.splitlines() == [
+        "ascii text/plain",
+        "utf-8 text/plain",
+        "ascii text/plain",
+    ]
+    assert not stdin.closed
+
+
+def test_cli_closed_stdin(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    """``chardetect <&-`` starts Python with ``sys.stdin`` set to ``None``."""
+    monkeypatch.setattr(sys, "stdin", None)
+    with pytest.raises(SystemExit, match="1"):
+        main([])
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "chardetect: stdin:" in captured.err
+
+
+def test_cli_closed_stdin_continues_with_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    path = tmp_path / "good.txt"
+    path.write_bytes(b"Hello")
+    monkeypatch.setattr(sys, "stdin", None)
+    main(["--minimal", "-", str(path)])
+    captured = capsys.readouterr()
+    assert captured.out.strip() == "ascii"
+    assert "chardetect: stdin:" in captured.err
+
+
+def test_cli_literal_dash_filename(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    (tmp_path / "-").write_bytes(b"Hello world")
+    monkeypatch.chdir(tmp_path)
+    main(["--minimal", "./-"])
+    assert capsys.readouterr().out.strip() == "ascii"
 
 
 def test_cli_nonexistent_file(capsys: pytest.CaptureFixture[str]) -> None:
@@ -187,8 +286,11 @@ def test_cli_detection_failure_on_file(
     assert "boom" in captured.err
 
 
+@pytest.mark.parametrize("arguments", [[], ["-"]])
 def test_cli_detection_failure_on_stdin(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    arguments: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ):
     """Detection exception on stdin should print error and exit 1."""
     fake_stdin = io.TextIOWrapper(io.BytesIO(b"Hello"))
@@ -199,7 +301,7 @@ def test_cli_detection_failure_on_stdin(
         lambda *_a, **_kw: (_ for _ in ()).throw(RuntimeError("boom")),
     )
     with pytest.raises(SystemExit, match="1"):
-        main([])
+        main(arguments)
     captured = capsys.readouterr()
     assert "detection failed" in captured.err
     assert "stdin" in captured.err
@@ -499,3 +601,45 @@ def test_cli_invalid_include_encoding(
         main(["-i", "not-a-real-encoding", str(f)])
     captured = capsys.readouterr()
     assert "detection failed" in captured.err
+
+
+_TURKISH = (
+    "İstanbul, Türkiye'nin en kalabalık şehri ve ülkenin ekonomik, tarihî "
+    "ve kültürel merkezidir. Şehir, Boğaziçi'nin iki yakasına yayılmıştır "
+    "ve yüzyıllar boyunca birçok imparatorluğa başkentlik yapmıştır.\n"
+).encode("iso8859-9")
+_JAPANESE = "日本語のテキストです。文字コードを判定します。\n".encode("euc_jp")
+
+
+def test_cli_prefer_superset(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+    """--prefer-superset reports the Windows superset of a detected subset."""
+    f = tmp_path / "turkish.txt"
+    f.write_bytes(_TURKISH)
+    main(["--minimal", str(f)])
+    main(["--minimal", "--prefer-superset", str(f)])
+    default, superset = capsys.readouterr().out.split()
+    assert default == chardet.detect(_TURKISH)["encoding"] == "ISO-8859-9"
+    assert superset == chardet.detect(_TURKISH, prefer_superset=True)["encoding"]
+    assert superset == "Windows-1254"
+
+
+def test_cli_no_compat_names(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+    """--no-compat-names reports the raw Python codec name."""
+    f = tmp_path / "japanese.txt"
+    f.write_bytes(_JAPANESE)
+    main(["--minimal", str(f)])
+    main(["--minimal", "--no-compat-names", str(f)])
+    default, raw = capsys.readouterr().out.split()
+    assert default == "EUC-JP"
+    assert raw == chardet.detect(_JAPANESE, compat_names=False)["encoding"]
+    assert raw == "euc_jis_2004"
+
+
+def test_cli_superset_and_raw_names_on_stdin(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    """Both flags combine, and apply to stdin as well as files."""
+    monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(_TURKISH)))
+    main(["--prefer-superset", "--no-compat-names"])
+    out = capsys.readouterr().out
+    assert out.startswith("stdin: cp1254 with confidence ")

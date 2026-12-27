@@ -6,6 +6,7 @@
 *.ics -text
 packages/icalendar/tests/upstream/fuzzed/** -text
 packages/idna/tests/upstream/** -text
+packages/jsonpatch/tests/upstream/** -text
 packages/jsonschema/tests/upstream/** -text
 packages/langchain-text-splitters/tests/upstream/** -text
 packages/linkify-it-py/tests/upstream/** -text

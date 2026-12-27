@@ -42,7 +42,7 @@ def test_stages(data: bytes, expected: tuple[str | None, str | None]):
     assert found(data) == expected
 
 
-@pytest.mark.parametrize("tail", [b"\xed\xa0", b"\xed\xbf", b"\xe2\x82", b"\xf0\x9f\x98"], ids=bytes.hex)
+@pytest.mark.parametrize("tail", [b"\xed\x9f", b"\xe2\x82", b"\xf0\x9f\x98"], ids=bytes.hex)
 @pytest.mark.parametrize(
     ("start", "expected"),
     [
@@ -55,7 +55,67 @@ def test_stages(data: bytes, expected: tuple[str | None, str | None]):
 def test_unfinished_utf8(start: bytes, tail: bytes, expected: tuple[str | None, str | None]):
     assert found(start + tail) == expected
     assert found(start + tail + b"\x80\x80\x80", max_bytes=len(start + tail)) == expected
-    assert found(start + b"\xed\xa0\x80") != expected
+    for surrogate in (b"\xed\xa0", b"\xed\xbf", b"\xed\xa0\x80"):
+        assert found(start + surrogate) != expected
+
+
+def archive(name: bytes) -> bytes:
+    header = bytearray(512)
+    header[: len(name)] = name
+    header[148:156] = b" " * 8
+    header[257:263] = b"ustar\0"
+    header[148:156] = b"%06o\0 " % sum(header)
+    return bytes(header)
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (b'@charset "koi8-r";' + RUSSIAN, ("KOI8-R", "text/css")),
+        (b"<meta <!-- a > b --> charset=koi8-r>" + RUSSIAN, ("KOI8-R", "text/html")),
+        (b"<img alt='<meta charset=koi8-r>'>" + RUSSIAN, ("Windows-1251", "text/plain")),
+        (b"<meta charset=utf-7><meta charset=koi8-r>" + RUSSIAN, ("KOI8-R", "text/html")),
+        (b"<meta charset=euc-kr>" + "똠방각하".encode("cp949"), ("CP949", "text/html")),
+        (b"<meta charset=iso-2022-jp>\x1b$BF|K\\\x1b(B", ("ISO-2022-JP", "text/plain")),
+        (b"<meta charset=big5>\x1b$BF|K\\\x1b(B", ("Big5", "text/html")),
+        ("text: 日本 и 中文".encode("utf-7"), ("utf-7", "text/plain")),
+        (b"Write to user+API@example.com", ("ascii", "text/plain")),
+        (b"tilde ~~{<:Ky2;S{#~}", ("ascii", "text/plain")),
+        (b"a\0b/c.txt\0" + "é.txt\0日本.txt".encode(), ("utf-8", "text/plain")),
+        (b"MZ is how this note begins.", ("ascii", "text/plain")),
+        (b"BM is how this note begins.", ("ascii", "text/plain")),
+        (b"BM" + bytes(12) + b"\x28\0\0\0" + bytes(9), (None, "image/bmp")),
+        (b"PK\x05\x06" + bytes(18), (None, "application/zip")),
+        (archive(b"ID3.txt"), (None, "application/x-tar")),
+    ],
+    ids=[
+        "css",
+        "comment",
+        "quoted",
+        "ignored",
+        "larger",
+        "same-family",
+        "other-family",
+        "utf-7",
+        "address",
+        "tildes",
+        "names",
+        "mz",
+        "bm",
+        "bitmap",
+        "empty-zip",
+        "tar",
+    ],
+)
+def test_rules_of_7_8(data: bytes, expected: tuple[str | None, str | None]):
+    assert found(data) == expected
+
+
+def test_no_fallback_encoding():
+    nothing = {"encoding": None, "confidence": 0.0, "language": None, "mime_type": "application/octet-stream"}
+    options = {"no_match_encoding": None, "empty_input_encoding": None}
+    assert chardet.detect(b"", **options) == nothing
+    assert chardet.detect(b"\xe9", include_encodings=["ascii"], **options) == nothing
 
 
 @pytest.mark.parametrize(
@@ -114,7 +174,7 @@ def test_rust_does_ordinary_work(monkeypatch: pytest.MonkeyPatch):
     def fail(*args: Any, **kwargs: Any) -> None:
         raise AssertionError("the original code ran")
 
-    monkeypatch.setitem(chardet.detect.__globals__, "run_pipeline", fail)
+    monkeypatch.setitem(vars(orchestrator), "_run_pipeline_core", fail)
     for data in (b"", b"plain", RUSSIAN, RUSSIAN * 6000, "Größe".encode("utf-16"), "日本語".encode("euc_jp")):
         chardet.detect(data)
         chardet.detect_all(data, encoding_era=EncodingEra.ALL, include_encodings=["utf-8", "cp1252", "euc_jis_2004"])

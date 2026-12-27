@@ -40,6 +40,7 @@ from __future__ import annotations
 import pytest
 
 import chardet
+from chardet.output_names import PREFERRED_SUPERSET
 from chardet.registry import REGISTRY, lookup_encoding
 
 # Source: https://encoding.spec.whatwg.org/encodings.json
@@ -385,6 +386,25 @@ def test_whatwg_equivalence_map_references_real_canonicals() -> None:
     )
 
 
+@pytest.mark.parametrize(("subset", "superset"), sorted(PREFERRED_SUPERSET.items()))
+def test_preferred_superset_pairs_are_whatwg_merges(subset: str, superset: str) -> None:
+    """``prefer_superset`` renames only what the Encoding Standard also merges.
+
+    WHATWG decodes ``iso-8859-1`` as windows-1252, ``iso-8859-9`` as
+    windows-1254 and ``tis-620`` as windows-874, and keeps ISO-8859-2, -5,
+    -6, -7, -8 and -13 as encodings of their own.  The option follows the
+    same split.
+    """
+    canonical = lookup_encoding(subset)
+    assert canonical is not None
+    merged = [
+        name
+        for name, members in _WHATWG_TO_CHARDET.items()
+        if canonical in members and superset in members
+    ]
+    assert merged, f"WHATWG does not merge {subset} with {superset}"
+
+
 def _html_with_meta_charset(label: str) -> bytes:
     """Return an HTML fragment with a ``<meta charset>`` declaration.
 
@@ -431,7 +451,7 @@ def test_markup_honours_whatwg_label(whatwg_name: str, label: str) -> None:
         #   (a) lookup_encoding returns None -> label missing from registry
         #   (b) lookup_encoding returns a canonical not in the expected set
         #       -> existing alias points at the wrong chardet canonical
-        #   (c) lookup_encoding is correct but markup _validate_bytes
+        #   (c) lookup_encoding is correct but the markup decode
         #       rejected it -> sample bytes don't decode under the label
         intermediate = lookup_encoding(label)
         pytest.fail(
@@ -443,6 +463,6 @@ def test_markup_honours_whatwg_label(whatwg_name: str, label: str) -> None:
             f"  (b) if intermediate is a wrong canonical: fix the existing "
             f"alias routing\n"
             f"  (c) if intermediate is correct but detect differs: the "
-            f"markup stage's _validate_bytes rejected the sample under that "
+            f"markup stage's decode check rejected the sample under that "
             f"encoding and fell through to statistical detection"
         )

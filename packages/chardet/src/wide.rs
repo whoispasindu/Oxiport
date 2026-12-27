@@ -2,9 +2,10 @@
 
 use pyo3::PyResult;
 
-use crate::bytes::Counts;
+use crate::bytes::{Counts, is_plain};
 use crate::found::{CERTAIN, Found};
 use crate::host::Host;
+use crate::plain;
 use crate::tables::Id;
 
 static CATEGORIES: &[u8] = include_bytes!("tables/categories.bin");
@@ -100,13 +101,15 @@ impl Wide {
         text.ok().map(String::into_bytes)
     }
 
-    /// Returns the first characters if everything can be decoded.
+    /// Returns the first characters if everything can be decoded, except for an unfinished one at the end.
     fn text(self, data: &[u8]) -> Option<Vec<char>> {
         let mut text = Vec::with_capacity(LOOKED_AT);
         for character in self.read(data) {
-            let character = character.ok()?;
-            if text.len() < LOOKED_AT {
-                text.push(character);
+            match character {
+                Ok(character) if text.len() < LOOKED_AT => text.push(character),
+                Ok(_) => {}
+                Err(left) if self.is_unfinished(&data[data.len() - left..]) => break,
+                Err(_) => return None,
             }
         }
         Some(text)
@@ -121,6 +124,7 @@ enum Group {
     Space,
     Separator,
     Control,
+    Format,
 }
 
 /// Returns the group of a character. Python tells it for characters that some versions of Python do not know.
@@ -145,9 +149,11 @@ fn group(host: &Host, character: char) -> PyResult<Group> {
         3 => Group::Space,
         4 => Group::Separator,
         5 => Group::Control,
+        7 => Group::Format,
         _ => match host.category(character)?.as_bytes() {
             [b'L', ..] => Group::Letter,
             [b'M', ..] => Group::Mark,
+            b"Cf" => Group::Format,
             [b'C', ..] => Group::Control,
             b"Zs" => Group::Space,
             [b'Z', ..] => Group::Separator,
@@ -179,7 +185,7 @@ fn qualities(host: &Host, text: &[char]) -> PyResult<(f64, f64)> {
             }
             Group::Mark => marks += 1,
             _ if group == Group::Space || is_space => spaces += 1,
-            Group::Control => controls += 1,
+            Group::Control | Group::Format => controls += 1,
             _ => {}
         }
     }
@@ -238,10 +244,25 @@ fn utf32(host: &Host, sample: &[u8]) -> PyResult<Option<Wide>> {
     Ok(None)
 }
 
-/// Whether zeros separate parts of ASCII text.
+/// Whether zeros separate parts of ASCII or UTF-8 text.
 fn is_separated(data: &[u8], share: f64) -> bool {
-    let is_text = |byte: &u8| matches!(byte, 0 | b'\t' | b'\n' | b'\r' | b' '..=b'~');
-    share < MAX_SEPARATORS && data.iter().all(is_text)
+    let is_ascii = data.iter().all(|byte| *byte == 0 || is_plain(byte));
+    share < MAX_SEPARATORS && (is_ascii || plain::utf8(data).1.is_some())
+}
+
+/// Whether a text has spaces or punctuation that text with the wrong order of bytes rarely has.
+fn has_marker(text: &[char]) -> bool {
+    text.iter()
+        .any(|it| " \t\n\r!\"'(),-./:;<=>?".contains(*it))
+}
+
+/// Whether more than a tenth of a text are control characters or have no meaning.
+fn has_many_controls(host: &Host, text: &[char]) -> PyResult<bool> {
+    let mut controls = 0;
+    for &character in text.iter().filter(|it| !is_line_space(**it)) {
+        controls += usize::from(group(host, character)? == Group::Control);
+    }
+    Ok(controls as f64 > 0.1 * text.len() as f64)
 }
 
 fn utf16(host: &Host, data: &[u8]) -> PyResult<Option<Wide>> {
@@ -257,19 +278,30 @@ fn utf16(host: &Host, data: &[u8]) -> PyResult<Option<Wide>> {
     if sides[1].1 > sides[0].1 {
         sides.reverse();
     }
-    let mut best: Option<(Wide, bool)> = None;
-    let (mut quality, mut viable, mut is_decoded) = (-2.0, 0, false);
+    let mut is_decoded = false;
+    let mut readings = Vec::with_capacity(2);
     for (wide, _, is_likely) in sides {
         let Some(text) = wide.text(data) else {
             continue;
         };
         is_decoded |= is_likely;
-        let (printable, value) = qualities(host, &text)?;
-        if printable <= MIN_PRINTABLE {
-            continue;
+        let (printable, quality) = qualities(host, &text)?;
+        if printable > MIN_PRINTABLE {
+            readings.push((wide, is_likely, quality, text));
         }
-        viable += 1;
-        if value > quality + if viable > 1 { TIE } else { 0.0 } {
+    }
+    let mut marked = readings.iter().filter(|reading| has_marker(&reading.3));
+    if let (Some(only), None) = (marked.next(), marked.next())
+        && !has_many_controls(host, &only.3)?
+    {
+        let wide = only.0;
+        readings.retain(|reading| reading.0 == wide);
+    }
+    let viable = readings.len();
+    let mut best: Option<(Wide, bool)> = None;
+    let mut quality = -2.0;
+    for (index, (wide, is_likely, value, _)) in readings.into_iter().enumerate() {
+        if value > quality + if index > 0 { TIE } else { 0.0 } {
             quality = value;
             best = Some((wide, is_likely));
         }

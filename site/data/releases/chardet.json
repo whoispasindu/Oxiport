@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.1.1",
+    "original": "7.8.0",
+    "changes": [
+      "Reads the encoding that a style sheet declares with @charset, and reads declarations in HTML and XML more like browsers do.",
+      "no_match_encoding and empty_input_encoding take None, for programs that want no guess.",
+      "Better answers for UTF-7, UTF-16 without a mark, lists of file names separated by zeros, and short texts with a few accented letters.",
+      "The command has the new options --prefer-superset and --no-compat-names."
+    ]
+  },
+  {
     "version": "0.1.0",
     "original": "7.7.0",
     "date": "2026-12-23"

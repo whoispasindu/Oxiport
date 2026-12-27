@@ -8,7 +8,9 @@ import pytest
 import chardet
 from chardet._utils import decodes_without_error
 from chardet.pipeline import DETERMINISTIC_CONFIDENCE, DetectionResult
+from chardet.pipeline import utf1632 as utf1632_mod
 from chardet.pipeline.utf1632 import (
+    _MIN_BYTES_UTF16,
     _SAMPLE_SIZE,
     _looks_like_text,
     _text_quality,
@@ -18,6 +20,99 @@ from chardet.pipeline.utf1632 import (
 # ---------------------------------------------------------------------------
 # UTF-16-LE detection
 # ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("length", [9, 10, 15, 16, 4095, 4096, 4097])
+def test_null_search_matches_pattern_checks(length: int) -> None:
+    samples = [b"a" * length, (bytes(range(1, 256)) * 17)[:length]]
+    for pos in (0, length // 2, length - 1):
+        samples.append(b"a" * pos + b"\x00" + b"a" * (length - pos - 1))
+    # Real UTF-16 has nulls, so the search must let it through to the checks.
+    text = "Hello, world. " * 400
+    samples += [text.encode("utf-16-le")[:length], text.encode("utf-16-be")[:length]]
+    results = [detect_utf1632_patterns(data) for data in samples]
+    # Without the null search, the stage is the two checks in order.
+    checked = []
+    for data in samples:
+        sample = data[:_SAMPLE_SIZE]
+        too_short = len(sample) < _MIN_BYTES_UTF16
+        checked.append(
+            None
+            if too_short
+            else (utf1632_mod._check_utf32(sample) or utf1632_mod._check_utf16(sample))
+        )
+    assert results == checked
+    found = [result.encoding if result else None for result in results]
+    assert found[:-2] == [None] * (len(samples) - 2)
+    utf16 = [None, None] if length < _MIN_BYTES_UTF16 else ["utf-16-le", "utf-16-be"]
+    assert found[-2:] == utf16
+
+
+def test_null_search_preserves_subclass_operations() -> None:
+    class NoContains(bytes):
+        def __contains__(self, item: object) -> bool:
+            msg = "membership must not be used for subclasses"
+            raise AssertionError(msg)
+
+        def __getitem__(self, key: int | slice) -> int | NoContains:
+            result = super().__getitem__(key)
+            return NoContains(result) if isinstance(result, bytes) else result
+
+    assert detect_utf1632_patterns(NoContains(b"a" * 4096)) is None
+
+
+@pytest.mark.parametrize(
+    "encoding", ["utf-16-le", "utf-16-be", "utf-32-le", "utf-32-be"]
+)
+@pytest.mark.parametrize("length", [15, 16, 4095, 4096, 4097, 4100, 8192])
+def test_native_null_counts_match_walkers(
+    monkeypatch: pytest.MonkeyPatch, encoding: str, length: int
+) -> None:
+    text = "Hello, 世界! \U0001f642\n" * 1024
+    data = text.encode(encoding)[:length]
+    checks = (utf1632_mod._check_utf16, utf1632_mod._check_utf32)
+    monkeypatch.setattr(utf1632_mod, "_BYTE_SEARCH", False)
+    expected = [check(data) for check in checks]
+    monkeypatch.setattr(utf1632_mod, "_BYTE_SEARCH", True)
+    assert [check(data) for check in checks] == expected
+
+
+@pytest.mark.parametrize("byte_search", [False, True])
+@pytest.mark.parametrize(
+    ("check", "data", "expected"),
+    [
+        # Nulls on one parity only, and the other byte order cannot decode
+        # (a lone high surrogate), so the parity counts pick the answer.
+        ("_check_utf16", b"\x00A\x4e\xd8" * 64, "utf-16-be"),
+        ("_check_utf16", b"A\x00\xd8\x4e" * 64, "utf-16-le"),
+        # Mostly non-BMP UTF-32: the second byte (BE) or third byte (LE) is
+        # rarely null, so the BMP share check rejects the data.
+        (
+            "_check_utf32",
+            ("\U0001f642\U0001f600\U0001f680 a" * 40).encode("utf-32-be"),
+            None,
+        ),
+        (
+            "_check_utf32",
+            ("\U0001f642\U0001f600\U0001f680 a" * 40).encode("utf-32-le"),
+            None,
+        ),
+        # CJK in UTF-32: only the first two (BE) or last two (LE) bytes are null.
+        ("_check_utf32", ("世界和平 " * 40).encode("utf-32-be"), "utf-32-be"),
+        ("_check_utf32", ("世界和平 " * 40).encode("utf-32-le"), "utf-32-le"),
+    ],
+)
+def test_null_counts_read_the_right_positions(
+    monkeypatch: pytest.MonkeyPatch,
+    check: str,
+    data: bytes,
+    expected: str | None,
+    *,
+    byte_search: bool,
+) -> None:
+    monkeypatch.setattr(utf1632_mod, "_BYTE_SEARCH", byte_search)
+    result = getattr(utf1632_mod, check)(data)
+    assert (result.encoding if result else None) == expected
 
 
 def test_utf16_le_ascii_text() -> None:
@@ -598,6 +693,53 @@ def test_null_separated_paths_not_utf16() -> None:
     assert result is None
 
 
+@pytest.mark.parametrize("repeats", [1, 4])
+@pytest.mark.parametrize(
+    "name", ["caf\u00e9.mp3", "\u6771\u4eac.txt", "\u043e\u0442\u0447\u0451\u0442.pdf"]
+)
+def test_null_separated_paths_with_a_utf8_name(name: str, repeats: int) -> None:
+    """One UTF-8 name in a ``find -print0`` list does not make it UTF-16.
+
+    A short list matters as much as a long one: two bytes of an accented
+    letter are over 2% of a list of four paths.
+    """
+    paths = (
+        b"/home/user/documents/report.txt\x00"
+        b"/home/user/downloads/image.png\x00"
+        b"/home/user/music/song.mp3\x00"
+    ) * repeats
+    data = paths + f"/home/user/{name}\x00".encode()
+    assert detect_utf1632_patterns(data) is None
+    assert chardet.detect(data)["encoding"] == "utf-8"
+
+
+def _table(rule: str, side: str) -> str:
+    """Return a small table ruled with *rule* and *side*."""
+    rows = [
+        "Setting   Description of the setting and its default value",
+        "timeout   Seconds to wait for a reply before giving up",
+        "retries   How many times a failed request is sent again",
+    ]
+    line = rule * 60 + "\n"
+    return line + line.join(f"{side} {row:<56} {side}\n" for row in rows) + line
+
+
+@pytest.mark.parametrize("encoding", ["utf-16-be", "utf-16-le"])
+@pytest.mark.parametrize(("rule", "side"), [("\u2500", "\u2502"), ("\u2501", "\u2503")])
+def test_utf16_ruled_table_is_not_null_separated(
+    rule: str, side: str, encoding: str
+) -> None:
+    """A table ruled with box-drawing characters stays UTF-16.
+
+    U+2500 is the bytes 25 00, so such a table has few enough nulls for the
+    null-separator guard to look at it, and hardly any non-ASCII bytes.
+    """
+    data = _table(rule, side).encode(encoding)
+    result = detect_utf1632_patterns(data)
+    assert result is not None
+    assert result.encoding == encoding
+
+
 def test_real_utf16_be_still_detected() -> None:
     """Real UTF-16-BE text must still be detected after the guard is added."""
     text = "The quick brown fox jumps over the lazy dog."
@@ -701,6 +843,101 @@ def test_utf16_le_pure_cjk_no_ascii_keeps_byte_order() -> None:
     assert result.confidence == DETERMINISTIC_CONFIDENCE
 
 
+# Text whose byte-swapped reading out-scores the right one on letter
+# density.  Swapped, ASCII punctuation and digits land on CJK ideographs
+# (``<`` is U+3C00, ``,`` is U+2C00) and count as letters, while the right
+# reading counts them as punctuation; Thai's vowel and tone marks push its
+# right reading over the combining-mark cap.  Khmer's zero-width word breaks
+# and Hebrew's direction marks are format characters, which are not evidence
+# of binary data.  All of them carry ASCII spaces, which only the right byte
+# order reads as spaces.
+_SWAP_PRONE_TEXTS = {
+    "greek": "Γειά σου κόσμε, τι κάνεις σήμερα;",
+    "markup": "<html>\n <head>\n  <title> ISO-8859-5 </title>\n </head>\n\n <body>",
+    "thai": "อีกหนึ่งการเดินทางของผมในทริปนี้ กับการไปเยือนหมู่บ้านเล็กๆ ",
+    "khmer": (
+        "ខ្ញុំ\u200bទៅ\u200bផ្សារ ថ្មី\u200bទិញ\u200bត្រី និង\u200bបន្លែ "
+        "ហើយ\u200bត្រឡប់\u200bមក\u200bផ្ទះ វិញ"
+    ),
+    "hebrew": "\u200fMac \u200fזה",
+}
+
+
+@pytest.mark.parametrize("encoding", ["utf-16-le", "utf-16-be"])
+@pytest.mark.parametrize("name", list(_SWAP_PRONE_TEXTS))
+def test_utf16_text_with_spaces_keeps_byte_order(encoding: str, name: str) -> None:
+    """Text with ASCII whitespace is never reported byte-swapped.
+
+    A swapped space reads as U+2000 EN QUAD and a swapped line feed as the
+    unassigned U+0A00, so the reading with ASCII whitespace is the right
+    one.  These texts used to come back in the opposite byte order, as
+    Chinese and Korean mojibake, at deterministic confidence.
+    """
+    data = _SWAP_PRONE_TEXTS[name].encode(encoding)
+    result = detect_utf1632_patterns(data)
+    assert result is not None
+    assert result.encoding == encoding
+    assert result.confidence == DETERMINISTIC_CONFIDENCE
+    assert chardet.detect(data)["encoding"] == encoding
+
+
+@pytest.mark.parametrize("encoding", ["utf-16-le", "utf-16-be"])
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"a":1,"b":[1,2,3],"c":{"d":"e"}}',
+        "Καλημέρα,Γειάσου,Ευχαριστώ.",
+        "=" * 60,
+    ],
+    ids=["json", "greek", "ruled line"],
+)
+def test_utf16_punctuation_without_spaces_keeps_byte_order(
+    encoding: str, text: str
+) -> None:
+    """ASCII punctuation settles the byte order of text with no whitespace."""
+    result = detect_utf1632_patterns(text.encode(encoding))
+    assert result is not None
+    assert result.encoding == encoding
+
+
+@pytest.mark.parametrize("encoding", ["utf-16-le", "utf-16-be"])
+def test_utf16_cjk_that_swaps_to_ascii_keeps_byte_order(encoding: str) -> None:
+    """U+7D00 and U+3000 swap to ``}`` and ``0``, which settle nothing."""
+    text = "二十一世紀の日本\u3000新しい世紀の始まり\u3000一九九九年"
+    result = detect_utf1632_patterns(text.encode(encoding))
+    assert result is not None
+    assert result.encoding == encoding
+
+
+def test_utf16_whitespace_does_not_rescue_binary() -> None:
+    """A little-endian 16-bit integer array stays binary.
+
+    Its LE reading holds a tab, but it is mostly control characters; the
+    whitespace rule must not let it skip the text-quality floor.
+    """
+    data = (
+        b"\x06\x00T\x00\xe4\x00_7I\x00]\x00\x07\x00\x03\x00\x06\x00@\x00"
+        b"\xe3\x00\x02K\x02\x00A\x00<\x00\xcb\x00@\x008?\x0e!?\x00X\x13O\x00"
+        b"\t\x00\x00\x00\x08\x00/\x1f\x9a\x00"
+    )
+    assert detect_utf1632_patterns(data) is None
+    assert chardet.detect(data)["encoding"] is None
+
+
+def test_utf16_en_quad_does_not_flip_cjk_byte_order() -> None:
+    """CJK text holding U+2000 EN QUAD keeps its byte order.
+
+    Swapped, U+2000 reads as an ASCII space, so here only the wrong reading
+    has ASCII whitespace; it is mostly unassigned characters and must not
+    win.
+    """
+    text = "中文測試文字，這是一段沒有空白的文字\u2000然後繼續寫下去。"
+    data = text.encode("utf-16-le")
+    result = detect_utf1632_patterns(data)
+    assert result is not None
+    assert result.encoding == "utf-16-le"
+
+
 # ---------------------------------------------------------------------------
 # Whole-window validity: the pattern stage samples only _SAMPLE_SIZE bytes
 # ---------------------------------------------------------------------------
@@ -735,3 +972,25 @@ def test_detect_utf16_decodable_window_still_detected() -> None:
     data = ("UTF-16 sample text. " * 400).encode("utf-16-le")
     assert len(data) > _SAMPLE_SIZE
     assert chardet.detect(data)["encoding"] == "utf-16-le"
+
+
+@pytest.mark.parametrize("encoding", ["utf-16-le", "utf-16-be"])
+@pytest.mark.parametrize("emoji", ["\U0001f600", "\U0001f44d"])
+def test_utf16_surrogate_pair_cut_by_the_sample(encoding: str, emoji: str) -> None:
+    """A surrogate pair cut at the end of the sample keeps the byte order.
+
+    The stage decodes only the first _SAMPLE_SIZE bytes, and a caller's own
+    prefix can end anywhere too.  When the cut fell inside a surrogate pair,
+    the true byte order failed a strict decode, so U+1F600 text came back
+    byte-swapped as Chinese and U+1F44D text came back as binary.
+    """
+    # Ten characters of padding put a high surrogate at the end of the sample.
+    data = ("x" * 10 + f"Hello world {emoji} " * 400).encode(encoding)
+    with pytest.raises(UnicodeDecodeError):
+        data[:_SAMPLE_SIZE].decode(encoding)
+
+    result = detect_utf1632_patterns(data)
+    assert result is not None
+    assert result.encoding == encoding
+    assert chardet.detect(data)["encoding"] == encoding
+    assert chardet.detect(data[:_SAMPLE_SIZE])["encoding"] == encoding

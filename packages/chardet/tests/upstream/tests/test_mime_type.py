@@ -1,43 +1,58 @@
 from __future__ import annotations
 
+import io
+import zipfile
+
 import pytest
 from utils import get_data_dir
 
 import chardet
 from chardet.detector import UniversalDetector
+from chardet.pipeline.magic import detect_magic
 from chardet.pipeline.markup import detect_markup_charset
+from chardet.pipeline.utf1632 import detect_utf1632_patterns
+from chardet.registry import REGISTRY
+
+_ALL = frozenset(e.name for e in REGISTRY.values())
 
 
 def test_markup_xml_mime_type() -> None:
     data = b'<?xml version="1.0" encoding="iso-8859-1"?><root/>'
-    result = detect_markup_charset(data)
+    result = detect_markup_charset(data, _ALL)
     assert result is not None
     assert result.mime_type == "text/xml"
 
 
 def test_markup_html5_mime_type() -> None:
     data = b'<meta charset="utf-8"><html><body>Hello</body></html>'
-    result = detect_markup_charset(data)
+    result = detect_markup_charset(data, _ALL)
     assert result is not None
     assert result.mime_type == "text/html"
 
 
 def test_markup_html4_mime_type() -> None:
     data = b'<meta http-equiv="Content-Type" content="text/html; charset=utf-8">'
-    result = detect_markup_charset(data)
+    result = detect_markup_charset(data, _ALL)
     assert result is not None
     assert result.mime_type == "text/html"
 
 
 def test_markup_pep263_mime_type() -> None:
     data = b"# -*- coding: utf-8 -*-\nprint('hello')\n"
-    result = detect_markup_charset(data)
+    result = detect_markup_charset(data, _ALL)
     assert result is not None
     assert result.mime_type == "text/x-python"
 
 
+def test_markup_css_charset_mime_type() -> None:
+    data = b'@charset "utf-8";\nbody { color: red; }\n'
+    result = detect_markup_charset(data, _ALL)
+    assert result is not None
+    assert result.mime_type == "text/css"
+
+
 def test_markup_no_match_returns_none() -> None:
-    result = detect_markup_charset(b"Hello, world!")
+    result = detect_markup_charset(b"Hello, world!", _ALL)
     assert result is None
 
 
@@ -46,6 +61,61 @@ def test_detect_png_returns_mime_type() -> None:
     result = chardet.detect(data)
     assert result["encoding"] is None
     assert result["mime_type"] == "image/png"
+
+
+def _small_zip() -> bytes:
+    """Return a ZIP of one uncompressed file whose local header reads as UTF-16."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr(zipfile.ZipInfo("a.txt"), b"id,name\n" * 10)
+    return buffer.getvalue()
+
+
+#: Small valid files whose null bytes also pass for BOM-less UTF-16.
+_FILES_THAT_READ_AS_UTF16 = {
+    # A 1x1 black RGB PNG.
+    "image/png": bytes.fromhex(
+        "89504e470d0a1a0a0000000d4948445200000001000000010802000000907753"
+        "de0000000c49444154789c63606060000000040001f61738550000000049454e"
+        "44ae426082"
+    ),
+    # An 8x8 GIF with a four-color palette, encoding only its first pixel.
+    "image/gif": bytes.fromhex(
+        "47494638396108000800810000ffffffffffff9999999999992c000000000800"
+        "08000002024c01003b"
+    ),
+    "application/zip": _small_zip(),
+}
+
+
+@pytest.mark.parametrize("mime_type", list(_FILES_THAT_READ_AS_UTF16))
+def test_small_binary_file_is_not_utf16(mime_type: str) -> None:
+    """A file signature beats the UTF-16 null pattern.
+
+    These came back as Chinese or Korean UTF-16 text at 0.95.
+    """
+    data = _FILES_THAT_READ_AS_UTF16[mime_type]
+    assert detect_utf1632_patterns(data) is not None  # still the trap it was
+    result = chardet.detect(data)
+    assert result["encoding"] is None
+    assert result["mime_type"] == mime_type
+
+
+@pytest.mark.parametrize(
+    ("text", "encoding"),
+    [
+        ("＊ note: the shop is closed on Monday", "utf-16-be"),  # JPEG XL
+        ("Ādaži is a town near Riga", "utf-32-be"),  # ICO
+        ("Ādaži is a town near Riga", "utf-32-le"),  # TrueType
+        ("婍 is a rare character", "utf-16-le"),  # MZ
+        ("謟 is a rare character", "utf-16-le"),  # gzip
+    ],
+)
+def test_wide_text_that_starts_like_a_file_signature(text: str, encoding: str) -> None:
+    """A few signatures are also ordinary first characters, and the text wins."""
+    data = text.encode(encoding)
+    assert detect_magic(data.ljust(64, b"\x00")) is not None
+    assert chardet.detect(data)["encoding"] == encoding
 
 
 def test_detect_jpeg_returns_mime_type() -> None:
@@ -60,6 +130,29 @@ def test_detect_pdf_returns_mime_type() -> None:
     result = chardet.detect(data)
     assert result["encoding"] is None
     assert result["mime_type"] == "application/pdf"
+
+
+@pytest.mark.parametrize(
+    ("data", "expected_encoding"),
+    [
+        (b"BMW 320i, 2019, 45000 km\n", "ascii"),
+        ("BMW Group – Überblick\n".encode(), "utf-8"),
+    ],
+)
+def test_detect_text_starting_with_bm_is_not_bmp(
+    data: bytes, expected_encoding: str
+) -> None:
+    result = chardet.detect(data)
+    assert result["encoding"] == expected_encoding
+    assert result["mime_type"] == "text/plain"
+
+
+def test_detect_bmp_returns_mime_type() -> None:
+    # 14-byte file header, then a 40-byte BITMAPINFOHEADER
+    data = b"BM" + b"\x00" * 12 + b"\x28\x00\x00\x00" + b"\x00" * 100
+    result = chardet.detect(data)
+    assert result["encoding"] is None
+    assert result["mime_type"] == "image/bmp"
 
 
 def test_text_result_defaults_to_text_plain() -> None:

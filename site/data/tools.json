@@ -656,7 +656,7 @@
       "replaces": "chardet",
       "downloads": 162.2,
       "original": "https://github.com/chardet/chardet",
-      "originalVersion": "7.7.0",
+      "originalVersion": "7.8.0",
       "does": "Guess the text encoding of raw bytes",
       "status": "built",
       "package": "oxiport-chardet",
@@ -667,8 +667,8 @@
         "after": "import oxiport_chardet as chardet"
       },
       "example": ["chardet.detect(\"Съешь же ещё этих мягких французских булок, да выпей чаю.\".encode(\"koi8-r\"))"],
-      "output": "{'encoding': 'KOI8-R', 'confidence': 0.21167114437282675, 'language': 'ru', 'mime_type': 'text/plain'}",
-      "upstreamTests": { "passed": 12024, "total": 12024 },
+      "output": "{'encoding': 'KOI8-R', 'confidence': 0.2029620806122239, 'language': 'ru', 'mime_type': 'text/plain'}",
+      "upstreamTests": { "passed": 12864, "total": 12864 },
       "differences": [
         "The original's compiled files sometimes call long Thai texts Chinese, because their numbers overflow. The port gives the answer of the original's Python code.",
         "Programs that replace functions of the library get the original's results, using its Python code, which is slower.",
@@ -899,6 +899,33 @@
       ],
       "license": "Apache-2.0",
       "credit": "The API and the Python code come from langdetect by Michal Danilak, a port of Google's language-detection by Nakatani Shuyo."
+    },
+    {
+      "id": "jsonpatch",
+      "replaces": "jsonpatch",
+      "downloads": 138.3,
+      "original": "https://github.com/stefankoegl/python-json-patch",
+      "originalVersion": "1.49",
+      "does": "Make and apply JSON patches",
+      "status": "built",
+      "package": "oxiport-jsonpatch",
+      "published": false,
+      "pitch": "Compares two JSON documents and writes down what changed as a JSON Patch (RFC 6902), or applies such a patch. LangChain is one of the libraries built on it. The original walks through both documents in Python. The port follows the same steps in Rust and gives the same patch, operation for operation.",
+      "swap": {
+        "before": "import jsonpatch",
+        "after": "import oxiport_jsonpatch as jsonpatch"
+      },
+      "example": ["jsonpatch.make_patch({\"name\": \"Ann\", \"tags\": [\"a\"]}, {\"name\": \"Bob\", \"tags\": [\"a\", \"b\"]}).to_string()"],
+      "output": "'[{\"op\": \"replace\", \"path\": \"/name\", \"value\": \"Bob\"}, {\"op\": \"add\", \"path\": \"/tags/1\", \"value\": \"b\"}]'",
+      "upstreamTests": { "passed": 400, "total": 400 },
+      "differences": [
+        "Tuples, subclasses of dict and other values that are not plain JSON run at the original's speed, and so does atomic=True.",
+        "Programs from other packages import jsonpatch itself. The README shows how to use them with the port.",
+        "The commands are called oxiport-jsonpatch and oxiport-jsondiff.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API and the Python code come from python-json-patch by Stefan Kögl and its contributors."
     },
     {
       "id": "langchain-text-splitters",

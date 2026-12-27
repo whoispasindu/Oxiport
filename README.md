@@ -15,6 +15,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-json5](packages/json5) | [json5](https://github.com/dpranke/pyjson5) 0.17.3 | 79 of 79 pass | up to 3,486x |
 | [oxiport-jsbeautifier](packages/jsbeautifier) | [jsbeautifier](https://github.com/beautifier/js-beautify) 2.0.3 | 12 of 12 pass | up to 19x |
 | [oxiport-json-repair](packages/json-repair) | [json-repair](https://github.com/mangiucugna/json_repair) 0.64.11 | 640 of 640 pass | up to 51x |
+| [oxiport-jsonpatch](packages/jsonpatch) | [jsonpatch](https://github.com/stefankoegl/python-json-patch) 1.49 | 400 of 400 pass | up to 11x |
 | [oxiport-langdetect](packages/langdetect) | [langdetect](https://github.com/Mimino666/langdetect) 1.0.9 | 8 of 8 pass | up to 50x |
 | [oxiport-langchain-text-splitters](packages/langchain-text-splitters) | [langchain-text-splitters](https://github.com/langchain-ai/langchain/tree/master/libs/text-splitters) 1.2.0 | 159 of 159 pass | up to 15x |
 | [oxiport-linkify-it-py](packages/linkify-it-py) | [linkify-it-py](https://github.com/tsutsu3/linkify-it-py) 2.2.3 | 306 of 306 pass | up to 20x |
@@ -38,7 +39,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-xlsxwriter](packages/xlsxwriter) | [XlsxWriter](https://github.com/jmcnamara/XlsxWriter) 3.3.7 | 1,915 of 1,915 pass | up to 5.6x |
 | [oxiport-xmltodict](packages/xmltodict) | [xmltodict](https://github.com/martinblech/xmltodict) 1.1.1 | 329 of 329 pass | up to 27x |
 | [oxiport-ftfy](packages/ftfy) | [ftfy](https://github.com/rspeer/python-ftfy) 6.3.1 | 336 of 336 pass | up to 212x |
-| [oxiport-chardet](packages/chardet) | [chardet](https://github.com/chardet/chardet) 7.7.0 | 12,024 of 12,024 pass | up to 153x |
+| [oxiport-chardet](packages/chardet) | [chardet](https://github.com/chardet/chardet) 7.8.0 | 12,864 of 12,864 pass | up to 42x |
 | [oxiport-humanize](packages/humanize) | [humanize](https://github.com/python-humanize/humanize) 4.17.0 | 891 of 891 pass | up to 17x |
 | [oxiport-markdown](packages/markdown) | [Markdown](https://github.com/Python-Markdown/markdown) 3.11.5 | 1,355 of 1,355 pass | up to 19x |
 | [oxiport-snowballstemmer](packages/snowballstemmer) | [snowballstemmer](https://github.com/snowballstem/snowball) 3.2.1 | 38 of 38 word lists pass | up to 98x |

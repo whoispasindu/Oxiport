@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Callable
 from unittest.mock import patch
 
@@ -9,6 +10,7 @@ import pytest
 from utils import get_data_dir
 
 from chardet import detect
+from chardet.output_names import decodes_under_public_name
 from chardet.pipeline import DetectionResult, postprocess
 from chardet.pipeline.confusion import (
     CONFUSION_BAND,
@@ -16,12 +18,14 @@ from chardet.pipeline.confusion import (
     STRICT_TIER_MAX_CONF,
 )
 from chardet.pipeline.postprocess import (
+    _HP_ROMAN8_MARKS,
     _demote_niche_latin,
     _promote_koi8t,
     forced_encodings,
     postprocess_results,
     scoring_floor,
 )
+from chardet.registry import CJK_SUPERSETS
 
 #: See the note in tests/test_confusion.py: mypyc resolves a compiled
 #: module's calls to functions imported into it at compile time, so patching
@@ -128,6 +132,48 @@ def test_demote_niche_latin_does_not_second_guess_a_decided_win():
     data = b"St\xd6rung? s\xf6mething."
     demoted = _demote_niche_latin(data, results)
     assert demoted[0].encoding == "hp-roman8"
+
+
+def test_demote_niche_latin_keeps_hp_roman8_guillemets():
+    """Guillemets are evidence for hp-roman8 even with no letter bytes.
+
+    0xFB and 0xFD are outside hp-roman8's letter set.  Windows-1252 reads
+    them as ``û`` and ``ý`` glued to the outside of words, which its Breton
+    model has not seen, so hp-roman8 keeps the top slot whatever its lead.
+    """
+    data = "«Mamm, naon am eus-me !»".encode("hp-roman8")
+    for lead in (0.0, 2 * CONFUSION_BAND):
+        results = [
+            DetectionResult("hp-roman8", 0.3 + lead, "br"),
+            DetectionResult("cp1252", 0.3, "br"),
+        ]
+        assert _demote_niche_latin(data, results)[0].encoding == "hp-roman8"
+
+
+def test_demote_niche_latin_reads_a_mid_word_mark_as_a_letter():
+    """A mark byte inside a word argues for the swap target.
+
+    German ``schön`` carries 0xF6, which hp-roman8 reads as an em dash in
+    the middle of a word.  The arbitration sends it to Windows-1252 even
+    when hp-roman8 leads by more than the band.
+    """
+    data = "Das ist sehr schön und möglich.".encode("cp1252")
+    results = [
+        DetectionResult("hp-roman8", 0.3 + 2 * CONFUSION_BAND, "de"),
+        DetectionResult("cp1252", 0.3, "de"),
+    ]
+    assert _demote_niche_latin(data, results)[0].encoding == "cp1252"
+
+
+def test_hp_roman8_marks_match_the_codec():
+    """The mark set is what its comment says it is."""
+    expected = {
+        b
+        for b in range(0x80, 0x100)
+        if unicodedata.category(bytes([b]).decode("hp-roman8", "replace"))[0] == "P"
+        and bytes([b]).decode("hp-roman8") != bytes([b]).decode("iso-8859-1")
+    }
+    assert expected == _HP_ROMAN8_MARKS
 
 
 def test_promote_koi8t_with_tajik_bytes():
@@ -490,6 +536,13 @@ def test_high_byte_evidence_without_variants_is_absent():
     assert postprocess._has_high_byte_evidence(b"\xe9ab", "not-a-codec", None) is False
 
 
+def test_high_byte_evidence_is_false_when_the_winning_model_knows_none():
+    """High bytes the winning variant has no weight for are not evidence."""
+    data = b"plain words \xcd\xcd\xcd\xcd plain words"
+    assert postprocess._has_high_byte_evidence(data, "cp850", "de") is False
+    assert postprocess._has_high_byte_evidence(b"gr\x81n", "cp850", "de") is True
+
+
 def test_prevalent_dead_heat_arbitrates_a_top_with_evidence():
     """Weight on one high-byte bigram does not put the top beyond the prior.
 
@@ -566,9 +619,9 @@ def test_prevalent_dead_heat_skips_binary_entries():
 
 
 def test_superset_dead_heat_promotes_decoding_superset():
-    """cp932 within the epsilon of shift_jis takes the win."""
+    """cp932 within the epsilon of shift_jis_2004 takes the win."""
     results = [
-        DetectionResult("shift_jis", 0.30, "ja"),
+        DetectionResult("shift_jis_2004", 0.30, "ja"),
         DetectionResult("cp932", 0.29995, "ja"),
     ]
     resolved = postprocess._promote_superset_on_dead_heat(b"hello world", results)
@@ -579,7 +632,7 @@ def test_superset_dead_heat_promotes_decoding_superset():
 def test_superset_dead_heat_stops_at_the_epsilon():
     """A superset ranked below the dead-heat band stays where it is."""
     results = [
-        DetectionResult("shift_jis", 0.30, "ja"),
+        DetectionResult("shift_jis_2004", 0.30, "ja"),
         DetectionResult("euc_jp", 0.2999, "ja"),
         DetectionResult("cp932", 0.10, "ja"),
     ]
@@ -590,7 +643,7 @@ def test_superset_dead_heat_stops_at_the_epsilon():
 def test_superset_dead_heat_without_superset_in_band():
     """No superset inside the band leaves the ranking untouched."""
     results = [
-        DetectionResult("shift_jis", 0.30, "ja"),
+        DetectionResult("shift_jis_2004", 0.30, "ja"),
         DetectionResult("euc_jp", 0.29999, "ja"),
     ]
     resolved = postprocess._promote_superset_on_dead_heat(b"hello world", results)
@@ -682,7 +735,17 @@ def test_mac_cr_promotion_vetoed_by_byte_evidence():
 
 def test_decodes_under_public_names_rejects_undecodable():
     """A rival that cannot decode the data is no flip target."""
-    assert postprocess._decodes_under_public_names(b"\xff", "ascii") is False
+    assert decodes_under_public_name(b"\xff", "ascii", complete=True) is False
+
+
+def test_dead_heat_supersets_derive_from_the_registry():
+    """The registry's CJK superset pairs reproduce the old hand-written table.
+
+    The old table also keyed ``shift_jis``, which the pipeline never
+    reports (the canonical name is ``shift_jis_2004``), so it is gone.  The
+    ISO/Windows pairs stay out: reaching them would be an accuracy change.
+    """
+    assert dict(CJK_SUPERSETS) == {"shift_jis_2004": "cp932", "euc_kr": "cp949"}
 
 
 def test_decodable_tie_keeps_winner_when_no_rival_decodes():
