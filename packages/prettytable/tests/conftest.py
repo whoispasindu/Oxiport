@@ -67,7 +67,13 @@ class UseThePort:
             return (yield)
 
 
+_startup = port_as_prettytable(UPSTREAM)
+_startup.__enter__()
+
+
 def pytest_configure(config: pytest.Config) -> None:
+    """End the switch that lets pytest load the upstream conftest.py before it collects."""
+    _startup.__exit__(None, None, None)
     config.pluginmanager.register(UseThePort())
 
 
