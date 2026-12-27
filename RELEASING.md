@@ -38,6 +38,9 @@ builds and tests all its wheels, so a release is only a merge away.
    sets `published` to `true` in `site/data/tools.json`. It also writes the date into `site/data/releases/`, which
    makes the release appear in the website's history.
 
+If you merge again before a release has finished, the next run includes that package too. Files that are already on PyPI
+are skipped, and the run that finishes adds any missing tags.
+
 Pushing a tag by hand still works the same way. To build a package without publishing, run the **Release** workflow by
 hand and pick the package.
 
