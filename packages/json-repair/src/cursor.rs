@@ -2,6 +2,7 @@
 
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 
 use pyo3::prelude::*;
 
@@ -63,10 +64,14 @@ pub struct Parser {
     pub tried_suffix: bool,
     /// The quotes found by the last look through an array.
     pub quotes: Option<Quotes>,
+    /// Whether member lines follow the commas that were looked at.
+    pub member_lines: HashMap<isize, bool>,
     /// The repairs, if someone wants to know them.
     pub notes: Option<Vec<Note>>,
     /// The error that ended the work.
     pub error: RefCell<Option<PyErr>>,
+    /// Whether only the original Python code can tell what a part of the text means.
+    pub is_given_up: Cell<bool>,
     effort: Cell<usize>,
     frames: usize,
     deepest: usize,
@@ -84,8 +89,10 @@ impl Parser {
             options,
             tried_suffix: false,
             quotes: None,
+            member_lines: HashMap::new(),
             notes: logging.then(Vec::new),
             error: RefCell::new(None),
+            is_given_up: Cell::new(false),
             effort: Cell::new(0),
             frames: 0,
             deepest: 0,
@@ -185,6 +192,7 @@ impl Parser {
         self.text.splice(start..stop, letters);
         self.end.set(self.text.len().cast_signed());
         self.quotes = None;
+        self.member_lines.clear();
     }
 
     /// Goes on to the next character that is not a space.
@@ -240,6 +248,12 @@ impl Parser {
             self.error.replace(Some(error));
             self.end.set(0);
         }
+    }
+
+    /// Leaves the text to the original code. After that the text seems to end here.
+    pub fn give_up(&self) {
+        self.is_given_up.set(true);
+        self.end.set(0);
     }
 
     /// Notes a repair.

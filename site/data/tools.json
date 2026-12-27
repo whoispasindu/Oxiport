@@ -851,7 +851,7 @@
       "replaces": "json-repair",
       "downloads": 49.2,
       "original": "https://github.com/mangiucugna/json_repair",
-      "originalVersion": "0.64.10",
+      "originalVersion": "0.64.11",
       "does": "Repair broken JSON, such as the output of language models",
       "status": "built",
       "package": "oxiport-json-repair",
@@ -863,7 +863,7 @@
       },
       "example": ["json_repair.loads(\"{name: 'Ann', tags: [red, 'green',], age: 31\")"],
       "output": "{'name': 'Ann', 'tags': ['red', 'green'], 'age': 31}",
-      "upstreamTests": { "passed": 552, "total": 552 },
+      "upstreamTests": { "passed": 640, "total": 640 },
       "differences": [
         "JSON that is already valid, and repairs with a schema, run at the original's speed.",
         "After load, the file is always at its end. The original can stop earlier in files of more than a million characters.",

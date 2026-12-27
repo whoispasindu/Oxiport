@@ -82,13 +82,18 @@ impl Parser {
         if after.first() != Some(&'"') {
             return None;
         }
-        let next = after
+        let spaces = after
             .iter()
             .skip(1)
-            .copied()
-            .find(|letter| !is_space(*letter));
+            .take_while(|letter| is_space(**letter))
+            .count();
+        let next = after.get(spaces + 1).copied();
         let is_end = match self.context.last() {
-            Some(Place::Key) => next == Some(':'),
+            Some(Place::Key) => {
+                let offset = (length + spaces).cast_signed() + 2;
+                next == Some(':')
+                    || next == Some(',') && !self.options.stable && self.has_member_after(offset)
+            }
             Some(Place::Member) => matches!(next, Some(',' | '}') | None),
             Some(Place::Array) => matches!(next, Some(',' | ']') | None),
             None => next.is_none(),

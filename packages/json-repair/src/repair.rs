@@ -241,6 +241,9 @@ fn repair_text(text: Vec<char>, request: &Request) -> Outcome<Repaired> {
     if let Some(error) = parser.error.take() {
         return Err(Stop::Raised(error));
     }
+    if parser.is_given_up.get() {
+        return Err(Stop::LeaveToPython);
+    }
     Ok(Repaired {
         value: value?,
         is_valid: false,

@@ -84,6 +84,14 @@ def test_special_numbers():
     assert library.loads("[" + "1" * 4000) == [int("1" * 4000)]
 
 
+@pytest.mark.parametrize("number", ["1" * 700, "[" * 120 + "]" * 120])
+def test_long_and_deep_values_after_member_lines(number):
+    text = f"{{name: Ann,\nage: {number}}}"
+    lines = f"{{name: Ann,\ncity: Rome,\ntags: [{number}],\nage: 3}}"
+    assert library.loads(text) == {"name": "Ann", "age": json.loads(number)}
+    assert library.loads(lines) == {"name": "Ann", "city": "Rome", "tags": [json.loads(number)], "age": 3}
+
+
 def test_surrogates():
     assert library.repair_json('["\\ud83d\\ude00", "\\ud83d"]') == '["\\ud83d\\ude00", "\\ud83d"]'
     assert library.loads('["\\ud83d",]') == ["\ud83d"]

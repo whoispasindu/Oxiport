@@ -193,7 +193,7 @@ impl Parser {
         }
         if self.is_in(Place::Member)
             && draft.is_in_class()
-            && self.at(self.find(&[']'], 1)) == Some(']')
+            && self.at(draft.look(self, &[']'], 1)) == Some(']')
         {
             self.log(CLASS_QUOTE);
             return self.keep(draft, letter);

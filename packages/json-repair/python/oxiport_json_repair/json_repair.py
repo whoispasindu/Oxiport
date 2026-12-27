@@ -523,6 +523,7 @@ _live.watch(
             "parse_object",
             "parse_string",
             "parser_parenthesized",
+            "parse_string_helpers.object_key_context",
             "parse_string_helpers.object_value_context",
             "parse_string_helpers.parse_boolean_or_null",
             "parse_string_helpers.parse_json_llm_block",

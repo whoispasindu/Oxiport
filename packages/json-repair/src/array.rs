@@ -65,8 +65,8 @@ impl Parser {
     }
 
     fn add_item(&mut self, items: &mut Vec<Value>, value: Value, closing: char) {
-        let next = self.here();
-        if value.is_hollow() && next != Some(closing) && next != Some(',') {
+        let is_end = |next| next == Some(closing) || next == Some(',');
+        if value.is_hollow() && !is_end(self.at(self.scroll(0))) {
             self.index += 1;
         } else if matches!(&value, Value::Text(text) if text.is("...")) && self.at(-1) == Some('.')
         {
