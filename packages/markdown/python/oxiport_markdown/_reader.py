@@ -63,6 +63,7 @@ _RULES = {
     "extensions.tables.TableProcessor": "table",
     "extensions.admonition.AdmonitionProcessor": "admonition",
     "extensions.footnotes.FootnoteBlockProcessor": "footnote",
+    "extensions.footnotes.FootnoteReferenceProcessor": "note_reference",
     "extensions.abbr.AbbrBlockprocessor": "abbreviation",
     "extensions.md_in_html.MarkdownInHtmlProcessor": "html",
 }
@@ -112,15 +113,21 @@ _SCRATCH = {
     "inline": {"stashed_nodes", "ancestors", "parent_map"},
     "abbreviations": {"RE"},
     "duplicates": {"offset"},
+    "backtick": {"runs"},
+    **dict.fromkeys(
+        ("link", "image_link", "reference", "image_reference", "short_reference", "short_image_reference"),
+        {"_bracket_data", "_bracket_start", "_bracket_ends"},
+    ),
     "emphasis": {
         "regions",
         "cache",
-        "stack",
         "positions",
-        "searched",
         "cache_index",
         "cache_pos",
         "remainder",
+        "breaks",
+        "breaks_nodes",
+        "breaks_seen",
     },
 }
 
@@ -284,7 +291,7 @@ class Reader:
             is_right = type(item.delimiters[token]) is inlinepatterns.Delimiter and token in ("*", "_")
             if not is_right or vars(item.delimiters[token]) != expected or type(is_smart) is not bool:
                 raise Unknown
-            self.objects.append((item.delimiters[token], {"stack"}))
+            self.objects.append((item.delimiters[token], {"stack", "searched"}))
         self.values += [item.tokens, item.delimiters]
         pattern = "|".join(re.escape(token) for token in item.tokens)
         is_known = item.delimiters.keys() == set(item.tokens) and len(found) == len(set(item.tokens))

@@ -932,7 +932,7 @@
       "replaces": "Markdown",
       "downloads": 123.5,
       "original": "https://github.com/Python-Markdown/markdown",
-      "originalVersion": "3.11.4",
+      "originalVersion": "3.11.5",
       "does": "Turn Markdown into HTML",
       "status": "built",
       "package": "oxiport-markdown",
@@ -944,7 +944,7 @@
       },
       "example": ["markdown.markdown(\"# Hello\\n\\nThis is *fast*.\", extensions=[\"toc\"])"],
       "output": "'<h1 id=\"hello\">Hello</h1>\\n<p>This is <em>fast</em>.</p>'",
-      "upstreamTests": { "passed": 1313, "total": 1313 },
+      "upstreamTests": { "passed": 1355, "total": 1355 },
       "differences": [
         "The extensions smarty, wikilinks, meta and legacy_attrs run in the original Python code, and so does the work that your own extensions change.",
         "Extensions from other packages import markdown, so they need a few lines that let that name stand for the port. The README shows them.",

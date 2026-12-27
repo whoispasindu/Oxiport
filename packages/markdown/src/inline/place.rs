@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 
-use super::{DEEPEST, Inline, PREFIX, Stashed, placeholder};
+use super::{DEEPEST, Inline, PREFIX, Stashed, lookup, placeholder};
 use crate::text::{Decline, after, is_filled, part};
 use crate::tree::{Id, Kind, Text, Tree};
 
@@ -66,7 +66,7 @@ impl Inline<'_> {
         while let Some(found) = after(data, start).find(PREFIX) {
             let at = start + found;
             let known = placeholder(data, at)
-                .and_then(|(number, end)| Some((self.stashed(number)?.clone(), end)));
+                .and_then(|(number, end)| Some((lookup(&self.stashed, number)?.clone(), end)));
             let Some((stashed, end)) = known else {
                 let next = at + PREFIX.len();
                 self.link_text(&added, parent, side, part(data, start..next), Kind::Plain);

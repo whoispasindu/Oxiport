@@ -75,11 +75,11 @@ remember(blockparser.__name__, "util etree")
 remember(blockprocessors.__name__, "util etree re")
 remember(
     htmlparser.__name__,
-    "htmlparser blank_line_re inner_blank_line_re commentclose void_tags",
+    "htmlparser blank_line_re inner_blank_line_re commentclose void_tags tagname_re attr_re inline_endtag_re",
     (htmlparser.htmlparser.HTMLParser, htmlparser.htmlparser.HTMLParser.__mro__[1]),
 )
 remember_patterns(PARSER, htmlparser.htmlparser)
-remember(inlinepatterns.__name__, "util etree entities re dequote bisect_left")
+remember(inlinepatterns.__name__, "util etree entities re dequote bisect_left cast")
 remember(postprocessors.__name__, "util re")
 remember(preprocessors.__name__, "util HTMLExtractor")
 remember(
@@ -96,8 +96,8 @@ _HELPERS = (
     blockparser.BlockParser,
     blockparser.State,
     *htmlparser.HTMLExtractor.__mro__,
-    inlinepatterns.EvaluatedText,
     inlinepatterns.Delimiter,
+    inlinepatterns.ShiftedMatch,
 )
 
 

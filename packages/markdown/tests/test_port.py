@@ -46,7 +46,7 @@ x = 1
 
 def test_versions():
     assert port.__oxiport_version__ == version("oxiport-markdown")
-    assert port.__version__ == "3.11.4"
+    assert port.__version__ == "3.11.5"
 
 
 @pytest.mark.parametrize(
@@ -230,6 +230,26 @@ def test_what_is_known_stays_hidden(cls: type):
         state = md.__reduce_ex__(protocol)[2]
         assert state == vars(md)
     assert copy.copy(md).convert("*b*") == "<p><em>b</em></p>"
+
+
+def test_stars_that_are_ignored_inside_words():
+    md = port.Markdown()
+    md.delimiters.add("*", "strong,em", smart=True)
+    assert md.convert("a*b*c _*d*_ _*e") == "<p>a*b*c <em><em>d</em></em> _*e</p>"
+
+
+def test_rust_works_again_after_the_original_code():
+    md = port.Markdown()
+    md.convert("`a` [b](c) [d\n\n" + "> " * 60 + "*e* `f` [g")
+    assert _setup.Setup(md).names.count("") == 0
+
+
+@pytest.mark.parametrize("tags", ["<b>", "".join(f"<x{number}>" for number in range(3_000))])
+def test_many_comments_in_a_tag(tags: str):
+    source = f"{tags}\n" + "<!-- c -->\n" * 20_000 + "</b>"
+    start = timeit.default_timer()
+    assert port.markdown(source).count("<!-- c -->") == 20_000
+    assert timeit.default_timer() - start < 10
 
 
 @pytest.mark.parametrize(

@@ -5,29 +5,49 @@ use crate::chars::{is_space, lower};
 use crate::text::{Decline, after, char_at, lstrip, part, strip};
 use crate::tree::{Id, Text};
 
-/// Which bracket closes which, for the text that was searched last.
+/// Which bracket closes which, in the last text that has one which nothing closes.
 #[derive(Debug, Default)]
 pub struct Brackets {
     version: usize,
+    /// Where the search started.
+    start: usize,
     /// The index behind each opening bracket, and the one behind the bracket that closes it.
     pairs: Vec<(usize, usize)>,
 }
 
 impl Brackets {
-    fn read(&mut self, text: &str) {
-        self.pairs.clear();
-        let mut open = Vec::new();
-        for (index, bracket) in text.match_indices(['[', ']']) {
+    /// Looks for the end of the text behind an opening bracket. If there is none, all pairs up to the end of the text are
+    /// known.
+    fn read(&mut self, text: &str, start: usize) -> Option<usize> {
+        let mut pairs = Vec::new();
+        let mut open = vec![start];
+        for (index, bracket) in after(text, start).match_indices(['[', ']']) {
+            let behind = start + index + 1;
             if bracket == "[" {
-                open.push(index + 1);
-            } else if let Some(start) = open.pop() {
-                self.pairs.push((start, index + 1));
+                open.push(behind);
+                continue;
+            }
+            match open.pop() {
+                Some(first) if first == start => return Some(behind),
+                Some(first) => pairs.push((first, behind)),
+                None => {}
             }
         }
-        self.pairs.sort_unstable();
+        pairs.sort_unstable();
+        self.pairs = pairs;
+        self.start = start;
+        None
     }
 
-    fn end(&self, start: usize) -> Option<usize> {
+    /// The index behind the bracket that closes the one in front of `start`.
+    fn end(&mut self, text: &str, version: usize, start: usize) -> Option<usize> {
+        if self.version != version || start < self.start {
+            let end = self.read(text, start);
+            if end.is_none() {
+                self.version = version;
+            }
+            return end;
+        }
         let index = self
             .pairs
             .binary_search_by_key(&start, |pair| pair.0)
@@ -58,11 +78,7 @@ impl Inline<'_> {
             if !is_image && at > 0 && text.as_bytes()[at - 1] == b'!' {
                 continue;
             }
-            if self.brackets.version != self.version {
-                self.brackets.version = self.version;
-                self.brackets.read(text);
-            }
-            if let Some(end) = self.brackets.end(at + mark.len()) {
+            if let Some(end) = self.brackets.end(text, self.version, at + mark.len()) {
                 return Some((at, at + mark.len(), end));
             }
         }

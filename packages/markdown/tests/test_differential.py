@@ -81,6 +81,40 @@ LINES = [
     ],
     *["Title: {}\n\n{}", "///Footnotes Go Here///", "<hr>{}", "</div>", "{}"],
 ]
+PIECES = {
+    "emphasis": ["*", "**", "***", "_", "__", "a", "b", " ", "  \n", ".", "é", "`c`", "[*](d)", "\\*", "<b>"],
+    "code": ["`", "``", "```", "a", "\\", " ", "*", "b"],
+    "tags": [
+        "<b>",
+        "</b>",
+        "<i>",
+        "</I >",
+        "<!-- c -->",
+        "\n<!-- d -->",
+        "\n",
+        "\n\n",
+        "x",
+        "<br>",
+        "<a",
+        "</",
+        "<!--",
+    ],
+    "footnotes": [
+        "[^1]",
+        "[^2]",
+        "[^1]: a",
+        "\n\n",
+        "\n    ",
+        "\n\n    [^2]: b",
+        "    [^a]: /u",
+        "[^a]",
+        "[a]: /v",
+        "[a]",
+    ],
+    "abbreviations": ["*[C++]: d\n\n", "*[.NET]: e\n\n", "C++", ".NET", "x", " ", "+", "é", "*", "\n"],
+    "attributes": ["# h ", "{:", "{", "::", "}", ":", " ", "#a", ".b", "c=d", "hidden", "\n", "*em*", "\n\n"],
+    "headers": ["# a ", "\n\n", "<b", "<", "&", "\\>", "*e*", "`<c>`", "[TOC]", "-", '[l](u "a>b")', "[^1]"],
+}
 EXTENSIONS = [
     *["abbr", "admonition", "attr_list", "codehilite", "def_list", "extra", "fenced_code", "footnotes", "legacy_attrs"],
     *["legacy_em", "md_in_html", "meta", "nl2br", "sane_lists", "smarty", "tables", "toc", "wikilinks"],
@@ -199,6 +233,19 @@ def test_random_documents(original: ModuleType, seed: int):
     rng = random.Random(seed)
     for _ in range(60):
         compare(original, rng, options(rng))
+
+
+@pytest.mark.parametrize("pieces", PIECES.values(), ids=PIECES)
+def test_dense_markup(original: ModuleType, pieces: list[str]):
+    rng = random.Random(pieces[0])
+    for _ in range(400):
+        settings, source = options(rng), "".join(rng.choice(pieces) for _ in range(rng.randint(2, 30)))
+        if rng.random() < 0.5:
+            settings = {"extensions": ["extra", "toc"]}
+        assert call(port.markdown, source, **settings) == call(original.markdown, source, **settings), (
+            settings,
+            source,
+        )
 
 
 @pytest.mark.parametrize("seed", range(4))

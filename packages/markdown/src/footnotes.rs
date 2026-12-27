@@ -32,6 +32,8 @@ pub struct Notes {
     pub found: Dict<usize>,
     pub used: HashSet<String>,
     pub last: Dict<String>,
+    /// Whether the text of a footnote is read, in which nothing is defined.
+    pub is_parsing: bool,
 }
 
 impl Notes {
