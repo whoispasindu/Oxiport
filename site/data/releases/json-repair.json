@@ -4,7 +4,8 @@
     "original": "0.64.11",
     "changes": [
       "Includes the fixes of json-repair 0.64.11: a key without a value no longer swallows the next one, empty items in a list are kept when a space follows, and values without quotes on separate lines are no longer joined."
-    ]
+    ],
+    "date": "2026-12-27"
   },
   {
     "version": "0.1.0",
