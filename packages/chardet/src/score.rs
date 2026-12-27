@@ -15,6 +15,53 @@ pub struct Scores {
     is_language: bool,
 }
 
+/// How much of a text the models know, looking at the pairs of bytes that are not ASCII and part of words.
+pub struct Coverage {
+    seen: [u64; ROOM],
+    all: u64,
+    text: u64,
+}
+
+impl Coverage {
+    pub fn of(profile: &Profile) -> Self {
+        let mut coverage = Self {
+            seen: [0; ROOM],
+            all: 0,
+            text: 0,
+        };
+        for &(pair, weight) in &profile.pairs {
+            coverage.text += weight;
+            if is_evidence(pair) {
+                coverage.all += weight;
+                for (model, _) in entries(pair, &(0..MODELS)) {
+                    coverage.seen[model & (ROOM - 1)] += weight;
+                }
+            }
+        }
+        coverage
+    }
+
+    /// Returns the number from 0 to 1 that the score of a model is multiplied by.
+    pub fn factor(&self, model: usize) -> f64 {
+        if self.all == 0 {
+            return 1.0;
+        }
+        let known = self.text - (self.all - self.seen[model]);
+        let share = known as f64 / self.text as f64;
+        share * share.sqrt()
+    }
+}
+
+fn is_evidence(pair: u16) -> bool {
+    let bytes = pair.to_be_bytes();
+    let is_known = |byte: &u8| {
+        !byte.is_ascii()
+            || byte.is_ascii_alphabetic()
+            || matches!(byte, b' ' | b'\t' | b'\r' | b'\n')
+    };
+    !bytes.is_ascii() && bytes.iter().all(is_known)
+}
+
 impl Scores {
     /// Scores a text for all models.
     pub fn of(profile: &Profile) -> Self {

@@ -8,7 +8,7 @@ from types import ModuleType
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from collections.abc import Callable, Collection
+    from collections.abc import Callable
     from typing import Any
 
 try:
@@ -49,12 +49,10 @@ class _Module(ModuleType):
         _note(self, name, _MISSING)
 
 
-def watch(module: ModuleType, names: Collection[str] | None = None) -> None:
-    """Notice from now on when a program replaces something in the module, or only the given names in it."""
+def watch(module: ModuleType) -> None:
+    """Notice from now on when a program replaces something in the module."""
     module.__class__ = _Module
-    for name, value in vars(module).items():
-        if names is None or name in names:
-            _originals[module.__name__, name] = value
+    _originals.update(((module.__name__, name), value) for name, value in vars(module).items())
 
 
 def _run(work: Callable[..., Any], arguments: tuple[Any, ...], stacklevel: int) -> Any:
@@ -74,20 +72,11 @@ def _run(work: Callable[..., Any], arguments: tuple[Any, ...], stacklevel: int) 
     return result
 
 
-def _to_dict(found: tuple[str | None, float, str | None, str | None]) -> dict[str, Any]:
-    encoding, confidence, language, mime_type = found
-    return {"encoding": encoding, "confidence": confidence, "language": language, "mime_type": mime_type}
+def detect(window: bytes, choice: tuple[Any, ...], is_truncated: bool) -> tuple[Any, ...] | None:
+    """Return the best answer. Warnings point three functions further out than the one that calls this one."""
+    return _run(_core.detect, (window, choice, is_truncated), 5)
 
 
-def detect(window: bytes, choice: tuple[Any, ...], is_truncated: bool) -> dict[str, Any] | None:
-    """Return the best answer. Warnings point to the caller of the function that calls this one."""
-    found = _run(_core.detect, (window, choice, is_truncated), 4)
-    return None if found is None else _to_dict(found)
-
-
-def rank(
-    window: bytes, choice: tuple[Any, ...], is_truncated: bool, is_full: bool, stacklevel: int = 4
-) -> list[dict[str, Any]] | None:
-    """Return all answers. Warnings point to the caller of the function that calls this one."""
-    found = _run(_core.rank, (window, choice, is_truncated, is_full), stacklevel)
-    return None if found is None else list(map(_to_dict, found))
+def rank(window: bytes, choice: tuple[Any, ...], is_truncated: bool, is_full: bool) -> list[tuple[Any, ...]] | None:
+    """Return all answers. Warnings point three functions further out than the one that calls this one."""
+    return _run(_core.rank, (window, choice, is_truncated, is_full), 6)

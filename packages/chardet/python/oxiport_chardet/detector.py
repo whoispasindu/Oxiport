@@ -7,22 +7,12 @@ from collections.abc import Iterable
 from types import MappingProxyType
 from typing import ClassVar
 
-from oxiport_chardet import _live, _utils
-from oxiport_chardet._utils import (
-    DEFAULT_MAX_BYTES,
-    _resolve_prefer_superset,
-    _validate_max_bytes,
-)
+from oxiport_chardet import _utils
+from oxiport_chardet._request import DetectionRequest
+from oxiport_chardet._utils import DEFAULT_MAX_BYTES
 from oxiport_chardet.enums import EncodingEra, LanguageFilter
-from oxiport_chardet.output_names import (
-    NARROWER_DISPLAY_NAMES,
-    PREFERRED_SUPERSET,
-    apply_compat_names,
-    apply_preferred_superset,
-)
-from oxiport_chardet.pipeline import _NONE_RESULT, DetectionDict, DetectionResult
-from oxiport_chardet.pipeline.orchestrator import run_pipeline
-from oxiport_chardet.registry import _validate_encoding, normalize_encodings
+from oxiport_chardet.output_names import PREFERRED_SUPERSET
+from oxiport_chardet.pipeline import _NONE_RESULT, DetectionDict
 
 
 class UniversalDetector:
@@ -59,8 +49,8 @@ class UniversalDetector:
         compat_names: bool = True,
         include_encodings: Iterable[str] | None = None,
         exclude_encodings: Iterable[str] | None = None,
-        no_match_encoding: str = "cp1252",
-        empty_input_encoding: str = "utf-8",
+        no_match_encoding: str | None = "cp1252",
+        empty_input_encoding: str | None = "utf-8",
     ) -> None:
         """Initialize the detector.
 
@@ -71,8 +61,8 @@ class UniversalDetector:
         :param encoding_era: Restrict candidate encodings to the given era.
         :param max_bytes: Maximum number of bytes to buffer from
             :meth:`feed` calls before stopping accumulation.
-        :param prefer_superset: If ``True``, remap subset encodings in the
-            result to their decode-safe Windows/CP superset equivalents
+        :param prefer_superset: If ``True``, report a subset encoding
+            in the result under its Windows/CP superset
             (e.g., ISO-8859-1 -> Windows-1252).  If ``False`` (default),
             skip the renaming --- not a promise of the smallest matching
             encoding.  The default will change to ``True`` in chardet 8.0.
@@ -85,9 +75,11 @@ class UniversalDetector:
         :param exclude_encodings: If given, remove these encodings from the
             candidate set.
         :param no_match_encoding: Encoding to return when no candidate
-            survives the pipeline.  Defaults to ``"cp1252"``.
+            survives the pipeline.  Defaults to ``"cp1252"``.  Pass
+            ``None`` to get ``encoding=None`` at confidence 0.0 instead.
         :param empty_input_encoding: Encoding to return for empty input.
-            Defaults to ``"utf-8"``.
+            Defaults to ``"utf-8"``.  Pass ``None`` to get
+            ``encoding=None`` at confidence 0.0 instead.
         """
         if lang_filter != LanguageFilter.ALL:
             warnings.warn(
@@ -96,31 +88,23 @@ class UniversalDetector:
                 DeprecationWarning,
                 stacklevel=2,
             )
-        prefer_superset = _resolve_prefer_superset(
-            should_rename_legacy, prefer_superset
-        )
-        self._prefer_superset = prefer_superset
-        self._compat_names = compat_names
-        _validate_max_bytes(max_bytes)
-        self._encoding_era = encoding_era
-        self._max_bytes = max_bytes
-        self._include_encodings = normalize_encodings(
-            include_encodings, "include_encodings"
-        )
-        self._exclude_encodings = normalize_encodings(
-            exclude_encodings, "exclude_encodings"
-        )
-        self._no_match_encoding = _validate_encoding(
-            no_match_encoding, "no_match_encoding"
-        )
-        self._empty_input_encoding = _validate_encoding(
-            empty_input_encoding, "empty_input_encoding"
+        self._request = DetectionRequest.resolve(
+            should_rename_legacy=should_rename_legacy,
+            encoding_era=encoding_era,
+            max_bytes=max_bytes,
+            prefer_superset=prefer_superset,
+            compat_names=compat_names,
+            include_encodings=include_encodings,
+            exclude_encodings=exclude_encodings,
+            no_match_encoding=no_match_encoding,
+            empty_input_encoding=empty_input_encoding,
+            stacklevel=3,
         )
         self._buffer = bytearray()
         self._input_truncated = False
         self._done = False
         self._closed = False
-        self._result: DetectionResult | None = None
+        self._result: DetectionDict | None = None
 
     def feed(self, byte_str: bytes | bytearray) -> None:
         """Feed a chunk of bytes to the detector.
@@ -143,7 +127,7 @@ class UniversalDetector:
             if byte_str:
                 self._input_truncated = True
             return
-        remaining = self._max_bytes - len(self._buffer)
+        remaining = self._request.max_bytes - len(self._buffer)
         if remaining > 0:
             self._buffer.extend(byte_str[:remaining])
         if len(byte_str) > max(remaining, 0):
@@ -151,7 +135,7 @@ class UniversalDetector:
             # view of the caller's stream, which the pipeline cannot infer
             # from the buffer length alone (it equals max_bytes exactly).
             self._input_truncated = True
-        if len(self._buffer) >= self._max_bytes:
+        if len(self._buffer) >= self._request.max_bytes:
             self._done = True
 
     def close(self) -> DetectionDict:
@@ -165,30 +149,11 @@ class UniversalDetector:
         if not self._closed:
             self._closed = True
             data = bytes(self._buffer)
-            choice = (
-                self._encoding_era,
-                self._include_encodings,
-                self._exclude_encodings,
-                self._no_match_encoding,
-                self._empty_input_encoding,
+            results = self._request.first(data, input_truncated=self._input_truncated) or self._request.run(
+                data, input_truncated=self._input_truncated
             )
-            window = data[: self._max_bytes]
-            is_truncated = self._input_truncated or len(data) > self._max_bytes
-            found = _live.detect(window, choice, is_truncated)
-            if found is None:
-                results = run_pipeline(
-                    data,
-                    self._encoding_era,
-                    max_bytes=self._max_bytes,
-                    input_truncated=self._input_truncated,
-                    include_encodings=self._include_encodings,
-                    exclude_encodings=self._exclude_encodings,
-                    no_match_encoding=self._no_match_encoding,
-                    empty_input_encoding=self._empty_input_encoding,
-                )
-                self._result = results[0]
-            else:
-                self._result = DetectionResult(**found)
+            # The buffer never exceeds max_bytes, so it is the whole window.
+            self._result = self._request.render(results, data)[0]
             self._done = True
         return self.result
 
@@ -209,23 +174,6 @@ class UniversalDetector:
     def result(self) -> DetectionDict:
         """The current best detection result."""
         if self._result is not None:
-            d = self._result.to_dict()
-            # Copy the buffer only for a transform that reads it: the
-            # superset remap always does, the compat rename only for the
-            # four names whose display codec is narrower than the internal.
-            window = b""
-            if self._prefer_superset or (
-                self._compat_names and d["encoding"] in NARROWER_DISPLAY_NAMES
-            ):
-                window = bytes(self._buffer)
-            if self._prefer_superset:
-                apply_preferred_superset(
-                    d,
-                    window,
-                    include_encodings=self._include_encodings,
-                    exclude_encodings=self._exclude_encodings,
-                )
-            if self._compat_names:
-                apply_compat_names(d, window)
-            return d
+            # A fresh copy per read: callers may mutate what they get.
+            return self._result.copy()
         return _NONE_RESULT.to_dict()

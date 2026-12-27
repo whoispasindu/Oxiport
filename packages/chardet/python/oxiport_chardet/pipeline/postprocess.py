@@ -18,11 +18,10 @@ annotations.
 
 from oxiport_chardet._utils import (
     dangling_tail_with_ascii_prefix,
-    decodes_completely,
     decodes_without_error,
 )
 from oxiport_chardet.models import ART_LANGUAGE, RARE_LANGUAGES, get_enc_index
-from oxiport_chardet.output_names import _COMPAT_NAMES
+from oxiport_chardet.output_names import decodes_under_public_name
 from oxiport_chardet.pipeline import DetectionResult
 from oxiport_chardet.pipeline.confusion import (
     CONFUSION_BAND,
@@ -34,7 +33,7 @@ from oxiport_chardet.pipeline.confusion import (
     differing_high_bytes,
     resolve_confusion_groups,
 )
-from oxiport_chardet.registry import REGISTRY
+from oxiport_chardet.registry import CJK_SUPERSETS, REGISTRY
 
 # Common Western Latin encodings that share the iso-8859-1 character
 # repertoire for the byte values where iso-8859-10 is indistinguishable.
@@ -188,6 +187,16 @@ _HP_ROMAN8_DISTINGUISHING: frozenset[int] = frozenset(
     }
 )
 
+# Bytes HP-Roman8 reads as punctuation where ISO-8859-1 reads something
+# else.  The letter set above cannot see text whose only non-ASCII bytes
+# are guillemets or an em dash, so these get their own arbitration.
+#   {b for b in range(0x80, 0x100)
+#    if (unicodedata.category(bytes([b]).decode('hp-roman8'))[0] == 'P'
+#        and bytes([b]).decode('hp-roman8') != bytes([b]).decode('iso-8859-1'))}
+_HP_ROMAN8_MARKS: frozenset[int] = frozenset(
+    {0xB8, 0xB9, 0xBD, 0xF2, 0xF4, 0xF6, 0xFB, 0xFD}
+)
+
 # Encodings that are often false positives when their distinguishing bytes
 # are absent.  Keyed by encoding name -> frozenset of byte values where
 # that encoding differs from iso-8859-1 (or windows-1252 in the case of
@@ -215,6 +224,7 @@ _KOI8_T_DISTINGUISHING: frozenset[int] = frozenset(
 _DEMOTION_DELETE: dict[str, bytes] = {
     enc: bytes(byte_set) for enc, byte_set in _DEMOTION_CANDIDATES.items()
 }
+_HP_ROMAN8_MARK_DELETE: bytes = bytes(_HP_ROMAN8_MARKS)
 _KOI8_T_DELETE: bytes = bytes(_KOI8_T_DISTINGUISHING)
 
 
@@ -226,6 +236,15 @@ def _should_demote(data: bytes, top: DetectionResult, target: DetectionResult) -
     candidate decodes differently from ISO-8859-1?  If not, the data is
     equally valid under both encodings, nothing at the byte level favors
     the candidate, and it is demoted.
+
+    HP-Roman8 gets one more look before that verdict.  Its distinguishing
+    set lists letters only, so text whose only non-ASCII bytes are
+    guillemets or an em dash has none of them, yet the two encodings read
+    it differently: ``«Mamm»`` in HP-Roman8 is ``ûMammý`` in Windows-1252.
+    When :data:`_HP_ROMAN8_MARKS` bytes are present, the same arbitration
+    runs on those bytes, whatever the lead, and HP-Roman8 stays only if it
+    wins.  A German ``schön`` carries 0xF6 too, which HP-Roman8 reads as an
+    em dash inside a word, and the arbitration sends that to Windows-1252.
 
     If such bytes are present, do they favor the candidate?  Presence
     alone is symmetric evidence: a Windows-1252 file whose only non-ASCII
@@ -251,15 +270,20 @@ def _should_demote(data: bytes, top: DetectionResult, target: DetectionResult) -
     with hundreds of distinguishing bytes and a lead of 0.2.
     """
     encoding = top.encoding or ""
+    diff_bytes = _DEMOTION_CANDIDATES[encoding]
     if len(data.translate(None, _DEMOTION_DELETE[encoding])) == len(data):
-        return True
-    if top.confidence - target.confidence > CONFUSION_BAND:
+        if encoding != "hp-roman8" or len(
+            data.translate(None, _HP_ROMAN8_MARK_DELETE)
+        ) == len(data):
+            return True
+        diff_bytes = _HP_ROMAN8_MARKS
+    elif top.confidence - target.confidence > CONFUSION_BAND:
         return False
     winner = arbitrate_distinguishing_bytes(
         data,
         encoding,
         target.encoding or "",
-        _DEMOTION_CANDIDATES[encoding],
+        diff_bytes,
         languages_a=None if top.language is None else frozenset((top.language,)),
         languages_b=None if target.language is None else frozenset((target.language,)),
     )
@@ -292,6 +316,8 @@ def _demote_niche_latin(
     Some bigram models (iso-8859-10, iso-8859-14, windows-1254, hp-roman8)
     can win on data that contains only bytes shared with the common Western
     Latin encodings, or on a lone shared byte the models cannot arbitrate.
+    HP-Roman8 text whose only high bytes are punctuation is arbitrated on
+    those bytes instead of demoted outright (see :func:`_should_demote`).
     When :func:`_should_demote` finds no byte-level evidence for the
     winning encoding, promote the swap target :func:`_swap_target` picks
     among the common Latin candidates and push the demoted encoding to
@@ -366,13 +392,10 @@ _DEAD_HEAT_EPSILON = 1e-4
 
 # On a dead heat between an encoding and its Windows superset, prefer the
 # superset: it decodes everything the base encoding does, so it is never a
-# worse answer when the statistics cannot separate them.  Mirrors
-# ``markup._MARKUP_SUPERSET_PROMOTIONS``.
-_DEAD_HEAT_SUPERSETS: dict[str, str] = {
-    "shift_jis": "cp932",
-    "shift_jis_2004": "cp932",
-    "euc_kr": "cp949",
-}
+# worse answer when the statistics cannot separate them.  The pairs are
+# the registry's ``CJK_SUPERSETS``, shared with ``markup``'s promotion:
+# reaching the ISO/Windows pairs would be an accuracy change to measure on
+# its own (ADR-0007).
 
 # Confidence band for the classic-Mac line-ending promotion.  Wider than the
 # dead-heat epsilon because bare-\r line endings are decisive platform
@@ -527,7 +550,7 @@ def _promote_superset_on_dead_heat(
     top = results[0] if results else None
     if top is None or top.encoding is None or len(results) < 2:
         return results
-    superset = _DEAD_HEAT_SUPERSETS.get(top.encoding)
+    superset = CJK_SUPERSETS.get(top.encoding)
     if superset is None:
         return results
     for i in range(1, len(results)):
@@ -646,23 +669,6 @@ def _promote_mac_on_cr_line_endings(
     return results
 
 
-def _decodes_under_public_names(data: bytes, encoding: str) -> bool:
-    """Check that *data* decodes completely under *encoding* and its output name.
-
-    The flip's promise is that the caller's ``data.decode(result)`` works,
-    and the caller sees the *public* name: ``compat_names=True`` (the
-    default) can remap to a strictly narrower codec (``euc_jis_2004`` is
-    reported as ``EUC-JP``), so a rival must decode under both names to be
-    promoted.  ``prefer_superset=True`` can also narrow (cp125x leaves
-    codepoints undefined that iso-8859-x maps), but that output transform
-    checks the data itself before remapping.
-    """
-    if not decodes_completely(data, encoding):
-        return False
-    display = _COMPAT_NAMES.get(encoding)
-    return display is None or decodes_completely(data, display)
-
-
 def _prefer_decodable_on_tie(
     data: bytes,
     results: list[DetectionResult],
@@ -686,7 +692,9 @@ def _prefer_decodable_on_tie(
     tolerant decode (the whole input is one clipped sequence) is zero
     evidence, not ASCII evidence, and disqualifies the flip.  The
     best-ranked rival that decodes the input completely under both its
-    internal and public names then takes the top slot, regardless of the
+    internal and public names (``compat_names=True``, the default, can
+    remap to a strictly narrower codec: ``euc_jis_2004`` is reported as
+    ``EUC-JP``) then takes the top slot, regardless of the
     confidence gap: an all-ASCII-evidence winner detected nothing the
     rival did not also detect, and any statistical lead it holds comes
     from ASCII bigrams the rival matched equally well.  The scan sees the
@@ -723,7 +731,9 @@ def _prefer_decodable_on_tie(
         return results
     for i in range(1, len(results)):
         r = results[i]
-        if r.encoding is None or not _decodes_under_public_names(data, r.encoding):
+        if r.encoding is None or not decodes_under_public_name(
+            data, r.encoding, complete=True
+        ):
             continue
         return _promote_to_top(results, i)
     return results

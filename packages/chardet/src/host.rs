@@ -2,7 +2,7 @@
 
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
-use pyo3::types::{PyBytes, PyString};
+use pyo3::types::{PyBytes, PyDict, PyString};
 
 use crate::tables::Id;
 
@@ -64,10 +64,12 @@ impl<'py> Host<'_, 'py> {
     /// Whether the bytes can be decoded with the encoding, and with the one that users see.
     pub fn decodes_completely(&self, encoding: Id) -> PyResult<bool> {
         static COMPLETE: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
-        let module = "oxiport_chardet.pipeline.postprocess";
+        let module = "oxiport_chardet.output_names";
+        let options = PyDict::new(self.py);
+        options.set_item("complete", true)?;
         COMPLETE
-            .import(self.py, module, "_decodes_under_public_names")?
-            .call1((self.data, encoding.info().name))?
+            .import(self.py, module, "decodes_under_public_name")?
+            .call((self.data, encoding.info().name), Some(&options))?
             .extract()
     }
 

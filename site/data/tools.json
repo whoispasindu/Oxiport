@@ -656,7 +656,7 @@
       "replaces": "chardet",
       "downloads": 162.2,
       "original": "https://github.com/chardet/chardet",
-      "originalVersion": "7.7.0",
+      "originalVersion": "7.8.0",
       "does": "Guess the text encoding of raw bytes",
       "status": "built",
       "package": "oxiport-chardet",
@@ -667,8 +667,8 @@
         "after": "import oxiport_chardet as chardet"
       },
       "example": ["chardet.detect(\"Съешь же ещё этих мягких французских булок, да выпей чаю.\".encode(\"koi8-r\"))"],
-      "output": "{'encoding': 'KOI8-R', 'confidence': 0.21167114437282675, 'language': 'ru', 'mime_type': 'text/plain'}",
-      "upstreamTests": { "passed": 12024, "total": 12024 },
+      "output": "{'encoding': 'KOI8-R', 'confidence': 0.2029620806122239, 'language': 'ru', 'mime_type': 'text/plain'}",
+      "upstreamTests": { "passed": 12864, "total": 12864 },
       "differences": [
         "The original's compiled files sometimes call long Thai texts Chinese, because their numbers overflow. The port gives the answer of the original's Python code.",
         "Programs that replace functions of the library get the original's results, using its Python code, which is slower.",

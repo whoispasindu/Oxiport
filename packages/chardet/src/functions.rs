@@ -41,6 +41,14 @@ fn id(name: &Bound<'_, PyAny>) -> Option<Id> {
     Id::labelled(&name).filter(|id| id.info().name == name)
 }
 
+/// Reads an encoding that may be `None`, which asks for no encoding.
+fn optional_id(name: &Bound<'_, PyAny>) -> Option<Option<Id>> {
+    if name.is_none() {
+        return Some(None);
+    }
+    id(name).map(Some)
+}
+
 fn ids(names: &Bound<'_, PyAny>) -> Option<Encodings> {
     let mut ids = Encodings::default();
     for name in names.try_iter().ok()? {
@@ -61,8 +69,8 @@ impl Choice<'_> {
         }
         Some(Request {
             allowed,
-            no_match: id(&self.3)?,
-            empty: id(&self.4)?,
+            no_match: optional_id(&self.3)?,
+            empty: optional_id(&self.4)?,
             is_full,
             is_truncated,
         })

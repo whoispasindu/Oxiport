@@ -81,12 +81,12 @@ jobs:
         if: matrix.package == 'chardet'
         with:
           repository: chardet/test-data
-          ref: b0c0d206913ba118ffea2f7d306883e7a4a76db7
+          ref: 632c0af091d13dd3d81e06789dacf7255505c1e9
           path: chardet-data
           persist-credentials: false
       - run: |
           mv chardet-data packages/chardet/tests/upstream/tests/data
-          echo 7.7.0 > packages/chardet/tests/upstream/tests/data/.test-data-ref
+          echo 7.8.0 > packages/chardet/tests/upstream/tests/data/.test-data-ref
         if: matrix.package == 'chardet'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: matrix.package == 'pygments'

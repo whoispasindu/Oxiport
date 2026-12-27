@@ -36,31 +36,13 @@ pub fn ascii(length: usize, counts: &Counts) -> Option<Found> {
 
 /// Tells whether the bytes are UTF-8, and gives an answer if they have more than ASCII.
 pub fn utf8(data: &[u8]) -> (bool, Option<Found>) {
-    let Err(error) = std::str::from_utf8(data) else {
-        return (true, scored(data, data));
-    };
-    let mut end = error.valid_up_to();
-    if error.error_len().is_some() {
-        match unfinished(data) {
-            Some(tail) if end >= tail => end = tail,
-            _ => return (false, None),
+    match std::str::from_utf8(data) {
+        Ok(_) => (true, scored(data, data)),
+        Err(error) if error.error_len().is_none() => {
+            (true, scored(data, &data[..error.valid_up_to()]))
         }
+        Err(_) => (false, None),
     }
-    (true, scored(data, &data[..end]))
-}
-
-/// Returns where a character begins that goes past the end.
-fn unfinished(data: &[u8]) -> Option<usize> {
-    let start = data.len().saturating_sub(3);
-    (start..data.len()).find(|&index| {
-        let length = match data[index] {
-            0xC2..=0xDF => 2,
-            0xE0..=0xEF => 3,
-            0xF0..=0xF4 => 4,
-            _ => 0,
-        };
-        index + length > data.len()
-    })
 }
 
 fn scored(data: &[u8], valid: &[u8]) -> Option<Found> {
