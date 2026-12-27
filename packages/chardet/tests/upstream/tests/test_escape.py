@@ -3,14 +3,21 @@
 
 from __future__ import annotations
 
+import base64
 import time
 
+import pytest
+
 from chardet import detect
+from chardet._unicode_scripts import SCRIPTS
 from chardet.pipeline.escape import (
+    _RECOMMENDED_SCRIPTS,
     _has_valid_hz_regions,
     _has_valid_utf7_sequences,
+    _is_email_subaddress,
     _is_embedded_in_base64,
     _is_valid_utf7_b64,
+    _plausible_lone_unit,
     detect_escape_encoding,
 )
 
@@ -267,6 +274,75 @@ def test_iso2022_jp_jis_x_0212_entry() -> None:
     assert result.encoding == "iso2022_jp_2"
 
 
+@pytest.mark.parametrize(
+    ("data", "expected", "language"),
+    [
+        ("测试".encode("iso2022_jp_2"), "测试", "zh"),  # ESC $ ( A (GB 2312)
+        (b"\x1b$A2bJT\x1b(B", "测试", "zh"),  # ESC $ A (GB 2312)
+        (
+            "한국어 한글 테스트".encode("iso2022_jp_2"),
+            "한국어 한글 테스트",
+            "ko",
+        ),  # ESC $ ( C (KS X 1001)
+        ("测试 한글".encode("iso2022_jp_2"), "测试 한글", "ja"),  # both
+        (b"caf\x1b.A\x1bNi", "café", "ja"),  # ESC . A + SS2 (ISO-8859-1)
+        (b"\x1b.F\x1bNa\x1bNb\x1bNc", "αβγ", "ja"),  # ESC . F + SS2 (ISO-8859-7)
+    ],
+)
+def test_iso2022_jp_2_rfc1554_designations(
+    data: bytes, expected: str, language: str
+) -> None:
+    """RFC 1554 extensions unique to ISO-2022-JP-2 must be detected as iso2022_jp_2."""
+    result = detect_escape_encoding(data)
+    assert result is not None
+    assert result.encoding == "iso2022_jp_2"
+    assert result.language == language
+    detected = detect(data)
+    assert detected["encoding"] == "iso2022_jp_2"
+    assert data.decode(detected["encoding"]) == expected
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"log: \x1b.A is the escape",
+        b"log: \x1b.F is the escape",
+        b"log: \x1bN is the escape",
+    ],
+)
+def test_iso2022_jp_2_g2_designation_needs_ss2(data: bytes) -> None:
+    """A G2 designation without SS2 (ESC N), or SS2 alone, is not ISO-2022-JP-2."""
+    assert detect_escape_encoding(data) is None
+
+
+def test_iso2022_kr_header_beats_jp_2_designation() -> None:
+    """A KR stream that also holds ESC $ ( C stays ISO-2022-KR.
+
+    Before Python 3.15.3, ``iso2022_jp_2`` decodes the same bytes without an
+    error, but passes the KR shifts through and returns the Korean as ASCII
+    letters.  Later codecs reject the mix, so there is nothing to detect.
+    """
+    text = "안녕하세요 한국어 문서입니다."
+    data = text.encode("iso2022_kr") + b"\r\n\x1b$(C0!\x1b(B\r\n"
+    try:
+        data.decode("iso2022_kr")
+    except UnicodeDecodeError:
+        pytest.skip("this Python's iso2022_kr codec rejects ESC $ ( C")
+    result = detect(data)
+    assert result["encoding"] == "ISO-2022-KR"
+    assert result["language"] == "ko"
+    assert text in data.decode(result["encoding"])
+
+
+@pytest.mark.parametrize("designation", [b"\x1b$A", b"\x1b$B"])
+def test_iso2022_designation_in_utf8_terminal_log(designation: bytes) -> None:
+    """ISO-2022 is 7-bit, so UTF-8 text with a color code is not ISO-2022."""
+    data = "\x1b[32mcafé\x1b[0m sets ".encode() + designation + b" here"
+    assert data.decode("iso2022_jp_2")  # the codec alone would accept it
+    assert detect_escape_encoding(data) is None
+    assert detect(data)["encoding"] == "utf-8"
+
+
 def test_iso2022_jp_2004_without_base() -> None:
     """JIS X 0213 escape alone (no ESC$B/ESC$@/ESC(J) should detect JP-2004."""
     data = b"\x1b$(Q\x21\x21\x1b(B"
@@ -296,6 +372,44 @@ def test_hz_only_close_before_open() -> None:
     data = b"~} some text ~{ invalid"
     result = detect_escape_encoding(data)
     assert result is None
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"~~{a~~}",
+        b"See ~~{key~~} for details.",
+        b"~~~~{a~~~~}",
+        b"~{~}~~{a~~}",
+    ],
+)
+def test_hz_escaped_tilde_before_brace_is_not_a_shift(data: bytes) -> None:
+    """An even tilde run before ``{`` is escaped literal tildes, not a GB shift."""
+    assert not _has_valid_hz_regions(data, len(data), len(data))
+    assert detect_escape_encoding(data) is None
+    assert detect(data)["encoding"] == "ascii"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "~{ hello 你好世界",
+        "~{a你好",
+        "~~{a你好",
+        "~你好世界",
+        "~~你好世界",
+        "〓",
+    ],
+)
+def test_hz_escaped_tildes_beside_gb_regions(text: str) -> None:
+    """Escaped tildes in ASCII mode must not mask or break real GB regions."""
+    data = text.encode("hz")
+    result = detect_escape_encoding(data)
+    assert result is not None
+    assert result.encoding == "hz"
+    detected = detect(data)
+    assert detected["encoding"] == "HZ-GB-2312"
+    assert data.decode(detected["encoding"]) == text
 
 
 def test_utf7_short_base64_rejected() -> None:
@@ -435,6 +549,42 @@ def test_utf7_validator_is_linear_in_base64_blobs() -> None:
     assert time.perf_counter() - start < 1.0
 
 
+def test_utf7_b64_decode_is_linear_in_run_length() -> None:
+    """A long base64 run must not make the UTF-16 decode quadratic.
+
+    The decode loop never trimmed its bit buffer, so it grew to a
+    run-length integer that every sextet shifted again.  ``+A+A...`` is one
+    base64 run of the whole window; 200 KB of it cost 4.7s through
+    ``detect()`` and grew as the square.
+
+    A wall-clock budget cannot tell the two apart on every runner: the
+    linear decode of 128 KB takes 20ms on a laptop and over a second on
+    the free-threaded macOS job, which failed a 1s budget on half of one
+    day's runs.  The ratio between two run lengths can.  Quadrupling the
+    run quadruples a linear decode and multiplies the old one by about
+    15, so the bound sits between them with a 2x margin for noise, and
+    the best of three runs keeps a busy runner from inflating one side.
+
+    The run timed here is Russian text, which every check accepts, so
+    the whole decode runs.  ``+A+A...`` itself now stops at its second
+    code unit, which shares no script with the first.
+    """
+    russian = "Привет".encode("utf-7")[1:-1]
+    assert len(russian) == 16
+
+    def best_of_three(run: bytes) -> float:
+        best = float("inf")
+        for _ in range(3):
+            start = time.perf_counter()
+            assert _is_valid_utf7_b64(run)
+            best = min(best, time.perf_counter() - start)
+        return best
+
+    short = best_of_three(russian * 1024)
+    quadrupled = best_of_three(russian * 4096)
+    assert quadrupled / short < 8
+
+
 def test_utf7_base64_run_outrunning_the_bound_is_skipped() -> None:
     """A base64 run that reaches max_end while more follows is not judged.
 
@@ -479,3 +629,217 @@ def test_jis_x0213_2000_designation_falls_through() -> None:
 def test_hz_with_stray_tilde_falls_through() -> None:
     data = "你好世界".encode("hz") + b" ok " * 30 + b" a~b end"
     assert detect_escape_encoding(data) is None
+
+
+def _shifted(text: str) -> bytes:
+    """Return the base64 of *text* as one UTF-7 shifted run, without ``+`` and ``-``.
+
+    RFC 2152 lets an encoder keep ASCII inside a run, which Python's does
+    not do, so the run is built from the UTF-16 directly.
+    """
+    return base64.b64encode(text.encode("utf-16-be")).rstrip(b"=")
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        b"qt6-webengine-6.8.2+dfsg/LICENSES/Qt-GPL-exception-1.0.txt",
+        b"foo-1.0+dfsg/README.md",
+        b"qt6-webengine-6.8.2+dfsg/Gui.txt",
+        b"pkg-1.2.3+dfsg/LICENSE/README-file.txt",
+    ],
+)
+def test_utf7_rejects_path_under_a_plus_version_directory(path: bytes) -> None:
+    """A source path like ``pkg-1.0+dfsg/LICENSES/Qt-`` is ASCII (issue #432).
+
+    The run after the ``+`` has valid length, padding, and surrogates, but
+    it decodes to code units from unrelated scripts: the first of these to
+    a Han character, an unassigned code point, a Hangul syllable, a
+    Georgian letter, another Han character, and a private-use code point.
+    """
+    assert detect_escape_encoding(path) is None
+    assert detect(path)["encoding"] == "ascii"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Привет",  # Cyrillic
+        "Ελληνικά",  # Greek
+        "שלום",  # Hebrew
+        "مرحبا",  # Arabic
+        "สวัสดี",  # Thai, letters with combining marks
+        "日本語のテキストとカタカナ",  # Han, Hiragana, Katakana
+        "中文ㄅㄆㄇ",  # Han with Bopomofo
+        "한국어漢字",  # Hangul with Han
+        "ＡＶ機器の説明",  # fullwidth Latin in Japanese
+        "Ｗｅｂ사이트",  # fullwidth Latin in Korean
+        "Привет, мир! № 5 — «да»",  # one script with punctuation and digits
+        "naïve café",  # Latin with encoded ASCII
+        "😀 Привет 🎉",  # surrogate pairs beside one script
+        "—",  # punctuation alone
+    ],
+)
+def test_utf7_b64_accepts_text_that_shares_a_script(text: str) -> None:
+    assert _is_valid_utf7_b64(_shifted(text))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Привет日本",  # Cyrillic with Han
+        "Ελλάδα한국",  # Greek with Hangul
+        "かな한글",  # kana with Hangul: no language writes both
+        "ㄅㄆかな",  # Bopomofo with kana
+        "Привет\ue000",  # private use
+        "中\u20fc文",  # unassigned
+        "日本\ufdd0",  # noncharacter
+        "Кириллица with latin é",  # Cyrillic with a Latin letter
+    ],
+)
+def test_utf7_b64_rejects_text_without_a_shared_script(text: str) -> None:
+    assert not _is_valid_utf7_b64(_shifted(text))
+
+
+def test_utf7_run_of_mixed_scripts_does_not_hide_a_real_run() -> None:
+    """One run that fails the script check does not veto the others."""
+    data = b"pkg-1.0+dfsg/LICENSES/Qt-notes: " + "Привет".encode("utf-7")
+    result = detect_escape_encoding(data)
+    assert result is not None
+    assert result.encoding == "utf-7"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        b"Contact: dan+API@example.com",
+        b"dan+LICENSES@example.com",
+        b"<jane.doe+NEWSList@mail.example.co.uk>",
+        b"To: first_last+Work-2024@example.org\n",
+        b"mailto:bob+Q4Report@example.com for details.",
+    ],
+)
+def test_utf7_rejects_email_subaddress(line: bytes) -> None:
+    """``user+detail@example.com`` is an address, not a shift (issue #432).
+
+    ``+API`` alone passes every other check: it decodes to U+00F2, one
+    Latin-1 letter.
+    """
+    assert detect_escape_encoding(line) is None
+    assert detect(line)["encoding"] == "ascii"
+
+
+@pytest.mark.parametrize(
+    ("data", "pos", "expected"),
+    [
+        (b"dan+API@example.com", 3, True),
+        (b"a+b@c.d", 1, True),
+        (b"+API@example.com", 0, False),  # nothing before the plus
+        (b"see +API@example.com", 4, False),  # a space before the plus
+        (b"dan+API example.com", 3, False),  # no @
+        (b"dan+API@", 3, False),  # no domain
+        (b"dan+API@example", 3, False),  # no dot in the domain
+        (b"dan+API@example.", 3, False),  # nothing after the dot
+        (b"dan+API@.com", 3, False),  # empty first label
+        (b"dan+API", 3, False),  # ends inside the local part
+        (b"dan+" + b"x" * 65 + b"@example.com", 3, False),  # past 64 bytes
+        (b"dan+" + b"x" * 64 + b"@example.com", 3, True),
+        (b"dan+API@" + b"x" * 64 + b".com", 3, False),  # label past 63 bytes
+        (b"dan+API@" + b"x" * 63 + b".com", 3, True),
+    ],
+)
+def test_is_email_subaddress(data: bytes, pos: int, *, expected: bool) -> None:
+    assert data[pos] == ord("+")
+    assert _is_email_subaddress(data, pos) is expected
+
+
+def test_utf7_email_check_does_not_scan_a_long_label() -> None:
+    """Each email-shaped '+' reads a bounded amount of the window.
+
+    The scan for the dot after the first domain label ran to the end of
+    the window, so 31 pluses ahead of one ``@`` and a long label read the
+    label 31 times in a Python loop: 3s for a 1 MiB label.  Bounded at the
+    longest label an address may have, the label costs nothing and the
+    rest is one ``bytes.find``, so the budget is far from any runner.
+    """
+    data = b".+" * 31 + b".@" + b"a" * (1 << 20)
+    start = time.perf_counter()
+    assert not _has_valid_utf7_sequences(data, len(data), len(data))
+    assert time.perf_counter() - start < 1.0
+
+
+def test_utf7_email_shaped_run_leaves_other_runs_alone() -> None:
+    """Real UTF-7 beside a plus address is still UTF-7."""
+    data = "Привет".encode("utf-7") + b", dan+API@example.com"
+    result = detect_escape_encoding(data)
+    assert result is not None
+    assert result.encoding == "utf-7"
+
+
+def test_recommended_scripts_are_all_in_the_script_table() -> None:
+    assert set(SCRIPTS) >= _RECOMMENDED_SCRIPTS
+
+
+@pytest.mark.parametrize(
+    "char",
+    [
+        "\u00e9",  # Latin
+        "\u1ec7",  # Latin Extended Additional, a Vietnamese letter
+        "\u043f",  # Cyrillic
+        "\u0915",  # Devanagari
+        "\u10d0",  # Georgian
+        "\u2014",  # Common: em dash
+        "\u20ac",  # Common: euro sign
+        "\u0301",  # Inherited: combining acute
+        "\u3042",  # Hiragana
+        "\u4e2d",  # Han in every national set
+        "\ud55c",  # Hangul syllable in KS X 1001
+        "\u3131",  # Hangul compatibility jamo, also in KS X 1001
+    ],
+)
+def test_lone_unit_accepts_characters_in_common_use(char: str) -> None:
+    assert _plausible_lone_unit(ord(char))
+
+
+@pytest.mark.parametrize(
+    "unit",
+    [
+        0x0041,  # ASCII is never shifted alone
+        0x2C06,  # Glagolitic, an excluded script (+LAY, issue #371)
+        0x2846,  # Braille
+        0x1820,  # Mongolian, excluded
+        0x13A0,  # Cherokee, limited use
+        0x0378,  # unassigned
+        0xE000,  # private use
+        0xFDD0,  # noncharacter
+        0x38D1,  # Han Extension A (+ONE)
+        0x5FE6,  # Han outside every national set (+X+Y)
+        0x4E02,  # Han in JIS X 0212 only, three bytes in euc_jp
+        0xB620,  # Hangul syllable outside KS X 1001
+        0x1100,  # conjoining Hangul jamo, never written alone
+    ],
+)
+def test_lone_unit_rejects_characters_text_rarely_holds_alone(unit: int) -> None:
+    assert not _plausible_lone_unit(unit)
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b".B \\-crop WxH+X+Y",  # man page geometry: a Han character no set lists
+        b"return _v(m1, m2, h+ONE_THIRD)",  # Han Extension A
+        b"r'SCREEN)|COMMENT|FUNCTION\\s+KEY|'",  # Braille
+        b"truncate -s +10M test_file",  # Hangul syllable outside KS X 1001
+        b"greek capital letter kappa, U+039A",  # the same, from U+ notation
+    ],
+)
+def test_utf7_lone_unit_in_ascii_text_is_not_a_shift(data: bytes) -> None:
+    assert not _has_valid_utf7_sequences(data, len(data), len(data))
+    assert detect(data)["encoding"] == "ascii"
+
+
+def test_utf7_lone_vietnamese_letter_is_utf7() -> None:
+    """A lone letter from Latin Extended Additional is a real shifted run."""
+    data = "item \u1ec7 done".encode("utf-7")
+    assert data == b"item +Hsc done"
+    assert detect(data)["encoding"] == "utf-7"

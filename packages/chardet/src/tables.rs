@@ -21,6 +21,8 @@ static WEIGHTS: &[u8] = include_bytes!("tables/weights.bin");
 static MAXIMA: &[u8] = include_bytes!("tables/maxima.bin");
 static NORMS: &[u8] = include_bytes!("tables/norms.bin");
 static PAIRS: &[u8] = include_bytes!("tables/pairs.bin");
+static SCRIPTS: &[u8] = include_bytes!("tables/scripts.bin");
+static LONE: &[u8] = include_bytes!("tables/lone.bin");
 static CHARACTERS: &[u8] = include_bytes!("tables/characters.bin");
 static COMMONNESS: &[u8] = include_bytes!("../python/oxiport_chardet/models/idf.bin");
 
@@ -188,6 +190,18 @@ pub fn norm(model: usize, is_language: bool) -> f64 {
     let mut bytes = [0; 8];
     bytes.copy_from_slice(&NORMS[at..at + 8]);
     f64::from_le_bytes(bytes)
+}
+
+/// Returns the sets of scripts that a UTF-16 unit is written together with, as bits. It has none if it is no character.
+pub fn script_sets(unit: u16) -> u128 {
+    let runs = SCRIPTS.as_chunks::<3>().0;
+    let next = runs.partition_point(|run| u16::from_le_bytes([run[0], run[1]]) <= unit);
+    names::SCRIPT_SETS[runs[next - 1][2] as usize]
+}
+
+/// Whether text is likely to have this character between characters of ASCII.
+pub fn is_lone_character(unit: u16) -> bool {
+    LONE[unit as usize >> 3] >> (unit & 7) & 1 == 1
 }
 
 /// Returns how much a pair of bytes tells: 1 if every model has it.

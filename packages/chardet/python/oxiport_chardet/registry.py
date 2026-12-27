@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import codecs
 import dataclasses
+import encodings
 import functools
 import warnings
 from collections.abc import Iterable
+from encodings.aliases import aliases as _stdlib_aliases
 from types import MappingProxyType
 from typing import Literal
 
@@ -142,6 +144,20 @@ class EncodingInfo:
     #: by their own stages.
     is_multibyte_cjk: bool
     languages: tuple[str, ...]
+    #: The Windows/CP code page that stands in for this encoding in
+    #: practice (``iso8859-1`` -> ``cp1252``, ``euc_kr`` -> ``cp949``), as a
+    #: canonical registry name, or ``None`` when there is none.  It decodes
+    #: nearly everything this encoding does, though not always byte for
+    #: byte: the Windows code pages leave a few positions undefined that
+    #: the ISO standards map, and cp932 is a superset of plain Shift_JIS
+    #: rather than of JIS X 0213, so code that swaps one name for the other
+    #: checks the data first.  A code page that only resembles the
+    #: encoding is not one: cp1250, cp1251, cp1253, cp1255, cp1256 and
+    #: cp1257 move printable characters of their ISO counterparts, so
+    #: those entries have none.  A codec fact only: which pairs the
+    #: ``prefer_superset`` option applies is
+    #: :data:`chardet.output_names.PREFERRED_SUPERSET`'s call (ADR-0007).
+    superset: str | None = None
 
     @property
     def is_multibyte(self) -> bool:
@@ -192,6 +208,7 @@ _REGISTRY_ENTRIES = (
         era=EncodingEra.MODERN_WEB,
         is_multibyte_cjk=False,
         languages=(),
+        superset="cp1252",
     ),
     EncodingInfo(
         name="utf-8",
@@ -323,10 +340,12 @@ _REGISTRY_ENTRIES = (
         aliases=(
             "EUC-JIS-2004",
             "euc-jp",
+            "euc_jp",
             "eucjp",
             "ujis",
             "u-jis",
             "euc-jisx0213",
+            "euc_jisx0213",
             "cseucpkdfmtjapanese",
             "x-euc-jp",
         ),
@@ -340,6 +359,7 @@ _REGISTRY_ENTRIES = (
         era=EncodingEra.MODERN_WEB,
         is_multibyte_cjk=True,
         languages=("ko",),
+        superset="cp949",
     ),
     EncodingInfo(
         # Note: "chinese" is NOT listed here because the label is
@@ -383,8 +403,10 @@ _REGISTRY_ENTRIES = (
         aliases=(
             "ISO-2022-JP-2",
             "iso-2022-jp",
+            "iso2022_jp",
             "csiso2022jp",
             "iso2022-jp-1",
+            "iso2022_jp_1",
             "csiso2022jp2",
         ),
         era=EncodingEra.MODERN_WEB,
@@ -393,7 +415,7 @@ _REGISTRY_ENTRIES = (
     ),
     EncodingInfo(
         name="iso2022_jp_2004",
-        aliases=("ISO-2022-JP-2004", "iso2022-jp-3"),
+        aliases=("ISO-2022-JP-2004", "iso2022-jp-3", "iso2022_jp_3"),
         era=EncodingEra.MODERN_WEB,
         is_multibyte_cjk=True,
         languages=("ja",),
@@ -422,6 +444,7 @@ _REGISTRY_ENTRIES = (
             "shiftjis",
             "s_jis",
             "shift-jisx0213",
+            "shift_jisx0213",
             "x-sjis",
             "csshiftjis",
             "ms_kanji",
@@ -429,6 +452,7 @@ _REGISTRY_ENTRIES = (
         era=EncodingEra.MODERN_WEB,
         is_multibyte_cjk=True,
         languages=("ja",),
+        superset="cp932",
     ),
     # Windows code pages - Modern Web
     EncodingInfo(
@@ -530,6 +554,7 @@ _REGISTRY_ENTRIES = (
         era=EncodingEra.MODERN_WEB,
         is_multibyte_cjk=False,
         languages=("th",),
+        superset="cp874",
     ),
     # === LEGACY_ISO ===
     EncodingInfo(
@@ -538,6 +563,7 @@ _REGISTRY_ENTRIES = (
         era=EncodingEra.LEGACY_ISO,
         is_multibyte_cjk=False,
         languages=_WESTERN,
+        superset="cp1252",
     ),
     EncodingInfo(
         name="iso8859-2",
@@ -606,7 +632,10 @@ _REGISTRY_ENTRIES = (
         # ISO-8859-8-I ("logical", -I) to signal Hebrew bidi ordering, but
         # Python's stdlib has a single ``iso8859-8`` codec -- the bidi
         # distinction is a higher-layer concern.  All variants collapse
-        # onto this one canonical.
+        # onto this one canonical.  It has no ``superset``: cp1255 reads
+        # the letters alike, but an iso8859-8 answer is what marks
+        # visual-order text (the model trains on both orders, cp1255's on
+        # logical only), and renaming it would hide that from the caller.
         name="iso8859-8",
         aliases=(
             "ISO-8859-8",
@@ -630,6 +659,7 @@ _REGISTRY_ENTRIES = (
         era=EncodingEra.LEGACY_ISO,
         is_multibyte_cjk=False,
         languages=("tr",),
+        superset="cp1254",
     ),
     EncodingInfo(
         name="iso8859-10",
@@ -993,6 +1023,36 @@ REGISTRY: MappingProxyType[str, EncodingInfo] = MappingProxyType(
     {e.name: e for e in _REGISTRY_ENTRIES}
 )
 
+#: The Windows superset of each multi-byte CJK encoding that has one
+#: (``shift_jis_2004`` -> ``cp932``, ``euc_kr`` -> ``cp949``).  The one
+#: selection the markup promotion and the dead-heat promotion share; the
+#: ISO/Windows pairs stay out of both (ADR-0007).
+CJK_SUPERSETS: MappingProxyType[str, str] = MappingProxyType(
+    {
+        e.name: e.superset
+        for e in _REGISTRY_ENTRIES
+        if e.is_multibyte_cjk and e.superset is not None
+    }
+)
+
+# Names ``codecs.lookup`` may be asked about, normalized the way its search
+# function normalizes them: the stdlib alias table (aliases and module names)
+# plus the registry's own names.  Anything else is a miss there, and
+# ``encodings.search_function`` keeps every miss in a module-level dict that
+# has no bound before Python 3.13.13 / 3.14.4 (python/cpython#146054), so an
+# untrusted name that reaches it is retained for the life of the process.
+_STDLIB_CODEC_NAMES: frozenset[str] = frozenset(
+    (
+        *_stdlib_aliases,
+        *_stdlib_aliases.values(),
+        *(
+            encodings.normalize_encoding(n.lower())
+            for e in _REGISTRY_ENTRIES
+            for n in (e.name, *e.aliases)
+        ),
+    )
+)
+
 
 # Bounded because *name* comes from untrusted markup (``<meta charset>``,
 # ``<?xml encoding>``) and the set of distinct spellings is unbounded.  1024
@@ -1013,7 +1073,15 @@ def lookup_encoding(name: str) -> EncodingName | None:
         for alias in entry.aliases:
             if alias.lower() == lowered:
                 return entry.name
-    # Fallback: resolve through Python's codec registry
+    # Fallback: resolve through Python's codec registry, which is only asked
+    # about names it can answer (see _STDLIB_CODEC_NAMES).  The search
+    # function tries a dotted name both as is and with the dots folded.
+    normalized = encodings.normalize_encoding(lowered)
+    if (
+        normalized not in _STDLIB_CODEC_NAMES
+        and normalized.replace(".", "_") not in _STDLIB_CODEC_NAMES
+    ):
+        return None
     try:
         codec_name = codecs.lookup(name).name
     except (LookupError, ValueError):
@@ -1029,9 +1097,12 @@ def _validate_encoding(name: str, param_name: str) -> str:
     :param name: The encoding name to validate.
     :param param_name: Parameter name for error messages.
     :returns: The canonical encoding name.
-    :raises ValueError: If the encoding name is unknown.
+    :raises ValueError: If the encoding name is unknown or not a string.
     """
-    canonical = lookup_encoding(name)
+    # A non-string is rejected here like any other unknown name.  Left to
+    # lookup_encoding it surfaced as an AttributeError or TypeError from
+    # deep inside, naming neither the value nor the option (#435).
+    canonical = lookup_encoding(name) if isinstance(name, str) else None
     if canonical is None:
         msg = f"Unknown encoding {name!r} in {param_name}"
         raise ValueError(msg)

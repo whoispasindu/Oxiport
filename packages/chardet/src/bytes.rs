@@ -98,3 +98,8 @@ pub fn is_at(data: &[u8], position: usize, wanted: &[u8]) -> bool {
     data.get(position..position + wanted.len())
         .is_some_and(|part| part.eq_ignore_ascii_case(wanted))
 }
+
+/// Whether a byte is a character of ASCII text.
+pub fn is_plain(byte: &u8) -> bool {
+    matches!(byte, b'\t' | b'\n' | b'\r' | b' '..=b'~')
+}

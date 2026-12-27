@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import codecs
+import encodings
 from types import MappingProxyType
 from typing import get_args
 
@@ -372,6 +373,25 @@ def test_lookup_encoding_cache_is_bounded():
     assert lookup_encoding("windows-1252") == "cp1252"
 
 
+def test_lookup_encoding_keeps_unknown_names_out_of_stdlib_cache():
+    """Names the stdlib cannot resolve never reach ``codecs.lookup``.
+
+    ``encodings.search_function`` records every miss in a module-level
+    dict, unbounded before Python 3.13.13 / 3.14.4, so each untrusted
+    charset token forwarded to it would stay in memory for the life of
+    the process, whatever the bound on this function's own cache.
+    """
+    size = len(encodings._cache)
+    for i in range(1234):
+        assert lookup_encoding(f"bogus-charset-{i}") is None
+    assert len(encodings._cache) == size
+    # Spellings only the stdlib alias table knows still resolve through it,
+    # including the dotted aliases and a codec module that has no alias.
+    assert lookup_encoding("ISO_8859-1:1987") == "iso8859-1"
+    assert lookup_encoding("ANSI_X3.4-1968") == "ascii"
+    assert lookup_encoding("utf_8_sig") == "utf-8-sig"
+
+
 def test_lookup_encoding_python_only_codec():
     """Names Python knows but chardet doesn't resolve to None.
 
@@ -393,3 +413,42 @@ def test_is_multibyte_is_a_deprecated_alias():
     entry = REGISTRY["shift_jis_2004"]
     with pytest.warns(DeprecationWarning, match="is_multibyte_cjk"):
         assert entry.is_multibyte is entry.is_multibyte_cjk
+
+
+def test_superset_values_are_canonical_registry_names():
+    """``EncodingInfo.superset`` names a registry entry, never an alias."""
+    with_superset = {e.name: e.superset for e in REGISTRY.values() if e.superset}
+    assert with_superset
+    for name, superset in with_superset.items():
+        assert superset in REGISTRY, name
+        assert superset != name
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("euc_jp", "euc_jis_2004"),
+        ("euc_jisx0213", "euc_jis_2004"),
+        ("u_jis", "euc_jis_2004"),
+        ("iso2022_jp", "iso2022_jp_2"),
+        ("iso2022_jp_1", "iso2022_jp_2"),
+        ("iso-2022-jp-1", "iso2022_jp_2"),
+        ("iso2022_jp_3", "iso2022_jp_2004"),
+        ("iso-2022-jp-3", "iso2022_jp_2004"),
+        ("shift_jisx0213", "shift_jis_2004"),
+    ],
+)
+def test_lookup_encoding_python_japanese_names(name: str, expected: str):
+    """Names from Python's codec table and ``codecs.lookup().name`` resolve."""
+    assert lookup_encoding(name) == expected
+
+
+def test_lookup_encoding_resolves_the_codec_name_of_every_alias():
+    """What ``codecs.lookup`` calls a registry name is known as well."""
+    for entry in REGISTRY.values():
+        for alias in (entry.name, *entry.aliases):
+            try:
+                codec_name = codecs.lookup(alias).name
+            except LookupError:
+                continue
+            assert lookup_encoding(codec_name) is not None, codec_name

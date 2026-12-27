@@ -29,13 +29,14 @@ const LEADS_MIN_HIGH: usize = 16;
 const FALLBACK_CONFIDENCE: f64 = 0.10;
 const BINARY: &str = "application/octet-stream";
 const TEXT: &str = "text/plain";
+const UTF_7: Id = Id::named("utf-7");
 const UTF_8: Id = Id::named("utf-8");
 
 /// What the caller wants.
 pub struct Request {
     pub allowed: Encodings,
-    pub no_match: Id,
-    pub empty: Id,
+    pub no_match: Option<Id>,
+    pub empty: Option<Id>,
     pub is_full: bool,
     pub is_truncated: bool,
 }
@@ -68,16 +69,16 @@ pub fn run(host: &Host, data: &[u8], request: &Request, is_first: bool) -> PyRes
 }
 
 impl Request {
-    fn fallback(&self, encoding: Id, argument: &'static str) -> Outcome {
-        let is_allowed = self.allowed.has(encoding);
+    fn fallback(&self, wanted: Option<Id>, argument: &'static str) -> Outcome {
+        let encoding = wanted.filter(|id| self.allowed.has(*id));
         Outcome {
             found: vec![Found {
-                encoding: is_allowed.then_some(encoding),
-                confidence: if is_allowed { FALLBACK_CONFIDENCE } else { 0.0 },
+                encoding,
+                confidence: encoding.map_or(0.0, |_| FALLBACK_CONFIDENCE),
                 language: None,
                 mime: None,
             }],
-            excluded: (!is_allowed).then_some(argument),
+            excluded: (encoding != wanted).then_some(argument),
         }
     }
 
@@ -113,18 +114,22 @@ fn certain(
     request: &Request,
 ) -> PyResult<(bool, Option<Found>)> {
     let is_allowed = |found: &Found| request.allows(found);
+    let declared = |utf8| markup::detect(host, data, counts, request.allowed, utf8);
     let mark = marks::detect(host, data, counts, request.is_truncated)?;
     if let Some(found) = mark.filter(is_allowed) {
-        return Ok((false, Some(found)));
+        let is_ascii = found.encoding == Some(UTF_7);
+        let better = if is_ascii { declared(None)? } else { None };
+        return Ok((false, better.or(Some(found))));
     }
     if let Some(found) = wide::detect(host, data, counts)?.filter(is_allowed)
         && let Some(encoding) = found.encoding
         && decode::can_all(host, encoding, counts)?
     {
-        return Ok((false, Some(found)));
+        return Ok((false, magic::detect_in_wide(data).or(Some(found))));
     }
     if let Some(found) = escape::detect(host, data, counts)?.filter(is_allowed) {
-        return Ok((false, Some(found)));
+        let better = declared(None)?.filter(|it| !(is_iso_2022(it) && is_iso_2022(&found)));
+        return Ok((false, better.or(Some(found))));
     }
     if let Some(found) = magic::detect(data) {
         return Ok((false, Some(found)));
@@ -139,17 +144,15 @@ fn certain(
         return Ok((is_utf8, Some(Found::file(BINARY, CERTAIN))));
     }
     let utf8 = utf8.filter(is_allowed);
-    if let Some(found) = markup::detect(host, data, counts)?.filter(is_allowed) {
-        let found = match utf8 {
-            Some(utf8) if utf8.encoding != found.encoding => Found {
-                mime: found.mime,
-                ..utf8
-            },
-            _ => markup::promote(host, data, counts, found, request.allowed)?,
-        };
+    if let Some(found) = declared(utf8)? {
         return Ok((is_utf8, Some(found)));
     }
     Ok((is_utf8, ascii.filter(is_allowed).or(utf8)))
+}
+
+fn is_iso_2022(found: &Found) -> bool {
+    let name = found.encoding.map(|id| id.info().name);
+    name.is_some_and(|name| name.starts_with("iso2022"))
 }
 
 /// Scores the encodings that can decode the bytes.

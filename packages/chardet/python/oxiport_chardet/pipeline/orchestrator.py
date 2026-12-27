@@ -22,8 +22,8 @@ from oxiport_chardet.pipeline.binary import is_binary
 from oxiport_chardet.pipeline.bom import detect_bom
 from oxiport_chardet.pipeline.escape import detect_escape_encoding
 from oxiport_chardet.pipeline.language import fill_languages
-from oxiport_chardet.pipeline.magic import detect_magic
-from oxiport_chardet.pipeline.markup import detect_markup_charset, promote_markup_superset
+from oxiport_chardet.pipeline.magic import detect_magic, detect_magic_over_wide_text
+from oxiport_chardet.pipeline.markup import detect_markup_charset
 from oxiport_chardet.pipeline.postprocess import postprocess_results
 from oxiport_chardet.pipeline.statistical import score_candidates
 from oxiport_chardet.pipeline.structural import (
@@ -55,21 +55,29 @@ _STAT_SCORE_MAX_BYTES = 16384
 
 
 def _make_fallback_or_none(
-    encoding: str,
+    encoding: str | None,
     allowed: frozenset[str],
     param_name: str,
+    stacklevel: int = 6,
 ) -> list[DetectionResult]:
     """Return a low-confidence result for *encoding*, or ``encoding=None`` if filtered out.
 
-    ``stacklevel=5`` targets the public caller:
-    detect() -> run_pipeline() -> _run_pipeline_core() -> _make_fallback_or_none().
+    An *encoding* of ``None`` is the caller asking for ``encoding=None``
+    in this case, so it gets that result with no warning.
+
+    The default ``stacklevel=6`` targets the public caller: detect() ->
+    DetectionRequest.run() -> run_pipeline() -> _run_pipeline_core() ->
+    _make_fallback_or_none().  A caller one frame deeper
+    (:func:`_hold_validity_past_cap`) passes 7.
     """
+    if encoding is None:
+        return [_NONE_RESULT]
     if encoding not in allowed:
         warnings.warn(
             f"{param_name} {encoding!r} is excluded by "
             f"include_encodings/exclude_encodings; returning encoding=None",
             UserWarning,
-            stacklevel=5,
+            stacklevel=stacklevel,
         )
         return [_NONE_RESULT]
     return [DetectionResult(encoding=encoding, confidence=0.10, language=None)]
@@ -80,7 +88,7 @@ def _hold_validity_past_cap(
     evidence: bytes,
     results: list[DetectionResult],
     allowed: frozenset[str],
-    no_match_encoding: str,
+    no_match_encoding: str | None,
 ) -> list[DetectionResult]:
     """Keep the validity contract for the part of the window past the evidence cap.
 
@@ -109,7 +117,9 @@ def _hold_validity_past_cap(
     for i, r in enumerate(results):
         if r.encoding is not None and decodes_without_error(data, r.encoding):
             return results if i == 0 else results[i:]
-    return _make_fallback_or_none(no_match_encoding, allowed, "no_match_encoding")
+    return _make_fallback_or_none(
+        no_match_encoding, allowed, "no_match_encoding", stacklevel=7
+    )
 
 
 # Minimum structural score (valid multi-byte sequences / lead bytes) required
@@ -260,15 +270,15 @@ def _with_default_mime(result: DetectionResult) -> DetectionResult:
     return DetectionResult(result.encoding, result.confidence, result.language, mime)
 
 
-def _run_pipeline_core(  # noqa: PLR0913
+def _run_pipeline_core(  # noqa: PLR0913, PLR0915
     data: bytes,
     encoding_era: EncodingEra,
     max_bytes: int = DEFAULT_MAX_BYTES,
     *,
     include_encodings: frozenset[str] | None = None,
     exclude_encodings: frozenset[str] | None = None,
-    no_match_encoding: str = "cp1252",
-    empty_input_encoding: str = "utf-8",
+    no_match_encoding: str | None = "cp1252",
+    empty_input_encoding: str | None = "utf-8",
     full_ranking: bool = False,
     input_truncated: bool = False,
 ) -> list[DetectionResult]:
@@ -292,6 +302,13 @@ def _run_pipeline_core(  # noqa: PLR0913
     # UTF-16/32 data looks binary due to null bytes)
     bom_result = detect_bom(data, input_truncated=input_truncated)
     if bom_result is not None and bom_result.encoding in allowed:
+        # The UTF-7 signature is five ASCII bytes, not a byte order mark
+        # no other charset would hold, so it yields to a declaration the
+        # way the escape stage's answers do below.
+        if bom_result.encoding == "utf-7":
+            declared = detect_markup_charset(data, allowed)
+            if declared is not None:
+                return [declared]
         return [bom_result]
 
     # Stage 1a+: UTF-16/32 null-byte pattern detection (for files without
@@ -307,7 +324,9 @@ def _run_pipeline_core(  # noqa: PLR0913
         and utf1632_result.encoding in allowed
         and decodes_without_error(data, utf1632_result.encoding)
     ):
-        return [utf1632_result]
+        # A small image or archive can pass for UTF-16, so a file signature
+        # gets a say before the answer is final.
+        return [detect_magic_over_wide_text(data) or utf1632_result]
 
     # Escape-sequence encodings (ISO-2022, HZ-GB-2312, UTF-7): must run
     # before binary detection (ESC is a control byte) and before ASCII
@@ -318,6 +337,23 @@ def _run_pipeline_core(  # noqa: PLR0913
         and escape_result.encoding is not None
         and escape_result.encoding in allowed
     ):
+        # Escape sequences are ASCII bytes that a page in any charset can
+        # hold, so a declaration that decodes the window is the better
+        # evidence and wins, as it does in every browser.  The exception
+        # is an ISO-2022 answer under a declared ISO-2022 name: that is
+        # the same family, and the designations name the variant.  The
+        # head scan costs a few microseconds on a stream that declares
+        # nothing.
+        declared = detect_markup_charset(data, allowed)
+        if (
+            declared is not None
+            and declared.encoding is not None
+            and not (
+                escape_result.encoding.startswith("iso2022")
+                and declared.encoding.startswith("iso2022")
+            )
+        ):
+            return [declared]
         return [escape_result]
 
     # Magic number detection for known binary formats — runs before
@@ -349,33 +385,11 @@ def _run_pipeline_core(  # noqa: PLR0913
     ):
         return [_BINARY_RESULT]
 
-    # Stage 1b: Markup charset extraction (before ASCII/UTF-8 so explicit
-    # declarations like <?xml encoding="iso-8859-1"?> are honoured even
-    # when the bytes happen to be pure ASCII).
-    markup_result = detect_markup_charset(data)
-    if markup_result is not None and markup_result.encoding in allowed:
-        # A declaration is honoured over pure ASCII (the declared encoding
-        # decodes those bytes identically), but not over genuine UTF-8
-        # structure: data containing valid multi-byte UTF-8 sequences is
-        # UTF-8 regardless of what the (frequently stale) declaration
-        # claims, and decoding it as the declared encoding would produce
-        # mojibake.  Keep the markup mime type; only the encoding wins.
-        if (
-            utf8_precheck is not None
-            and utf8_precheck.encoding != markup_result.encoding
-            and utf8_precheck.encoding in allowed
-        ):
-            return [
-                DetectionResult(
-                    utf8_precheck.encoding,
-                    utf8_precheck.confidence,
-                    utf8_precheck.language,
-                    markup_result.mime_type,
-                )
-            ]
-        # The stage already holds every declaration it returns, and the
-        # promotion it may apply, to the whole window.
-        markup_result = promote_markup_superset(data, markup_result, allowed)
+    # Stage 1b: Markup charset extraction.  The stage owns the whole
+    # declaration decision: decode checks, superset promotion, the allowed
+    # gate, and the UTF-8 override (see its docstring).
+    markup_result = detect_markup_charset(data, allowed, utf8_precheck)
+    if markup_result is not None:
         return [markup_result]
 
     # Stage 1c: ASCII (use pre-computed result)
@@ -476,8 +490,8 @@ def run_pipeline(  # noqa: PLR0913
     *,
     include_encodings: frozenset[str] | None = None,
     exclude_encodings: frozenset[str] | None = None,
-    no_match_encoding: str = "cp1252",
-    empty_input_encoding: str = "utf-8",
+    no_match_encoding: str | None = "cp1252",
+    empty_input_encoding: str | None = "utf-8",
     full_ranking: bool = False,
     input_truncated: bool = False,
 ) -> list[DetectionResult]:
@@ -488,8 +502,10 @@ def run_pipeline(  # noqa: PLR0913
     :param max_bytes: Maximum number of bytes to process.
     :param include_encodings: If not ``None``, only return these encodings.
     :param exclude_encodings: If not ``None``, never return these encodings.
-    :param no_match_encoding: Encoding returned when no candidate survives.
-    :param empty_input_encoding: Encoding returned for empty input.
+    :param no_match_encoding: Encoding returned when no candidate survives,
+        or ``None`` for an ``encoding=None`` result.
+    :param empty_input_encoding: Encoding returned for empty input, or
+        ``None`` for an ``encoding=None`` result.
     :param full_ranking: When ``True``, statistical scoring evaluates every
         candidate so the returned list is complete (``detect_all`` needs
         this).  When ``False``, candidates that provably cannot affect the
@@ -506,10 +522,9 @@ def run_pipeline(  # noqa: PLR0913
         (encoding_era, include_encodings, exclude_encodings, no_match_encoding, empty_input_encoding),
         input_truncated or len(data) > max_bytes,
         full_ranking,
-        stacklevel=5,
     )
     if found is not None:
-        return [DetectionResult(**answer) for answer in found]
+        return [DetectionResult(*answer) for answer in found]
     results = _run_pipeline_core(
         data,
         encoding_era,

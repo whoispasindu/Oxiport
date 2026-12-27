@@ -16,7 +16,7 @@ pip install oxiport-chardet
 
 ```python
 chardet.detect("Съешь же ещё этих мягких французских булок, да выпей чаю.".encode("koi8-r"))
-# {'encoding': 'KOI8-R', 'confidence': 0.21167114437282675, 'language': 'ru', 'mime_type': 'text/plain'}
+# {'encoding': 'KOI8-R', 'confidence': 0.2029620806122239, 'language': 'ru', 'mime_type': 'text/plain'}
 ```
 
 The command is called `oxiport-chardetect` and takes the same arguments as `chardetect`.
@@ -25,23 +25,23 @@ The command is called `oxiport-chardetect` and takes the same arguments as `char
 
 | Operation | chardet | oxiport | Speedup |
 | --- | ---: | ---: | ---: |
-| Detect two English words | 0.0772 ms | 0.0025 ms | 30x |
-| Detect 9 KB of English | 0.348 ms | 0.0082 ms | 42x |
-| Detect 1 KB of Russian in UTF-8 | 0.224 ms | 0.0055 ms | 40x |
-| Detect 200 KB of Russian in UTF-8 | 0.654 ms | 0.189 ms | 3x |
-| Detect 700 bytes of French in Windows-1252 | 0.747 ms | 0.0246 ms | 30x |
-| Detect 600 bytes of Russian in Windows-1251 | 0.472 ms | 0.0076 ms | 62x |
-| Detect 200 KB of Russian in Windows-1251 | 11.3 ms | 0.0738 ms | 153x |
-| Detect 600 bytes of Japanese in Shift JIS | 0.501 ms | 0.0096 ms | 52x |
-| List all encodings for 600 bytes of Russian | 0.484 ms | 0.0176 ms | 27x |
-| Read the declared encoding of 13 KB of HTML | 0.383 ms | 0.0285 ms | 13x |
-| Recognise a PNG file | 0.0322 ms | 0.0176 ms | 1.8x |
-| Start Python, import the library and detect once | 291 ms | 137 ms | 2x |
-| Start Python and import the library | 152 ms | 139 ms | 1x |
+| Detect two English words | 0.0757 ms | 0.0045 ms | 17x |
+| Detect 9 KB of English | 0.175 ms | 0.0097 ms | 18x |
+| Detect 1 KB of Russian in UTF-8 | 0.146 ms | 0.0078 ms | 19x |
+| Detect 200 KB of Russian in UTF-8 | 0.485 ms | 0.209 ms | 2.3x |
+| Detect 700 bytes of French in Windows-1252 | 0.629 ms | 0.0247 ms | 25x |
+| Detect 600 bytes of Russian in Windows-1251 | 0.492 ms | 0.0118 ms | 42x |
+| Detect 200 KB of Russian in Windows-1251 | 2.71 ms | 0.0845 ms | 32x |
+| Detect 600 bytes of Japanese in Shift JIS | 0.446 ms | 0.0132 ms | 34x |
+| List all encodings for 600 bytes of Russian | 0.522 ms | 0.0531 ms | 9.8x |
+| Read the declared encoding of 13 KB of HTML | 0.212 ms | 0.03 ms | 7.1x |
+| Recognise a PNG file | 0.0239 ms | 0.0207 ms | 1.2x |
+| Start Python, import the library and detect once | 332 ms | 158 ms | 2.1x |
+| Start Python and import the library | 171 ms | 157 ms | 1.1x |
 
-Measured on an Intel Core i5-13420H, Windows 11, CPython 3.12.15, chardet 7.7.0 with its own compiled files, on Dec 23,
+Measured on an Intel Core i5-13420H, Windows 11, CPython 3.12.15, chardet 7.8.0 with its own compiled files, on Dec 27,
 2026. Run `pytest bench` to measure it yourself. Both libraries ran on the same processor cores, and the table shows the
-lower of two runs. Starting Python alone takes about 42 ms.
+lower of two runs. Starting Python alone takes about 38 ms.
 
 Text in older encodings gains the most, because it has to be compared with hundreds of language models. The original also
 reads those models when it first needs them, which takes about 0.15 s. Here they are part of the compiled file. Files that
@@ -49,8 +49,8 @@ are recognised by their first bytes were already fast.
 
 ## Compatibility
 
-12,024 upstream tests of chardet 7.7.0 pass here, unmodified, and the 12 that upstream marks as known failures fail here
-too. They check each of its 3,165 sample files. Random text, bytes and options are also compared with the original on
+12,864 upstream tests of chardet 7.8.0 pass here, unmodified, and the 13 that upstream marks as known failures fail here
+too. They check each of its 3,135 sample texts. Random text, bytes and options are also compared with the original on
 every change. [COMPAT.md](https://github.com/whoispasindu/Oxiport/blob/main/packages/chardet/COMPAT.md) lists the known
 differences.
 

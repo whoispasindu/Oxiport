@@ -12,7 +12,7 @@ use crate::score::{entries, is_rare};
 use crate::tables::{ART, Encodings, Id, MODEL_LANGUAGES};
 
 /// Scores that are closer than this say nothing.
-const DEAD_HEAT: f64 = 0.0001;
+pub const DEAD_HEAT: f64 = 0.0001;
 const RARE_MARGIN: f64 = 0.02;
 const RARE_MAX: f64 = 0.15;
 const REACH: f64 = RARE_MARGIN + 2.0 * BAND;
@@ -56,6 +56,11 @@ const NICHE_LATIN: [(Id, ByteSet); 4] = [
         ]),
     ),
 ];
+
+const HP_ROMAN8: Id = Id::named("hp-roman8");
+
+/// Punctuation in HP-Roman8 that Latin-1 has other characters for.
+const HP_ROMAN8_MARKS: ByteSet = ByteSet::of(&[184, 185, 189, 242, 244, 246, 251, 253]);
 
 const KOI8_R: Id = Id::named("koi8-r");
 const KOI8_T: Id = Id::named("koi8-t");
@@ -238,16 +243,21 @@ fn demote_niche_latin(evidence: &Evidence, found: &mut Vec<Found>) {
 }
 
 fn is_demoted(evidence: &Evidence, top: (Found, Id), target: Found, bytes: &ByteSet) -> bool {
-    if evidence.present.and(bytes).is_empty() {
-        return true;
-    }
     let Some(other) = target.encoding else {
         return false;
     };
     let (top, encoding) = top;
-    if top.confidence - target.confidence > BAND {
-        return false;
-    }
+    let has = |bytes| !evidence.present.and(bytes).is_empty();
+    let bytes = if has(bytes) {
+        if top.confidence - target.confidence > BAND {
+            return false;
+        }
+        bytes
+    } else if encoding == HP_ROMAN8 && has(&HP_ROMAN8_MARKS) {
+        &HP_ROMAN8_MARKS
+    } else {
+        return true;
+    };
     let only = |found: &Found| found.language.map(|language| 1 << language);
     let rivals = ((encoding, only(&top)), (other, only(&target)));
     let winner = arbitrate(evidence.data, &evidence.present, rivals.0, rivals.1, bytes);

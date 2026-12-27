@@ -28,8 +28,17 @@ CODECS = [
 ]
 JAMO = bytes([0xA4, 0xD4])
 UNDEFINED = 0xFFFF
-OTHER, LETTER, MARK, SPACE, SEPARATOR, CONTROL, UNSURE = range(7)
-GROUPS = {"L": LETTER, "M": MARK, "Zs": SPACE, "Zl": SEPARATOR, "Zp": SEPARATOR, "Cn": UNSURE, "C": CONTROL}
+OTHER, LETTER, MARK, SPACE, SEPARATOR, CONTROL, UNSURE, FORMAT = range(8)
+GROUPS = {
+    "L": LETTER,
+    "M": MARK,
+    "Zs": SPACE,
+    "Zl": SEPARATOR,
+    "Zp": SEPARATOR,
+    "Cn": UNSURE,
+    "Cf": FORMAT,
+    "C": CONTROL,
+}
 
 
 def bitmap(numbers: list[int], size: int) -> bytes:
@@ -132,6 +141,30 @@ def categories(known: list[int] | None = None) -> bytes:
     return result
 
 
+def scripts() -> bytes:
+    """Return where another script begins in the UTF-16 units, and the number of the script."""
+    from oxiport_chardet.pipeline.escape import _script_sets
+
+    units, _ = _script_sets()
+    starts = [unit for unit in range(65536) if unit == 0 or units[unit] != units[unit - 1]]
+    return b"".join(struct.pack("<HB", unit, units[unit]) for unit in starts)
+
+
+def script_sets() -> list[str]:
+    """Return the sets of scripts that every script is written together with."""
+    from oxiport_chardet.pipeline.escape import _script_sets
+
+    return [hex(sets % (1 << 128)) for sets in _script_sets()[1]]
+
+
+def lone_characters() -> bytes:
+    """Return the characters that are likely to be the only one between two shifts in UTF-7."""
+    from oxiport_chardet.pipeline.escape import _plausible_lone_unit
+
+    surrogates = range(0xD800, 0xE000)
+    return bitmap([unit for unit in range(65536) if unit not in surrogates and _plausible_lone_unit(unit)], 65536)
+
+
 class Models:
     """The models in the order of the registry, each encoding's in the order of the original."""
 
@@ -229,6 +262,7 @@ def names(models: Models, confused: list[str]) -> str:
             constant("MODEL_LANGUAGES", "u8", [str(language[name]) for name, _, _ in models.all]),
             constant("PAIRS", "(u8, u8, u16, u8)", confused),
             constant("ROOTS", "u8", list(map(str, roots))),
+            constant("SCRIPT_SETS", "u128", script_sets()),
             f"pub const RARE: u64 = {rare:#x};\n",
             f"pub const ART: u8 = {language[ART_LANGUAGE]};\n",
         ]
@@ -247,6 +281,8 @@ def tables() -> dict[str, bytes]:
         "pairs.bin": differences,
         "characters.bin": characters(),
         "multibyte.bin": multibyte(),
+        "scripts.bin": scripts(),
+        "lone.bin": lone_characters(),
     }
 
 

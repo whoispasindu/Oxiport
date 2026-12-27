@@ -63,14 +63,8 @@ pub fn can(decoder: Decoder, data: &[u8], present: &ByteSet) -> Option<bool> {
 }
 
 /// Whether the bytes are UTF-8, except for an unfinished character at the end.
-///
-/// Python only sees with the third byte that a character is half of a surrogate pair.
 fn is_utf8(data: &[u8]) -> bool {
-    let Err(error) = std::str::from_utf8(data) else {
-        return true;
-    };
-    let rest = &data[error.valid_up_to()..];
-    error.error_len().is_none() || matches!(rest, [0xED, 0xA0..=0xBF])
+    std::str::from_utf8(data).map_or_else(|error| error.error_len().is_none(), |_| true)
 }
 
 /// Whether Python can decode the whole input, except for an unfinished character at the end.

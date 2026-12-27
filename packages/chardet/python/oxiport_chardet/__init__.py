@@ -6,21 +6,12 @@ from collections.abc import Iterable
 
 from oxiport_chardet import _live
 from oxiport_chardet._live import _core
-from oxiport_chardet._utils import (
-    _DEFAULT_CHUNK_SIZE,
-    DEFAULT_MAX_BYTES,
-    MINIMUM_THRESHOLD,
-    _resolve_prefer_superset,
-    _validate_max_bytes,
-    _warn_deprecated_chunk_size,
-)
+from oxiport_chardet._request import _DEFAULT_CHUNK_SIZE, DetectionRequest
+from oxiport_chardet._utils import DEFAULT_MAX_BYTES, MINIMUM_THRESHOLD
 from oxiport_chardet._version import __version__
 from oxiport_chardet.detector import UniversalDetector
 from oxiport_chardet.enums import EncodingEra, LanguageFilter
-from oxiport_chardet.output_names import apply_compat_names, apply_preferred_superset
 from oxiport_chardet.pipeline import DetectionDict, DetectionResult
-from oxiport_chardet.pipeline.orchestrator import run_pipeline
-from oxiport_chardet.registry import _validate_encoding, normalize_encodings
 
 __all__ = [
     "DEFAULT_MAX_BYTES",
@@ -35,6 +26,20 @@ __all__ = [
     "detect_all",
 ]
 __oxiport_version__ = _core.__version__
+
+
+def _as_bytes(byte_str: bytes | bytearray, max_bytes: int) -> bytes:
+    """Return *byte_str* as ``bytes``, copying no more than detection reads.
+
+    A plain ``bytearray`` is cut to *max_bytes* plus one: the extra byte
+    tells the pipeline that the input went on past the cap.  Subclasses are
+    copied whole, since they can define their own ``__bytes__``.
+    """
+    if type(byte_str) is bytearray:
+        # A slice, not a memoryview: while a view is open, another thread
+        # that appends to the caller's buffer gets a BufferError.
+        byte_str = byte_str[: max_bytes + 1]
+    return byte_str if isinstance(byte_str, bytes) else bytes(byte_str)
 
 
 def __getattr__(name: str) -> object:
@@ -69,8 +74,8 @@ def detect(  # noqa: PLR0913
     compat_names: bool = True,
     include_encodings: Iterable[str] | None = None,
     exclude_encodings: Iterable[str] | None = None,
-    no_match_encoding: str = "cp1252",
-    empty_input_encoding: str = "utf-8",
+    no_match_encoding: str | None = "cp1252",
+    empty_input_encoding: str | None = "utf-8",
 ) -> DetectionDict:
     """Detect the encoding of the given byte string.
 
@@ -80,15 +85,23 @@ def detect(  # noqa: PLR0913
     :param chunk_size: Deprecated -- accepted for backward compatibility but
         has no effect.
     :param max_bytes: Maximum number of bytes to examine from *byte_str*.
-    :param prefer_superset: If ``True``, remap subset encodings in the result
-        to their decode-safe Windows/CP superset equivalents (e.g.,
-        ISO-8859-1 -> Windows-1252, EUC-KR -> CP949).  Recommended when the
-        result will be used to decode: detection examines at most
-        *max_bytes* of input, and only the superset is guaranteed to decode
-        bytes beyond that window.  The remap is skipped when the superset
+        The reported name always decodes the examined bytes, and the
+        default (200,000) is enough to identify a real document.
+    :param prefer_superset: If ``True``, report a subset encoding under
+        the Windows/CP superset that browsers decode it as: ISO-8859-1
+        and ASCII as Windows-1252, ISO-8859-9 as Windows-1254, TIS-620 as
+        CP874, EUC-KR as CP949.  Only true supersets are renamed.  The
+        superset reads the subset's text the same way and also covers the
+        characters the subset lacks, such as curly quotes.  ISO-8859-2,
+        -5, -6, -7, -8 and -13 keep their own names, because their
+        Windows look-alikes put some characters on different bytes.  The
+        remap is skipped when the superset
         cannot decode the examined window itself (the Windows code pages
         leave a few C1 positions undefined that the ISO subsets map), so
-        the reported name always decodes what was examined.  If ``False``
+        the reported name always decodes what was examined.  It is also
+        skipped when *encoding_era*, *include_encodings*, or
+        *exclude_encodings* rule the superset out, so the result never
+        names an encoding those filters exclude.  If ``False``
         (default), the detected
         encoding is reported under its own name --- note this only skips
         the renaming step; it is not a promise of the *smallest* matching
@@ -106,43 +119,28 @@ def detect(  # noqa: PLR0913
         the pipeline.  Defaults to ``"cp1252"``.  It is returned as given,
         at confidence 0.10, and is the one answer that is not checked
         against the data: it is the caller's sentinel for "nothing fit".
+        Pass ``None`` to get ``encoding=None`` at confidence 0.0 instead.
     :param empty_input_encoding: Encoding to return for empty input.  Defaults
-        to ``"utf-8"``.
+        to ``"utf-8"``.  Pass ``None`` to get ``encoding=None`` at
+        confidence 0.0 instead.
     :returns: A dictionary with keys ``"encoding"``, ``"confidence"``,
         ``"language"``, and ``"mime_type"``.
     """
-    _warn_deprecated_chunk_size(chunk_size)
-    _validate_max_bytes(max_bytes)
-    prefer_superset = _resolve_prefer_superset(should_rename_legacy, prefer_superset)
-    include = normalize_encodings(include_encodings, "include_encodings")
-    exclude = normalize_encodings(exclude_encodings, "exclude_encodings")
-    no_match = _validate_encoding(no_match_encoding, "no_match_encoding")
-    empty = _validate_encoding(empty_input_encoding, "empty_input_encoding")
-    data = byte_str if isinstance(byte_str, bytes) else bytes(byte_str)
-    window = data[:max_bytes]
-    choice = (encoding_era, include, exclude, no_match, empty)
-    result = _live.detect(window, choice, len(data) > max_bytes)
-    if result is None:
-        results = run_pipeline(
-            data,
-            encoding_era,
-            max_bytes=max_bytes,
-            include_encodings=include,
-            exclude_encodings=exclude,
-            no_match_encoding=no_match,
-            empty_input_encoding=empty,
-        )
-        result = results[0].to_dict()
-    if prefer_superset:
-        apply_preferred_superset(
-            result,
-            window,
-            include_encodings=include,
-            exclude_encodings=exclude,
-        )
-    if compat_names:
-        apply_compat_names(result, window)
-    return result
+    request = DetectionRequest.resolve(
+        should_rename_legacy=should_rename_legacy,
+        encoding_era=encoding_era,
+        chunk_size=chunk_size,
+        max_bytes=max_bytes,
+        prefer_superset=prefer_superset,
+        compat_names=compat_names,
+        include_encodings=include_encodings,
+        exclude_encodings=exclude_encodings,
+        no_match_encoding=no_match_encoding,
+        empty_input_encoding=empty_input_encoding,
+        stacklevel=3,
+    )
+    data = _as_bytes(byte_str, max_bytes)
+    return request.render(request.first(data) or request.run(data), data[:max_bytes])[0]
 
 
 def detect_all(  # noqa: PLR0913
@@ -157,8 +155,8 @@ def detect_all(  # noqa: PLR0913
     compat_names: bool = True,
     include_encodings: Iterable[str] | None = None,
     exclude_encodings: Iterable[str] | None = None,
-    no_match_encoding: str = "cp1252",
-    empty_input_encoding: str = "utf-8",
+    no_match_encoding: str | None = "cp1252",
+    empty_input_encoding: str | None = "utf-8",
 ) -> list[DetectionDict]:
     """Detect all possible encodings of the given byte string.
 
@@ -175,8 +173,8 @@ def detect_all(  # noqa: PLR0913
     :param chunk_size: Deprecated -- accepted for backward compatibility but
         has no effect.
     :param max_bytes: Maximum number of bytes to examine from *byte_str*.
-    :param prefer_superset: If ``True``, remap subset encodings in the
-        results to their decode-safe Windows/CP superset equivalents.
+    :param prefer_superset: If ``True``, report subset encodings in the
+        results under their Windows/CP supersets.
         If ``False`` (default), skip the renaming --- not a promise of the
         smallest matching encoding.  The default will change to ``True``
         in chardet 8.0.  See :func:`detect` for details.
@@ -188,71 +186,44 @@ def detect_all(  # noqa: PLR0913
     :param exclude_encodings: If given, remove these encodings from the
         candidate set.
     :param no_match_encoding: Encoding to return when no candidate survives
-        the pipeline.  Defaults to ``"cp1252"``.
+        the pipeline.  Defaults to ``"cp1252"``.  Pass ``None`` to get
+        ``encoding=None`` at confidence 0.0 instead.
     :param empty_input_encoding: Encoding to return for empty input.  Defaults
-        to ``"utf-8"``.
+        to ``"utf-8"``.  Pass ``None`` to get ``encoding=None`` at
+        confidence 0.0 instead.
     :returns: A list of dictionaries, sorted by descending confidence, one
         per encoding name.
     """
-    _warn_deprecated_chunk_size(chunk_size)
-    _validate_max_bytes(max_bytes)
-    prefer_superset = _resolve_prefer_superset(should_rename_legacy, prefer_superset)
-    include = normalize_encodings(include_encodings, "include_encodings")
-    exclude = normalize_encodings(exclude_encodings, "exclude_encodings")
-    no_match = _validate_encoding(no_match_encoding, "no_match_encoding")
-    empty = _validate_encoding(empty_input_encoding, "empty_input_encoding")
-    data = byte_str if isinstance(byte_str, bytes) else bytes(byte_str)
-    window = data[:max_bytes]
-    choice = (encoding_era, include, exclude, no_match, empty)
-    dicts = _live.rank(window, choice, len(data) > max_bytes, True)
-    if dicts is None:
-        results = run_pipeline(
-            data,
-            encoding_era,
-            max_bytes=max_bytes,
-            include_encodings=include,
-            exclude_encodings=exclude,
-            no_match_encoding=no_match,
-            empty_input_encoding=empty,
-            full_ranking=True,
-        )
-        dicts = [r.to_dict() for r in results]
-    if not ignore_threshold:
-        filtered = [d for d in dicts if d["confidence"] > MINIMUM_THRESHOLD]
-        if filtered:
-            dicts = filtered
-    for d in dicts:
-        if prefer_superset:
-            apply_preferred_superset(
-                d, window, include_encodings=include, exclude_encodings=exclude
-            )
-        if compat_names:
-            apply_compat_names(d, window)
-    dicts.sort(key=lambda d: d["confidence"], reverse=True)
-    # The superset remap can land two candidates on one name (ISO-8859-7
-    # and Windows-1253 both become Windows-1253).  Keep the first, which
-    # carries the higher confidence; the sort is stable, so ties keep the
-    # pipeline's order.
-    seen: set[str | None] = set()
-    unique: list[DetectionDict] = []
-    for d in dicts:
-        if d["encoding"] not in seen:
-            seen.add(d["encoding"])
-            unique.append(d)
-    return unique
+    request = DetectionRequest.resolve(
+        should_rename_legacy=should_rename_legacy,
+        encoding_era=encoding_era,
+        chunk_size=chunk_size,
+        max_bytes=max_bytes,
+        prefer_superset=prefer_superset,
+        compat_names=compat_names,
+        include_encodings=include_encodings,
+        exclude_encodings=exclude_encodings,
+        no_match_encoding=no_match_encoding,
+        empty_input_encoding=empty_input_encoding,
+        stacklevel=3,
+    )
+    data = _as_bytes(byte_str, max_bytes)
+    return request.render(
+        request.run(data, full_ranking=True),
+        data[:max_bytes],
+        all_results=True,
+        ignore_threshold=ignore_threshold,
+    )
 
 
 def _watch() -> None:
     import sys  # noqa: PLC0415
 
-    package = sys.modules[__name__]
-    parts = ("_kernel", "_utils", "enums", "models", "output_names", "pipeline", "registry")
-    names = [name for name in sys.modules if name.startswith(f"{__name__}.")]
-    for name in names:
+    private = ("_kernel", "_request", "_unicode_scripts", "_utils")
+    parts = (*private, "enums", "models", "output_names", "pipeline", "registry")
+    for name in [name for name in sys.modules if name.startswith(f"{__name__}.")]:
         if name.split(".")[1] in parts:
             _live.watch(sys.modules[name])
-    for module in (package, sys.modules[UniversalDetector.__module__]):
-        _live.watch(module, ("run_pipeline",))
 
 
 _watch()

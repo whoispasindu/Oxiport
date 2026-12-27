@@ -3,15 +3,84 @@
 from __future__ import annotations
 
 import argparse
+import errno
+import os
 import sys
 from pathlib import Path
 
 import oxiport_chardet as chardet
-from oxiport_chardet._utils import DEFAULT_MAX_BYTES, ISO_TO_LANGUAGE
+from oxiport_chardet._utils import DEFAULT_MAX_BYTES
 from oxiport_chardet.enums import EncodingEra
 from oxiport_chardet.pipeline import DetectionDict
 
 _ERA_NAMES = [e.name.lower() for e in EncodingEra if e.bit_count() == 1] + ["all"]
+
+#: Mapping from ISO 639-1 language codes to English names.
+#: Includes ``"und"`` (ISO 639-3 "Undetermined") for use when language is unknown.
+ISO_TO_LANGUAGE: dict[str, str] = {
+    "ar": "arabic",
+    "be": "belarusian",
+    "bg": "bulgarian",
+    "br": "breton",
+    "cs": "czech",
+    "cy": "welsh",
+    "da": "danish",
+    "de": "german",
+    "el": "greek",
+    "en": "english",
+    "eo": "esperanto",
+    "es": "spanish",
+    "et": "estonian",
+    "fa": "farsi",
+    "fi": "finnish",
+    "fr": "french",
+    "ga": "irish",
+    "gd": "gaelic",
+    "he": "hebrew",
+    "hr": "croatian",
+    "hu": "hungarian",
+    "id": "indonesian",
+    "is": "icelandic",
+    "it": "italian",
+    "ja": "japanese",
+    "kk": "kazakh",
+    "ko": "korean",
+    "lt": "lithuanian",
+    "lv": "latvian",
+    "mk": "macedonian",
+    "ms": "malay",
+    "mt": "maltese",
+    "nl": "dutch",
+    "no": "norwegian",
+    "pl": "polish",
+    "pt": "portuguese",
+    "ro": "romanian",
+    "ru": "russian",
+    "sk": "slovak",
+    "sl": "slovene",
+    "sr": "serbian",
+    "sv": "swedish",
+    "tg": "tajik",
+    "th": "thai",
+    "tr": "turkish",
+    "uk": "ukrainian",
+    "und": "undetermined",
+    "ur": "urdu",
+    "vi": "vietnamese",
+    "zh": "chinese",
+}
+
+
+def _read_stdin(size: int) -> bytes:
+    """Read up to *size* bytes from stdin, or raise ``OSError`` if it is closed.
+
+    Python sets ``sys.stdin`` to ``None`` when the process starts with file
+    descriptor 0 closed, as in ``chardetect - <&-``.  The error is the one
+    the operating system gives for reading a closed descriptor.
+    """
+    if sys.stdin is None:
+        raise OSError(errno.EBADF, os.strerror(errno.EBADF))
+    return sys.stdin.buffer.read(size)
 
 
 def _print_result(
@@ -32,7 +101,13 @@ def _print_result(
             desc += f" {iso} ({name})"
         if mime_type:
             desc += f" {result['mime_type'] or 'application/octet-stream'}"
-        print(f"{label}: {desc} with confidence {result['confidence']}")
+        line = f"{label}: {desc} with confidence {result['confidence']}"
+        try:
+            print(line)
+        except UnicodeEncodeError:
+            # A strict output stream may not represent every filename.
+            encoding = sys.stdout.encoding
+            print(line.encode(encoding, errors="backslashreplace").decode(encoding))
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -41,7 +116,9 @@ def main(argv: list[str] | None = None) -> None:
     :param argv: Command-line arguments.  Defaults to ``sys.argv[1:]``.
     """
     parser = argparse.ArgumentParser(description="Detect character encoding of files.")
-    parser.add_argument("files", nargs="*", help="Files to detect encoding of")
+    parser.add_argument(
+        "files", nargs="*", help="Files to detect encoding of (use - for stdin)"
+    )
     parser.add_argument(
         "--minimal", action="store_true", help="Output only the encoding name"
     )
@@ -87,6 +164,24 @@ def main(argv: list[str] | None = None) -> None:
         help="Encoding to return for empty input (default: utf-8)",
     )
     parser.add_argument(
+        "--prefer-superset",
+        action="store_true",
+        help=(
+            "Report detected subset encodings under their Windows/CP superset "
+            "(ISO-8859-1 as Windows-1252, EUC-KR as CP949), the name browsers "
+            "decode them as.  The Python API makes "
+            "this the default in chardet 8.0"
+        ),
+    )
+    parser.add_argument(
+        "--no-compat-names",
+        action="store_true",
+        help=(
+            "Report raw Python codec names (euc_jis_2004, cp1252) instead of "
+            "the display names chardet reports by default (EUC-JP, Windows-1252)"
+        ),
+    )
+    parser.add_argument(
         "--version", action="version", version=f"chardet {chardet.__version__}"
     )
 
@@ -107,66 +202,50 @@ def main(argv: list[str] | None = None) -> None:
         else None
     )
 
-    if args.files:
-        errors = 0
-        for filepath in args.files:
-            try:
-                with Path(filepath).open("rb") as f:
-                    # One byte past the cap lets detect() tell truncated
-                    # input from input that ends exactly at the cap.  It
-                    # does its own slicing to max_bytes.
-                    data = f.read(DEFAULT_MAX_BYTES + 1)
-            except OSError as e:
-                print(f"chardetect: {filepath}: {e}", file=sys.stderr)
-                errors += 1
-                continue
-            try:
-                result = chardet.detect(
-                    data,
-                    encoding_era=era,
-                    max_bytes=DEFAULT_MAX_BYTES,
-                    include_encodings=include,
-                    exclude_encodings=exclude,
-                    no_match_encoding=args.no_match_encoding,
-                    empty_input_encoding=args.empty_input_encoding,
-                )
-            except Exception as e:  # noqa: BLE001
-                print(f"chardetect: {filepath}: detection failed: {e}", file=sys.stderr)
-                errors += 1
-                continue
-            _print_result(
-                result,
-                filepath,
-                minimal=args.minimal,
-                language=args.language,
-                mime_type=args.mime_type,
-            )
-        if errors == len(args.files):
-            sys.exit(1)
-    else:
-        # Same reason as the file read above: one extra byte so detect()
-        # can see that the input was truncated.
-        data = sys.stdin.buffer.read(DEFAULT_MAX_BYTES + 1)
+    def detect_bytes(data: bytes) -> DetectionDict:
+        return chardet.detect(
+            data,
+            encoding_era=era,
+            max_bytes=DEFAULT_MAX_BYTES,
+            prefer_superset=args.prefer_superset,
+            compat_names=not args.no_compat_names,
+            include_encodings=include,
+            exclude_encodings=exclude,
+            no_match_encoding=args.no_match_encoding,
+            empty_input_encoding=args.empty_input_encoding,
+        )
+
+    filepaths = args.files or ["-"]
+    errors = 0
+    for filepath in filepaths:
+        label = "stdin" if filepath == "-" else filepath
         try:
-            result = chardet.detect(
-                data,
-                encoding_era=era,
-                max_bytes=DEFAULT_MAX_BYTES,
-                include_encodings=include,
-                exclude_encodings=exclude,
-                no_match_encoding=args.no_match_encoding,
-                empty_input_encoding=args.empty_input_encoding,
-            )
+            # One byte past the cap lets detect() distinguish truncated
+            # input from input that ends exactly at the cap.
+            if filepath == "-":
+                data = _read_stdin(DEFAULT_MAX_BYTES + 1)
+            else:
+                with Path(filepath).open("rb") as f:
+                    data = f.read(DEFAULT_MAX_BYTES + 1)
+        except OSError as e:
+            print(f"chardetect: {label}: {e}", file=sys.stderr)
+            errors += 1
+            continue
+        try:
+            result = detect_bytes(data)
         except Exception as e:  # noqa: BLE001
-            print(f"chardetect: stdin: detection failed: {e}", file=sys.stderr)
-            sys.exit(1)
+            print(f"chardetect: {label}: detection failed: {e}", file=sys.stderr)
+            errors += 1
+            continue
         _print_result(
             result,
-            "stdin",
+            label,
             minimal=args.minimal,
             language=args.language,
             mime_type=args.mime_type,
         )
+    if errors == len(filepaths):
+        sys.exit(1)
 
 
 if __name__ == "__main__":  # pragma: no cover
