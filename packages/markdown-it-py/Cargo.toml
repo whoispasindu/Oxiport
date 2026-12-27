@@ -1,6 +1,6 @@
 [package]
 name = "oxiport-markdown-it-py"
-version = "0.1.0"
+version = "0.1.1"
 description = "Rust core of oxiport-markdown-it-py"
 license = "MIT"
 publish = false

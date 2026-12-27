@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.1.1",
+    "original": "8.3.1",
+    "changes": [
+      "Stays fast after a tool such as a type checker or a documentation generator has read the type hints of the library. Before, every call checked the library again, which took about 0.02 ms."
+    ]
+  },
+  {
     "version": "0.1.0",
     "original": "8.3.1",
     "date": "2026-12-24"

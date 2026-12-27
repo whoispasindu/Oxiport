@@ -5,13 +5,15 @@ from __future__ import annotations
 import contextlib
 import importlib
 import logging
+import sys
 import threading
+import typing
 from typing import Any
 
 import pytest
 
 import oxiport_markdown_it as port
-from oxiport_markdown_it import MarkdownIt, _fast
+from oxiport_markdown_it import MarkdownIt, _fast, _guard
 from oxiport_markdown_it.common import utils
 from oxiport_markdown_it.renderer import RendererHTML
 from oxiport_markdown_it.rules_block import state_block
@@ -270,3 +272,30 @@ def test_uses_of_a_reference_share_its_address_and_title() -> None:
         for name, value in (("href", "/address"), ("title", "title")):
             assert {token.attrs[name] for token in links} == {value}
             assert len({id(token.attrs[name]) for token in links}) == 1
+
+
+def look_at_types() -> None:
+    """Read hints and docstrings as tools do, for which Python adds names to modules and classes."""
+    for name, module in list(sys.modules.items()):
+        if name.partition(".")[0] == "oxiport_markdown_it":
+            for value in (module, *vars(module).values()):
+                if value is module or isinstance(value, type):
+                    with contextlib.suppress(Exception):
+                        typing.get_type_hints(value)
+                    getattr(value, "__doc__", None)
+
+
+def slow_check(*arguments: object) -> bool:
+    raise AssertionError("checked again")
+
+
+def test_looking_at_types_is_no_change(monkeypatch):
+    md = MarkdownIt()
+    look_at_types()
+    assert is_fast(md)
+    monkeypatch.setattr(_guard, "_has_new_names", slow_check)
+    monkeypatch.setattr(_guard, "is_same", slow_check)
+    assert is_fast(md)
+    monkeypatch.undo()
+    monkeypatch.setattr(state_block, "len", lambda value: 0, raising=False)
+    assert not is_fast(md)

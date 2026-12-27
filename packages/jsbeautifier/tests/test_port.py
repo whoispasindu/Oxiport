@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib
 import inspect
 import re
 import sys
+import typing
 from importlib.metadata import version
 from typing import Any
 
@@ -190,3 +192,29 @@ def test_command_options_reach_rust(original: Any, tmp_path: Any, capsys: pytest
         library.cli.write_beautified_output(library.beautify_file(str(path)), library.default_options(), str(path))
         results.append(path.read_text(encoding="utf-8"))
     assert results[0] == results[1]
+
+
+def look_at_types() -> None:
+    """Read hints and docstrings as tools do, for which Python adds names to modules and classes."""
+    for name, module in list(sys.modules.items()):
+        if name.partition(".")[0] == "oxiport_jsbeautifier":
+            for value in (module, *vars(module).values()):
+                if value is module or isinstance(value, type):
+                    with contextlib.suppress(Exception):
+                        typing.get_type_hints(value)
+                    getattr(value, "__doc__", None)
+
+
+def slow_check(*arguments: object) -> bool:
+    raise AssertionError("checked again")
+
+
+def test_looking_at_types_is_no_change(monkeypatch):
+    look_at_types()
+    assert port._guard.is_unchanged()
+    monkeypatch.setattr(port._guard, "_has_new_names", slow_check)
+    monkeypatch.setattr(port._guard, "_is_same", slow_check)
+    assert port._guard.is_unchanged()
+    monkeypatch.undo()
+    monkeypatch.setattr(sub("javascript.beautifier"), "len", lambda value: 0, raising=False)
+    assert not port._guard.is_unchanged()

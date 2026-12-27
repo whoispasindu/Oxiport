@@ -3,18 +3,20 @@
 from __future__ import annotations
 
 import _thread
+import contextlib
 import copy
 import gc
 import pickle
 import sys
 import threading
 import time
+import typing
 import weakref
 
 import pytest
 
 import oxiport_mistune as port
-from oxiport_mistune import _fast, _plan
+from oxiport_mistune import _fast, _guard, _plan
 from oxiport_mistune.renderers.markdown import MarkdownRenderer
 from oxiport_mistune.renderers.rst import RSTRenderer
 from oxiport_mistune.toc import add_toc_hook
@@ -399,3 +401,30 @@ def test_ctrl_c_stops_a_long_text(text):
             md(text)
     timer.join()
     assert md("a") == "<p>a</p>\n"
+
+
+def look_at_types() -> None:
+    """Read hints and docstrings as tools do, for which Python adds names to modules and classes."""
+    for name, module in list(sys.modules.items()):
+        if name.partition(".")[0] == "oxiport_mistune":
+            for value in (module, *vars(module).values()):
+                if value is module or isinstance(value, type):
+                    with contextlib.suppress(Exception):
+                        typing.get_type_hints(value)
+                    getattr(value, "__doc__", None)
+
+
+def slow_check(*arguments: object) -> bool:
+    raise AssertionError("checked again")
+
+
+def test_looking_at_types_is_no_change(monkeypatch):
+    md = port.create_markdown()
+    look_at_types()
+    assert is_fast(md)
+    monkeypatch.setattr(_guard, "_has_new_names", slow_check)
+    monkeypatch.setattr(_guard, "is_same", slow_check)
+    assert is_fast(md)
+    monkeypatch.undo()
+    monkeypatch.setattr(port.core, "len", lambda value: 0, raising=False)
+    assert not is_fast(md)

@@ -5,12 +5,14 @@ from __future__ import annotations
 import contextlib
 import copy
 import pickle
+import sys
+import typing
 
 import pytest
 from PIL import Image, ImageDraw
 
 import oxiport_qrcode as qrcode
-from oxiport_qrcode import _core, _draw, _fast, constants, main, util
+from oxiport_qrcode import _core, _draw, _fast, _guard, constants, main, util
 from oxiport_qrcode.console_scripts import get_factory
 from oxiport_qrcode.image import styledpil, svg
 from oxiport_qrcode.image.pil import PilImage
@@ -331,3 +333,28 @@ def test_pickling():
 
 def test_factory_with_the_name_of_the_original():
     assert get_factory("qrcode.image.svg.SvgImage") is svg.SvgImage
+
+
+def look_at_types() -> None:
+    """Read hints and docstrings as tools do, for which Python adds names to modules and classes."""
+    for name, module in list(sys.modules.items()):
+        if name.partition(".")[0] == "oxiport_qrcode":
+            for value in (module, *vars(module).values()):
+                if value is module or isinstance(value, type):
+                    with contextlib.suppress(Exception):
+                        typing.get_type_hints(value)
+                    getattr(value, "__doc__", None)
+
+
+def slow_check(*arguments: object) -> bool:
+    raise AssertionError("checked again")
+
+
+def test_looking_at_types_is_no_change(monkeypatch):
+    look_at_types()
+    assert _guard.is_unchanged(*_guard._known)
+    assert _guard._sizes == {name: len(module) for name, (module, _) in _guard._known.items()}
+    monkeypatch.setattr(_guard, "_is_same", slow_check)
+    assert _guard.is_unchanged(*_guard._known)
+    monkeypatch.setattr(main, "len", lambda value: 0, raising=False)
+    assert not _guard.is_unchanged("main")

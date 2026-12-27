@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.1.2",
+    "original": "3.5.1",
+    "changes": [
+      "Stays fast after a tool such as a type checker or a documentation generator has read the type hints of the library. Before, every call checked the library again, which took about 0.01 ms, on Python 3.15."
+    ]
+  },
+  {
     "version": "0.1.1",
     "original": "3.5.1",
     "changes": [

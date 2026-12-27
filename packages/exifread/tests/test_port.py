@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import io
 import logging
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import typing
 from importlib.metadata import version
 
 import pytest
@@ -454,4 +456,26 @@ def test_fallback_for_custom_raw_file():
 def test_copies_do_not_look_like_changes_to_the_library():
     tags = port.process_file(io.BytesIO(SAMPLES["tiff_le"]))
     copy.copy(next(iter(tags.values())))
+    assert not _live.is_changed()
+
+
+def look_at_types() -> None:
+    """Read hints and docstrings as tools do, for which Python adds names to modules and classes."""
+    for name, module in list(sys.modules.items()):
+        if name.partition(".")[0] == "oxiport_exifread":
+            for value in (module, *vars(module).values()):
+                if value is module or isinstance(value, type):
+                    with contextlib.suppress(Exception):
+                        typing.get_type_hints(value)
+                    getattr(value, "__doc__", None)
+
+
+def slow_check(*arguments: object) -> bool:
+    raise AssertionError("checked again")
+
+
+def test_looking_at_types_is_no_change(monkeypatch):
+    look_at_types()
+    assert not _live.is_changed()
+    monkeypatch.setattr(_live, "_is_same", slow_check)
     assert not _live.is_changed()

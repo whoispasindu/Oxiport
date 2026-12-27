@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import _thread
+import contextlib
 import copy
 import gc
 import pickle
+import sys
 import threading
 import time
 import tracemalloc
+import typing
 
 import pytest
 
@@ -459,3 +462,19 @@ def test_ctrl_c_stops_long_work(name):
             job()
     timer.join()
     assert write(c_parser.CParser().parse("int a;")) == "int a;\n"
+
+
+def look_at_types() -> None:
+    """Read hints and docstrings as tools do, for which Python adds names to modules and classes."""
+    for name, module in list(sys.modules.items()):
+        if name.partition(".")[0] == "oxiport_pycparser":
+            for value in (module, *vars(module).values()):
+                if value is module or isinstance(value, type):
+                    with contextlib.suppress(Exception):
+                        typing.get_type_hints(value)
+                    getattr(value, "__doc__", None)
+
+
+def test_looking_at_types_is_no_change():
+    look_at_types()
+    assert read(TEXT) is not None
