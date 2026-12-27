@@ -44,6 +44,8 @@ extend-exclude = [
     "packages/num2words/python/oxiport_num2words/lang_*.py",
     "packages/openpyxl/python/oxiport_openpyxl/{__init__,_constants}.py",
     "packages/openpyxl/python/oxiport_openpyxl/*/",
+    "packages/parso/python/oxiport_parso/{__init__,_compatibility,cache,file_io,grammar,normalizer,parser,tree,utils}.py",
+    "packages/parso/python/oxiport_parso/{pgen2,python}",
     "packages/pathspec/python/oxiport_pathspec/{__init__,_meta,_typing,_version,backend,gitignore,pathspec,pattern,util}.py",
     "packages/pathspec/python/oxiport_pathspec/{_backends,patterns}",
     "packages/phonenumbers/python/oxiport_phonenumbers",
