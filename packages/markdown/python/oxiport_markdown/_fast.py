@@ -6,7 +6,6 @@ import sys
 import xml.etree.ElementTree as etree
 
 from ._setup import Setup, find_setup
-from .inlinepatterns import EvaluatedText
 from .util import AtomicString
 
 TYPE_CHECKING = False
@@ -110,7 +109,7 @@ def _memory(md: Markdown, setup: Setup, position: int, start: int) -> dict[str, 
         return None
     if notes is not None and (notes.footnotes or notes.footnote_order or notes.found_refs or notes.used_refs):
         return None
-    if notes is not None and notes.last_refs:
+    if notes is not None and (notes.last_refs or notes.parsing_footnotes):
         return None
     return {
         "position": position,
@@ -166,7 +165,7 @@ class LazyRoot:
     def get(self) -> etree.Element:
         """The root of the tree."""
         if self.root is None:
-            self.root = self.document.element(etree.Element, AtomicString, EvaluatedText)
+            self.root = self.document.element(etree.Element, AtomicString)
         return self.root
 
     def __reduce__(self) -> tuple[Any, ...]:

@@ -1,11 +1,13 @@
 //! `HtmlBlockPreprocessor`: takes blocks of raw HTML out of the text.
 
+mod inline;
 mod tags;
 
+use inline::OpenTags;
 use tags::Tag;
 
 use crate::doc::Doc;
-use crate::text::{Decline, after, lstrip, part, strip};
+use crate::text::{Decline, after, part, strip};
 
 const VOID: [&str; 14] = [
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source",
@@ -41,7 +43,7 @@ struct Extractor<'a> {
     is_raw: bool,
     is_tail: bool,
     open: Vec<String>,
-    open_inline: Vec<String>,
+    open_inline: OpenTags,
     has_no_comment_end: bool,
 }
 
@@ -59,7 +61,7 @@ impl<'a> Extractor<'a> {
             is_raw: false,
             is_tail: false,
             open: Vec::new(),
-            open_inline: Vec::new(),
+            open_inline: OpenTags::default(),
             has_no_comment_end: false,
         }
     }
@@ -201,27 +203,12 @@ impl<'a> Extractor<'a> {
         };
         let inside = part(inside, 0..end);
         let text = format!("<!--{inside}-->");
-        let is_block = blank_line(inside).is_some() || !self.is_closed_after(text.len());
+        let is_block = blank_line(inside).is_some()
+            || !self
+                .open_inline
+                .is_closed_after(self.source, self.at + text.len());
         self.empty_tag(text, is_block);
         4 + end + length
-    }
-
-    /// Whether an open inline tag is closed in the same paragraph.
-    fn is_closed_after(&self, length: usize) -> bool {
-        if self.open_inline.is_empty() {
-            return false;
-        }
-        let rest = after(self.source, self.at + length);
-        let rest = part(rest, 0..blank_line(rest).unwrap_or(rest.len()));
-        rest.match_indices("</").any(|(index, _)| {
-            let found = lstrip(after(rest, index + 2));
-            self.open_inline.iter().any(|name| {
-                let is_same = found
-                    .get(..name.len())
-                    .is_some_and(|start| start.eq_ignore_ascii_case(name));
-                is_same && lstrip(after(found, name.len())).starts_with('>')
-            })
-        })
     }
 
     fn start(&mut self, tag: &Tag<'_>) {
@@ -249,7 +236,7 @@ impl<'a> Extractor<'a> {
 
     fn open_inline(&mut self, tag: &Tag<'_>, is_block: bool) {
         if !is_block && !VOID.contains(&tag.name.as_str()) {
-            self.open_inline.push(tag.name.clone());
+            self.open_inline.open(&tag.name);
         }
     }
 
@@ -260,10 +247,7 @@ impl<'a> Extractor<'a> {
             } else {
                 self.push(tag.text);
             }
-            if let Some(index) = self.open_inline.iter().rposition(|name| *name == tag.name) {
-                self.open_inline.truncate(index);
-            }
-            return;
+            return self.open_inline.close(&tag.name);
         }
         self.block += tag.text;
         if let Some(index) = self.open.iter().rposition(|name| *name == tag.name) {
@@ -291,7 +275,7 @@ impl<'a> Extractor<'a> {
             self.block += data;
             return;
         }
-        if !self.open_inline.is_empty() && blank_line(data).is_some() {
+        if blank_line(data).is_some() {
             self.open_inline.clear();
         }
         self.push(data);

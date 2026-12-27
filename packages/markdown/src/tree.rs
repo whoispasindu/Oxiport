@@ -15,8 +15,6 @@ pub enum Kind {
     Plain,
     /// `AtomicString`: nothing in it is markup.
     Atomic,
-    /// `EvaluatedText`: its `*` and `_` were already looked at.
-    Evaluated,
 }
 
 /// The text or tail of an element.

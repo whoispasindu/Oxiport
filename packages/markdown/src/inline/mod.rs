@@ -5,11 +5,15 @@ mod delimiters;
 mod links;
 mod markup;
 mod place;
+mod regions;
+mod runs;
 
 pub use delimiters::{Delimiters, Remainder};
 pub use markup::html_length;
 
+use code::Ticks;
 use links::Brackets;
+use runs::Scene;
 
 use crate::doc::Doc;
 use crate::text::{Decline, after, part};
@@ -62,6 +66,7 @@ pub struct Inline<'a> {
     pub doc: &'a mut Doc,
     patterns: &'a [Pattern],
     stashed: Vec<Stashed>,
+    ticks: Ticks,
     brackets: Brackets,
     delimiters: &'a mut Delimiters,
     /// Changes whenever another text is searched.
@@ -76,13 +81,13 @@ impl<'a> Inline<'a> {
         patterns: &'a [Pattern],
         delimiters: &'a mut Delimiters,
     ) -> Self {
-        let brackets = Brackets::default();
         Self {
             tree,
             doc,
             patterns,
             stashed: Vec::new(),
-            brackets,
+            ticks: Ticks::default(),
+            brackets: Brackets::default(),
             delimiters,
             version: 0,
             depth: 0,
@@ -154,14 +159,6 @@ impl<'a> Inline<'a> {
         format!("{PREFIX}{:04}\u{3}", self.stashed.len() - 1)
     }
 
-    /// What a number in a placeholder stands for.
-    fn stashed(&self, number: &str) -> Option<&Stashed> {
-        let index: usize = number.parse().ok()?;
-        self.stashed
-            .get(index)
-            .filter(|_| format!("{index:04}") == number)
-    }
-
     /// The next match from an index on.
     fn find(
         &mut self,
@@ -182,7 +179,14 @@ impl<'a> Inline<'a> {
             Pattern::LineBreak => Ok(self.line_break(value, start, "  \n")),
             Pattern::Html => self.html(value, start),
             Pattern::Entity => self.entity(value, start),
-            Pattern::Emphasis => self.delimiters.find(self.tree, text, start),
+            Pattern::Emphasis => {
+                let mut scene = Scene {
+                    text: value,
+                    tree: self.tree,
+                    stashed: &self.stashed,
+                };
+                self.delimiters.find(&mut scene, start)
+            }
             Pattern::Footnote => self.footnote(value, start),
             Pattern::Newline => Ok(self.line_break(value, start, "\n")),
         }
@@ -204,7 +208,7 @@ impl<'a> Inline<'a> {
                 continue;
             };
             output += part(text, start..at);
-            if let Some(stashed) = self.stashed(number) {
+            if let Some(stashed) = lookup(&self.stashed, number) {
                 output += &replace(stashed)?;
             }
             start = end;
@@ -221,6 +225,14 @@ impl<'a> Inline<'a> {
         };
         self.replace_placeholders(text, plain).unwrap_or_default()
     }
+}
+
+/// What a number in a placeholder stands for.
+fn lookup<'s>(stashed: &'s [Stashed], number: &str) -> Option<&'s Stashed> {
+    let index: usize = number.parse().ok()?;
+    stashed
+        .get(index)
+        .filter(|_| format!("{index:04}") == number)
 }
 
 /// The number in the placeholder at an index, and where the placeholder ends.

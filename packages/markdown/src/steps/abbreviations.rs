@@ -38,12 +38,16 @@ impl<'d> Known<'d> {
             if index < next {
                 continue;
             }
-            let Some(names) = self.names.get(&letter).filter(|_| is_boundary(text, index)) else {
+            let Some(names) = self
+                .names
+                .get(&letter)
+                .filter(|_| !char_before(text, index).is_some_and(is_word))
+            else {
                 continue;
             };
             let rest = after(text, index);
             let is_here = |(name, _): &&(&str, &str)| {
-                rest.starts_with(name) && is_boundary(text, index + name.len())
+                rest.starts_with(name) && !char_at(text, index + name.len()).is_some_and(is_word)
             };
             if let Some(&(name, title)) = names.iter().find(is_here) {
                 next = index + name.len();
@@ -52,11 +56,6 @@ impl<'d> Known<'d> {
         }
         found
     }
-}
-
-/// `\b`.
-fn is_boundary(text: &str, index: usize) -> bool {
-    char_before(text, index).is_some_and(is_word) != char_at(text, index).is_some_and(is_word)
 }
 
 /// `AbbrTreeprocessor`.

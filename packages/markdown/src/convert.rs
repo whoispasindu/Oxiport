@@ -24,18 +24,16 @@ pub struct Document {
 
 #[pymethods]
 impl Document {
-    /// Makes the root with the classes for elements, atomic strings and evaluated text.
+    /// Makes the root with the classes for elements and atomic strings.
     fn element<'py>(
         &self,
         element: &Bound<'py, PyAny>,
         atomic: &Bound<'py, PyAny>,
-        evaluated: &Bound<'py, PyAny>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let mut builder = Builder {
             tree: &self.tree,
             element,
             atomic,
-            evaluated,
             made: HashMap::new(),
         };
         builder.build(Tree::ROOT)
@@ -46,7 +44,6 @@ struct Builder<'a, 'py> {
     tree: &'a Tree,
     element: &'a Bound<'py, PyAny>,
     atomic: &'a Bound<'py, PyAny>,
-    evaluated: &'a Bound<'py, PyAny>,
     made: HashMap<Id, Bound<'py, PyAny>>,
 }
 
@@ -78,7 +75,6 @@ impl<'py> Builder<'_, 'py> {
         match text.kind {
             Kind::Plain => Ok(PyString::new(self.element.py(), &text.value).into_any()),
             Kind::Atomic => self.atomic.call1((&text.value,)),
-            Kind::Evaluated => self.evaluated.call1((&text.value,)),
         }
     }
 }

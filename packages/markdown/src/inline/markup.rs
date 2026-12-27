@@ -9,6 +9,15 @@ use crate::steps::unescape;
 use crate::text::{AMP, Decline, after, char_at, part};
 use crate::tree::Text;
 
+/// The address without `mailto:`.
+fn without_scheme(mail: &str) -> &str {
+    let scheme = "mailto:";
+    match mail.get(..scheme.len()) {
+        Some(start) if start.eq_ignore_ascii_case(scheme) => after(mail, scheme.len()),
+        _ => mail,
+    }
+}
+
 impl Inline<'_> {
     pub(super) fn line_break(&mut self, text: &str, start: usize, mark: &str) -> Option<Found> {
         let at = start + after(text, start).find(mark)?;
@@ -26,7 +35,7 @@ impl Inline<'_> {
             return Ok(None);
         };
         let mail = self.unescape(address);
-        let mail = mail.strip_prefix("mailto:").unwrap_or(&mail);
+        let mail = without_scheme(&mail);
         let mut shown = String::new();
         for letter in mail.chars() {
             match entity_name(letter)? {

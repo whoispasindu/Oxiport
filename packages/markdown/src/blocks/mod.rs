@@ -23,16 +23,26 @@ const DEEPEST: usize = 40;
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Rule {
     Empty,
-    Indent { is_definition: bool },
+    Indent {
+        is_definition: bool,
+    },
     Code,
     HashHeader,
     SetextHeader,
     Line,
-    List { is_ordered: bool, is_sane: bool },
+    List {
+        is_ordered: bool,
+        is_sane: bool,
+    },
     Quote,
-    Reference,
+    /// With the extension `footnotes`, names that start with `^` are no links.
+    Reference {
+        has_notes: bool,
+    },
     Paragraph,
-    Table { has_align: bool },
+    Table {
+        has_align: bool,
+    },
     Definition,
     Admonition,
     Footnote,
@@ -135,7 +145,7 @@ impl<'a> Parser<'a> {
                 is_sane,
             } => self.list(parent, blocks, is_ordered, is_sane),
             Rule::Quote => self.quote(parent, blocks),
-            Rule::Reference => self.reference(blocks),
+            Rule::Reference { has_notes } => self.reference(blocks, has_notes),
             Rule::Paragraph => Ok(self.paragraph(parent, blocks)),
             Rule::Table { has_align } => Ok(self.table(parent, blocks, has_align)),
             Rule::Definition => self.definition(parent, blocks),
