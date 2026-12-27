@@ -4,7 +4,8 @@
     "original": "3.12",
     "changes": [
       "On Python 3.15, reading the docstring of a class made the library run in Python until the program ended. Now Rust keeps doing the work."
-    ]
+    ],
+    "date": "2026-12-27"
   },
   {
     "version": "0.1.0",

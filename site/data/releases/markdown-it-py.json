@@ -5,7 +5,8 @@
     "changes": [
       "Stays fast after a tool such as a type checker or a documentation generator has read the type hints of the library. Before, every call checked the library again, which took about 0.25 ms.",
       "On Python 3.15, reading a docstring made it run in Python until the program ended."
-    ]
+    ],
+    "date": "2026-12-27"
   },
   {
     "version": "0.1.0",
