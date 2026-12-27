@@ -132,7 +132,12 @@ impl Parser {
             Some(_) if self.options.strict => {
                 return self.refuse("Missing ':' after key in strict mode while parsing object.");
             }
-            Some(_) => self.log("While parsing an object we missed a : after a key"),
+            Some(letter) => {
+                self.log("While parsing an object we missed a : after a key");
+                if letter == ',' && !self.options.stable && self.has_member_after(0) {
+                    return Ok(true);
+                }
+            }
         }
         self.index += 1;
         Ok(true)

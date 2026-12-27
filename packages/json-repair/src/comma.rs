@@ -28,7 +28,7 @@ fn member_if(is_member: bool) -> Comma {
 
 impl Parser {
     /// Finds out what the comma at this place means.
-    pub fn classify_comma(&self, draft: &mut Draft) -> Comma {
+    pub fn classify_comma(&mut self, draft: &mut Draft) -> Comma {
         let start = self.scroll(1);
         let Some(next) = self.at(start).filter(|letter| *letter != '}') else {
             return Comma::Member;
@@ -42,7 +42,10 @@ impl Parser {
         }
         if is_alnum(next) || next == '_' {
             let colon = self.skip_word(start);
-            if self.at(colon) == Some(':') && self.is_value(draft, colon + 1) {
+            if self.at(colon) == Some(':')
+                && (draft.is_bare && self.starts_member_lines(start, colon + 1)
+                    || self.is_value(draft, colon + 1))
+            {
                 return Comma::Member;
             }
         }

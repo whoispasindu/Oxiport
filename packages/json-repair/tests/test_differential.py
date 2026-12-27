@@ -67,6 +67,23 @@ PIECES = [
 ]
 WORDS = ["text", 'he said "hi", ok', "a: b", "x, y", "", "é😀", "line\nnew", "C:\\dir", "[a]", "{b}", "it's", "0"]
 NUMBERS = [1, -5, 2.5, 1e30, 1e-7, 1e16, 123456789012345678901234567890, True, False, None]
+KEYS = ["k", '"k"', '"two words"', "k_1", "-k", "é", "7", "'k'", ""]
+VALUES = [
+    "word",
+    "two words",
+    "two, words",
+    "x: y",
+    '"v"',
+    '"v, w"',
+    "1",
+    "[1, 2]",
+    '{"z": 1}',
+    "[]",
+    '""',
+    "[^'\"]+",
+    "",
+]
+SPACES = ["", " ", "\n", "\n  ", "\r\n", "\u00a0"]
 DUMPS = [{}, {"ensure_ascii": False}, {"indent": 2}, {"indent": 0}, {"indent": "\t"}, {"sort_keys": True}]
 
 
@@ -96,6 +113,15 @@ def damaged(rng: random.Random) -> str:
     return "".join(letters)
 
 
+def loose_members(rng: random.Random) -> str:
+    parts = []
+    for _ in range(rng.randrange(1, 7)):
+        key, spaces = rng.choice(KEYS), rng.choices(SPACES, k=3)
+        has_value = rng.random() < 0.8
+        parts.append(spaces[0] + key + (f":{spaces[1]}{rng.choice(VALUES)}" if has_value else "") + spaces[2])
+    return "{" + rng.choice([",", ",\n", ", "]).join(parts) + rng.choice(["}", "\n}", "", "]"])
+
+
 def outcome(function: Any, *arguments: Any, **options: Any) -> Any:
     try:
         return repr(function(*arguments, **options))
@@ -111,7 +137,7 @@ def options(rng: random.Random) -> dict[str, bool]:
 def test_random_text(seed: int):
     rng = random.Random(seed)
     for _ in range(1500):
-        text, choices = damaged(rng), options(rng)
+        text, choices = rng.choice([damaged, damaged, loose_members])(rng), options(rng)
         for extra in ({"logging": True}, rng.choice(DUMPS)):
             expected = outcome(original.repair_json, text, **choices, **extra)
             assert outcome(port.repair_json, text, **choices, **extra) == expected, (text, choices, extra)
