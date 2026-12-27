@@ -48,8 +48,8 @@ Work on one package at a time, on a new branch `update/<name>` from the newest `
 3. **Rust code.** For every changed function, find out whether `src/` answers it. If so, make the same change there.
    When that is not possible, let Rust decline, so that the Python code answers.
 4. **Generated tables.** Run `scripts/<name>_tables.py` again for chardet, inflect and phonenumbers.
-5. **Sample files.** The workflows download those of chardet, exifread and pygments. Move the `ref` in `ci.yml` and
-   `release.yml` to the commit of the new release.
+5. **Sample files.** The workflows download those of chardet, exifread and pygments. Move the `ref` in `test.yml`, `ci.yml`
+   and `release.yml` to the commit of the new release.
 6. **Our tests.** Add a test to `tests/test_port.py` for every change in behaviour that the original's tests miss.
 
 If the update needs a new design, stop and describe the problem in its issue instead.

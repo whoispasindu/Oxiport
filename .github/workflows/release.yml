@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: ["packages/*/pyproject.toml"]
+    paths: ["packages/*/pyproject.toml", ".github/workflows/release.yml"]
     tags: ["*-v*"]
   pull_request:
     paths: ["packages/**", "Cargo.lock", ".github/workflows/release.yml", "scripts/release.py"]

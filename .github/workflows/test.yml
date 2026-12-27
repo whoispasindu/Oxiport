@@ -1,0 +1,68 @@
+name: Test
+
+on:
+  workflow_call:
+    inputs:
+      os:
+        description: Runner to test on
+        required: true
+        type: string
+      tests:
+        description: JSON list of a package and a Python version for each job
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ inputs.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.tests) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.package == 'exifread'
+        with:
+          repository: ianare/exif-py
+          ref: 93b807e47ab79d39bd3f5fcff2a10339a34b70b8
+          path: exif-py
+          persist-credentials: false
+      - run: mv exif-py/tests/resources packages/exifread/tests/upstream/resources
+        if: matrix.package == 'exifread'
+      - run: git config --global core.autocrlf false
+        if: matrix.package == 'chardet'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.package == 'chardet'
+        with:
+          repository: chardet/test-data
+          ref: 632c0af091d13dd3d81e06789dacf7255505c1e9
+          path: chardet-data
+          persist-credentials: false
+      - run: |
+          mv chardet-data packages/chardet/tests/upstream/tests/data
+          echo 7.8.0 > packages/chardet/tests/upstream/tests/data/.test-data-ref
+        if: matrix.package == 'chardet'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.package == 'pygments'
+        with:
+          repository: pygments/pygments
+          ref: 64507438bea2cfa7407900a05c14b18310549f2e
+          path: pygments-source
+          persist-credentials: false
+      - run: mv pygments-source/tests/examplefiles packages/pygments/tests/upstream/examplefiles
+        if: matrix.package == 'pygments'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --upgrade pip
+      - run: pip install --group "packages/${{ matrix.package }}/pyproject.toml:dev"
+      - run: cargo test --locked -p "oxiport-${{ matrix.package }}"
+      - run: pip install -v "./packages/${{ matrix.package }}"
+      - run: pytest "packages/${{ matrix.package }}/tests"
