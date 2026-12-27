@@ -337,6 +337,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxiport-unidiff"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+]
+
+[[package]]
 name = "oxiport-xlsxwriter"
 version = "0.1.0"
 dependencies = [

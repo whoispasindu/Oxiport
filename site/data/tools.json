@@ -598,6 +598,31 @@
       "credit": "The API and the Python code come from xmltodict by Martin Blech and contributors."
     },
     {
+      "id": "unidiff",
+      "replaces": "unidiff",
+      "original": "https://github.com/matiasb/python-unidiff",
+      "originalVersion": "1.0.1",
+      "does": "Read unified diffs and count their changes",
+      "status": "built",
+      "package": "oxiport-unidiff",
+      "published": false,
+      "pitch": "Parses unified diffs into files, hunks and lines. Rust reads the diff and builds the original Python objects, so existing code can inspect and edit them.",
+      "swap": {
+        "before": "from unidiff import PatchSet",
+        "after": "from oxiport_unidiff import PatchSet"
+      },
+      "example": ["patch = PatchSet(\"--- old.txt\\n+++ new.txt\\n@@ -1 +1 @@\\n-old\\n+new\\n\")", "patch.added, patch.removed"],
+      "output": "(1, 1)",
+      "upstreamTests": { "passed": 69, "total": 69 },
+      "differences": [
+        "Subclasses, custom iterators and uncommon encodings use the original Python parser.",
+        "The command is called oxiport-unidiff.",
+        "__oxiport_version__ is the version of the port. VERSION is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API, Python code and tests come from unidiff by Matias Bordese and its contributors."
+    },
+    {
       "id": "xlsxwriter",
       "replaces": "XlsxWriter",
       "downloads": 204.1,
