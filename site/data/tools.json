@@ -1009,6 +1009,34 @@
       "credit": "The API, the rules and the Python code come from Python-Markdown by Manfred Stienstra, Yuri Takhteyev, Waylan Limberg, Dmitry Shachnev, Isaac Muse and contributors."
     },
     {
+      "id": "openpyxl",
+      "replaces": "openpyxl",
+      "downloads": 397.3,
+      "original": "https://foss.heptapod.net/openpyxl/openpyxl",
+      "originalVersion": "3.1.5",
+      "does": "Read and write Excel files",
+      "status": "built",
+      "package": "oxiport-openpyxl",
+      "published": false,
+      "pitch": "Reads and writes Excel files, also for pandas. Most of the time goes into the rows and cells of the sheets, which the original turns into XML and back one cell at a time in Python. The port does that in Rust and makes the same cell objects and the same files.",
+      "swap": {
+        "before": "from openpyxl import Workbook, load_workbook",
+        "after": "from oxiport_openpyxl import Workbook, load_workbook"
+      },
+      "example": ["workbook = Workbook()", "workbook.active.append([\"Ada\", 10])", "workbook.save(\"scores.xlsx\")", "list(load_workbook(\"scores.xlsx\").active.values)"],
+      "output": "[('Ada', 10)]",
+      "upstreamTests": { "passed": 2588, "total": 2592 },
+      "differences": [
+        "Work on cells in memory takes as long as with the original, because they are the same Python objects.",
+        "Cells with comments, links or rich text and shared formulas run at about the original's speed.",
+        "pandas and other packages import openpyxl itself. The README shows how to use them with the port.",
+        "4 upstream tests fail with the original too when lxml is installed.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API and the Python code come from openpyxl by Eric Gazoni, Charlie Clark and its other authors."
+    },
+    {
       "id": "snowballstemmer",
       "replaces": "snowballstemmer",
       "downloads": 34,
