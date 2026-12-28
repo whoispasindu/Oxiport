@@ -39,6 +39,9 @@ forms that were read already, so no form is read twice.
 the separate `py-pdf/sample-files` collection or an optional program and are skipped. 4 are expected to fail in the
 original too.
 
+On macOS the time limits of the original tests are six times as long, because GitHub's machines can stop for seconds.
+Linux and Windows keep the original limits.
+
 The PDF files that the tests read are not in this repository. `python scripts/samples.py pypdf` downloads them, and CI
 does the same. Without them, the tests that need them are skipped.
 

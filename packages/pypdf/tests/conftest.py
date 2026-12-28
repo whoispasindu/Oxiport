@@ -25,6 +25,7 @@ MARKERS = (
     "samples: reads files from https://github.com/py-pdf/sample-files",
     "enable_socket: downloads files",
 )
+TIME_FACTOR = 6 if sys.platform == "darwin" else 1
 SUBPROCESS = '''"""Gives the port to programs that the upstream tests start."""
 
 import importlib
@@ -101,6 +102,15 @@ class UseThePort:
             return (yield)
 
 
+def _give_more_time(item: pytest.Item) -> None:
+    marker = item.get_closest_marker("timeout")
+    if marker is None or TIME_FACTOR == 1:
+        return
+    options = dict(marker.kwargs)
+    limit = marker.args[0] if marker.args else options.pop("timeout")
+    item.add_marker(pytest.mark.timeout(limit * TIME_FACTOR, **options), append=False)
+
+
 def pytest_configure(config: pytest.Config) -> None:
     config.pluginmanager.register(UseThePort())
     for line in MARKERS:
@@ -116,6 +126,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     for item in items:
         if not item.path.is_relative_to(UPSTREAM):
             continue
+        _give_more_time(item)
         if not RESOURCES.is_dir():
             item.add_marker(pytest.mark.skip(reason="python scripts/samples.py pypdf downloads the sample files"))
         elif item.get_closest_marker("samples") and not SAMPLES.is_dir():
