@@ -1,0 +1,71 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxiport-pypdf"
+version = "0.1.0"
+description = "Rust-powered drop-in replacement for pypdf"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE", "THIRD-PARTY-LICENSES.txt"]
+requires-python = ">=3.10"
+keywords = ["pdf", "pypdf", "text-extraction", "rust"]
+dependencies = [
+    "typing_extensions>=4.0; python_version < '3.11'",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+brotli = ["brotli>=1.2.0"]
+crypto = ["cryptography>=43"]
+cryptodome = ["pycryptodome"]
+fonts = ["fonttools"]
+image = ["pillow>=8.0.0"]
+rtl_text = [
+    "arabic-reshaper",
+    "python-bidi",
+]
+full = [
+    "arabic-reshaper",
+    "brotli>=1.2.0",
+    "cryptography>=43",
+    "fonttools",
+    "pillow>=8.0.0",
+    "python-bidi",
+]
+
+[project.urls]
+Homepage = "https://oxiport.whoispasindu.workers.dev/tools/pypdf/"
+Repository = "https://github.com/whoispasindu/Oxiport"
+Issues = "https://github.com/whoispasindu/Oxiport/issues"
+
+[dependency-groups]
+dev = [
+    { include-group = "upstream" },
+    "pypdf==7.4.2",
+]
+upstream = [
+    "brotli>=1.2.0",
+    "cryptography>=43",
+    "fonttools>=4",
+    "hypothesis>=6",
+    "pillow>=8.0.0",
+    "pytest>=9",
+    "pytest-benchmark>=5",
+    "pytest-socket>=0.7",
+    "pytest-timeout>=2",
+    "pyyaml>=6",
+]
+
+[tool.maturin]
+module-name = "oxiport_pypdf._core"
+python-source = "python"

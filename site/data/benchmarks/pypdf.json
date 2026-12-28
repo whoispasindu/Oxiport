@@ -1,0 +1,28 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "pypdf 7.4.2",
+  "date": "2026-12-28",
+  "note": "Text extraction, objects and filters run in Rust. Layout mode, visitor functions and writing files run mostly in Python. Reading an empty array is slower.",
+  "results": [
+    { "name": "Undo a TIFF predictor, 100 kB", "original_ms": 8.13, "port_ms": 0.112, "speedup": 72 },
+    { "name": "Decode ASCII85, 100 kB", "original_ms": 13.9, "port_ms": 0.276, "speedup": 50 },
+    { "name": "Undo a PNG predictor, 100 kB", "original_ms": 8.53, "port_ms": 0.195, "speedup": 43 },
+    { "name": "Decode RunLength, 100 kB", "original_ms": 1.4, "port_ms": 0.0335, "speedup": 41 },
+    { "name": "Decode LZW, 100 kB", "original_ms": 6.81, "port_ms": 0.197, "speedup": 34 },
+    { "name": "extract_text() of a page with 500 lines", "original_ms": 22, "port_ms": 0.699, "speedup": 31 },
+    { "name": "extract_text() of a page with 50 lines", "original_ms": 2.38, "port_ms": 0.118, "speedup": 20 },
+    { "name": "Read a ToUnicode range of 5,000 characters", "original_ms": 5.96, "port_ms": 0.622, "speedup": 9.5 },
+    { "name": "extract_text() of a page with one line", "original_ms": 0.242, "port_ms": 0.0521, "speedup": 4.6 },
+    { "name": "ContentStream.operations, 20,000 tokens", "original_ms": 23.5, "port_ms": 5.43, "speedup": 4.3 },
+    { "name": "Open a PDF and read its 2,000 links", "original_ms": 119, "port_ms": 43.4, "speedup": 2.7 },
+    { "name": "Open a small PDF and read its objects", "original_ms": 0.135, "port_ms": 0.0681, "speedup": 1.9 },
+    { "name": "Copy a PDF with 2,000 links", "original_ms": 221, "port_ms": 131, "speedup": 1.6 },
+    { "name": "extract_text() with a visitor function, 50 lines", "original_ms": 2.33, "port_ms": 1.7, "speedup": 1.3 },
+    { "name": "Copy a small PDF", "original_ms": 0.308, "port_ms": 0.23, "speedup": 1.3 },
+    { "name": "extract_text() in layout mode, 50 lines", "original_ms": 3.06, "port_ms": 2.51, "speedup": 1.2 },
+    { "name": "Decode ASCIIHex, 100 kB", "original_ms": 0.188, "port_ms": 0.189, "speedup": 1 },
+    { "name": "Read a small array with a comment", "original_ms": 0.007, "port_ms": 0.0101, "speedup": 0.69 },
+    { "name": "Read an empty array", "original_ms": 0.0006, "port_ms": 0.002, "speedup": 0.3 }
+  ]
+}
