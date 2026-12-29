@@ -17,6 +17,14 @@ under a renamed package. `tests/conftest.py` deselects them:
   `test_import_zone_info_star`: remove `dateutil` from `sys.modules` to see the deprecation warning again, which does
   not remove `oxiport_dateutil`. `tests/test_port.py` checks the same warning in new processes.
 
+## Tests that depend on the system
+
+The original fails these three tests on Ubuntu 24.04 too, so `tests/conftest.py` allows them to fail:
+
+- `test_gettz_link` for `Europe/Monaco` and `test_dst_matches_tzdata_zi`, with the system's time zone files. Ubuntu
+  stores old links such as `Europe/Monaco` as zones of their own. Both tests pass with the `tzdata` package.
+- `test_gettz_local_abbreviation_without_time_zone_data`, when the local time zone is UTC or GMT.
+
 ## Known differences
 
 - Python classes belong to `oxiport_dateutil.*`. Pickles and tracebacks use that module name.
