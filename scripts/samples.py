@@ -29,6 +29,9 @@ SAMPLES = {
     "pdfminer-six": Samples(
         "pdfminer/pdfminer.six", "9e1243c4ad000bf9bbe60e81fc8dde2fccc0ed3b", "samples", "tests/samples"
     ),
+    "xlrd": Samples(
+        "python-excel/xlrd", "3a19d22014d7b3f3041b7188d21a653c18c709bf", "tests/samples", "tests/upstream/samples"
+    ),
 }
 
 

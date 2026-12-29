@@ -3,6 +3,7 @@
 /packages/exifread/tests/upstream/resources/
 /packages/pdfminer-six/tests/samples/
 /packages/pygments/tests/upstream/examplefiles/
+/packages/xlrd/tests/upstream/samples/
 .venv/
 __pycache__/
 *.py[cod]

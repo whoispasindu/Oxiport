@@ -1,0 +1,18 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "xlrd 2.0.2",
+  "date": "2026-12-28",
+  "note": "Median times, the lower speedup of two runs. Reading rows from an open sheet uses the original's code and runs at its speed.",
+  "results": [
+    { "name": "Open 20,000 numbers", "original_ms": 10.7, "port_ms": 0.856, "speedup": 12 },
+    { "name": "Open 20,000 mixed cells", "original_ms": 12.6, "port_ms": 1.19, "speedup": 10 },
+    { "name": "Open 20,000 cells with formatting and ragged rows", "original_ms": 17.7, "port_ms": 1.66, "speedup": 10 },
+    { "name": "Open 20,000 distinct strings", "original_ms": 20.9, "port_ms": 2.12, "speedup": 9.8 },
+    { "name": "Open 1,000 mixed cells", "original_ms": 0.913, "port_ms": 0.273, "speedup": 3.3 },
+    { "name": "Open 1,000 cells with formatting and ragged rows", "original_ms": 1.29, "port_ms": 0.459, "speedup": 2.8 },
+    { "name": "Open one cell", "original_ms": 0.196, "port_ms": 0.172, "speedup": 1.1 },
+    { "name": "sheet.get_rows() for 1,000 rows", "original_ms": 5.14, "port_ms": 5.15, "speedup": 1 },
+    { "name": "sheet.row_values() for 1,000 rows", "original_ms": 0.163, "port_ms": 0.165, "speedup": 0.99 }
+  ]
+}
