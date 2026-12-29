@@ -1,0 +1,67 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxiport-sacrebleu"
+version = "0.1.0"
+description = "Rust-powered drop-in replacement for sacrebleu"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD-PARTY-LICENSES.txt"]
+requires-python = ">=3.9"
+keywords = [
+    "machine translation",
+    "evaluation",
+    "NLP",
+    "natural language processing",
+    "computational linguistics",
+    "rust",
+]
+dependencies = [
+    "portalocker",
+    "regex",
+    "tabulate>=0.8.9",
+    "numpy>=1.17",
+    "colorama",
+    "lxml",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Text Processing",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+ja = ["mecab-python3>=1.0.9,<2.0.0", "ipadic>=1.0,<2.0"]
+ko = ["mecab-ko>=1.0.2,<2.0.0", "mecab-ko-dic>=1.0,<2.0"]
+
+[project.scripts]
+oxiport-sacrebleu = "oxiport_sacrebleu.sacrebleu:main"
+
+[project.urls]
+Homepage = "https://oxiport.whoispasindu.workers.dev/tools/sacrebleu/"
+Repository = "https://github.com/whoispasindu/Oxiport"
+Issues = "https://github.com/whoispasindu/Oxiport/issues"
+
+[dependency-groups]
+dev = [
+    { include-group = "upstream" },
+    "sacrebleu==2.6.0",
+]
+upstream = [
+    "hypothesis>=6",
+    "pytest>=8",
+    "pytest-benchmark>=5",
+]
+
+[tool.maturin]
+module-name = "oxiport_sacrebleu._core"
+python-source = "python"

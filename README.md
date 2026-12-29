@@ -30,6 +30,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-pygments](packages/pygments) | [Pygments](https://github.com/pygments/pygments) 2.21.1 | 5,431 of 5,431 pass | up to 30x |
 | [oxiport-pyphen](packages/pyphen) | [Pyphen](https://github.com/Kozea/Pyphen) 0.19.0 | 17 of 17 pass | up to 24x |
 | [oxiport-pyspellchecker](packages/pyspellchecker) | [pyspellchecker](https://github.com/barrust/pyspellchecker) 0.9.1 | 59 of 59 pass | up to 104x |
+| [oxiport-sacrebleu](packages/sacrebleu) | [sacrebleu](https://github.com/mjpost/sacrebleu) 2.6.0 | 139 of 139 pass | up to 64x |
 | [oxiport-sqlparse](packages/sqlparse) | [sqlparse](https://github.com/andialbrecht/sqlparse) 0.6.1 | 538 of 538 pass | up to 184x |
 | [oxiport-tabulate](packages/tabulate) | [tabulate](https://github.com/astanin/python-tabulate) 0.10.0 | 318 of 318 pass | up to 37x |
 | [oxiport-tinycss2](packages/tinycss2) | [tinycss2](https://github.com/Kozea/tinycss2) 1.5.1 | 16,968 of 16,968 pass | up to 7x |

@@ -1,0 +1,20 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "sacrebleu 2.6.0",
+  "date": "2026-12-30",
+  "note": "Median times, the lower speedup of two runs. Tokenizers that stay in Python, such as intl and zh, gain less: about 3.5x for a small corpus.",
+  "results": [
+    { "name": "Corpus BLEU, 200 sentences", "original_ms": 15, "port_ms": 3.16, "speedup": 4.8 },
+    { "name": "Corpus BLEU, 2,000 sentences", "original_ms": 163, "port_ms": 33.8, "speedup": 4.8 },
+    { "name": "Corpus BLEU with cached references, 200 sentences", "original_ms": 5.55, "port_ms": 0.728, "speedup": 7.6 },
+    { "name": "Corpus BLEU with cached references, 2,000 sentences", "original_ms": 59.3, "port_ms": 9.16, "speedup": 6.5 },
+    { "name": "Corpus chrF, 200 sentences", "original_ms": 67.9, "port_ms": 13.8, "speedup": 4.9 },
+    { "name": "Corpus chrF, 2,000 sentences", "original_ms": 758, "port_ms": 137, "speedup": 5.5 },
+    { "name": "Corpus chrF++, 200 sentences", "original_ms": 75.9, "port_ms": 15.1, "speedup": 5 },
+    { "name": "Corpus chrF++, 2,000 sentences", "original_ms": 807, "port_ms": 159, "speedup": 5.1 },
+    { "name": "Corpus TER, 200 sentences", "original_ms": 287, "port_ms": 4.7, "speedup": 61 },
+    { "name": "Corpus TER, 2,000 sentences", "original_ms": 2811, "port_ms": 44.2, "speedup": 64 },
+    { "name": "Sentence BLEU", "original_ms": 0.027, "port_ms": 0.0123, "speedup": 2.2 }
+  ]
+}
