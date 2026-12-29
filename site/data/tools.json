@@ -605,7 +605,7 @@
       "does": "Read unified diffs and count their changes",
       "status": "built",
       "package": "oxiport-unidiff",
-      "published": false,
+      "published": true,
       "pitch": "Parses unified diffs into files, hunks and lines. Rust reads the diff and builds the original Python objects, so existing code can inspect and edit them.",
       "swap": {
         "before": "from unidiff import PatchSet",
