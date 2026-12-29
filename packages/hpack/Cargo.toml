@@ -1,0 +1,19 @@
+[package]
+name = "oxiport-hpack"
+version = "0.1.0"
+description = "Rust core of oxiport-hpack"
+license = "MIT"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "oxiport_hpack_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["abi3-py310"] }
+
+[lints]
+workspace = true

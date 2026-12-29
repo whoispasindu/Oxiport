@@ -1,0 +1,21 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "hpack 4.2.0",
+  "date": "2026-12-30",
+  "note": "Median times, the lower speedup of two runs. Encoding a single short header and reporting a decoding error are slower than in the original, by about 1 µs or less.",
+  "results": [
+    { "name": "Encode a browser request, new Encoder", "original_ms": 0.0715, "port_ms": 0.0063, "speedup": 11 },
+    { "name": "Encode a browser request, warm Encoder", "original_ms": 0.0157, "port_ms": 0.0036, "speedup": 4.4 },
+    { "name": "Encode a browser request from a generator, warm Encoder", "original_ms": 0.0163, "port_ms": 0.0064, "speedup": 2.5 },
+    { "name": "Decode a browser request, new Decoder", "original_ms": 0.0782, "port_ms": 0.007, "speedup": 11 },
+    { "name": "Decode a browser request, warm Decoder", "original_ms": 0.0174, "port_ms": 0.0035, "speedup": 5 },
+    { "name": "Encode a response with long cookies", "original_ms": 0.167, "port_ms": 0.0065, "speedup": 26 },
+    { "name": "Decode a response with long cookies", "original_ms": 0.166, "port_ms": 0.0082, "speedup": 20 },
+    { "name": "Huffman encode, 1 KB", "original_ms": 0.21, "port_ms": 0.0014, "speedup": 153 },
+    { "name": "Huffman decode, 1 KB", "original_ms": 0.131, "port_ms": 0.0039, "speedup": 34 },
+    { "name": "Encode one short header, warm Encoder", "original_ms": 0.0011, "port_ms": 0.0013, "speedup": 0.9 },
+    { "name": "Encode one short header from a generator", "original_ms": 0.0013, "port_ms": 0.0016, "speedup": 0.83 },
+    { "name": "Decode a block with an error", "original_ms": 0.0021, "port_ms": 0.0031, "speedup": 0.68 }
+  ]
+}

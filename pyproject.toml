@@ -18,6 +18,7 @@ extend-exclude = [
     "packages/exifread/python/oxiport_exifread/{__main__,cli,exif_log,serialize,utils}.py",
     "packages/ftfy/python/oxiport_ftfy/bad_codecs",
     "packages/ftfy/python/oxiport_ftfy/{__init__,badness,chardata,cli,fixes,formatting}.py",
+    "packages/hpack/python/oxiport_hpack/{__init__,exceptions,hpack,huffman,huffman_constants,huffman_table,struct,table}.py",
     "packages/icalendar/python/oxiport_icalendar",
     "packages/idna/python/oxiport_idna/{__init__,__main__,cli,codec,compat,core,idnadata,intranges,package_data,uts46data}.py",
     "packages/humanize/python/oxiport_humanize/{__init__,_version,filesize,i18n,lists,number,time}.py",
