@@ -24,7 +24,7 @@ PACKAGES = ROOT / "packages"
 TOOLS = ROOT / "site" / "data" / "tools.json"
 RELEASES = ROOT / "site" / "data" / "releases"
 RELEASE_FILES = {".github/workflows/release.yml", "scripts/release.py"}
-RELEASE_SAMPLES = {"chardet", "exifread", "pygments"}
+RELEASE_SAMPLES = {"chardet", "exifread", "pygments", "xlrd"}
 TEST_FILES = {
     ".github/workflows/ci.yml",
     ".github/workflows/test.yml",

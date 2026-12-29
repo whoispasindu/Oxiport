@@ -623,6 +623,32 @@
       "credit": "The API, Python code and tests come from unidiff by Matias Bordese and its contributors."
     },
     {
+      "id": "xlrd",
+      "replaces": "xlrd",
+      "downloads": null,
+      "original": "https://github.com/python-excel/xlrd",
+      "originalVersion": "2.0.2",
+      "does": "Read Excel .xls spreadsheets",
+      "status": "built",
+      "package": "oxiport-xlrd",
+      "published": false,
+      "pitch": "Reads the sheets, numbers, dates and text in older Excel workbooks. Rust reads batches of cells and decodes the shared strings.",
+      "swap": {
+        "before": "import xlrd",
+        "after": "import oxiport_xlrd as xlrd"
+      },
+      "example": ["xlrd.xldate_as_datetime(45292, 0).date().isoformat()"],
+      "output": "'2024-01-01'",
+      "upstreamTests": { "passed": 84, "total": 84 },
+      "differences": [
+        "The command is called oxiport-runxlrd.",
+        "Wheels support CPython 3.9 and newer.",
+        "__oxiport_version__ is the version of the port."
+      ],
+      "license": "BSD-3-Clause AND BSD-4-Clause",
+      "credit": "The Python code comes from xlrd by Stephen John Machin, Chris Withers and contributors. This product includes software developed by David Giffin <david@giffin.org>."
+    },
+    {
       "id": "xlsxwriter",
       "replaces": "XlsxWriter",
       "downloads": 204.1,
