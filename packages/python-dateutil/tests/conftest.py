@@ -54,6 +54,8 @@ _SYSTEM_FAILURES = {
 }
 if {"UTC", "GMT"} & set(time.tzname):
     _SYSTEM_FAILURES["test_gettz_local_abbreviation_without_time_zone_data"] = "the local time zone is UTC or GMT"
+if not Path("/etc/localtime").exists():
+    _SYSTEM_FAILURES["test_tzlocal_local_time_trim_colon"] = "this system has no /etc/localtime"
 
 
 class _PortAliasLoader:

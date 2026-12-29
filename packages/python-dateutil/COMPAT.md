@@ -19,11 +19,12 @@ under a renamed package. `tests/conftest.py` deselects them:
 
 ## Tests that depend on the system
 
-The original fails these three tests on Ubuntu 24.04 too, so `tests/conftest.py` allows them to fail:
+The original fails these four tests on some systems too, so `tests/conftest.py` allows them to fail there:
 
 - `test_gettz_link` for `Europe/Monaco` and `test_dst_matches_tzdata_zi`, with the system's time zone files. Ubuntu
-  stores old links such as `Europe/Monaco` as zones of their own. Both tests pass with the `tzdata` package.
+  24.04 stores old links such as `Europe/Monaco` as zones of their own. Both tests pass with the `tzdata` package.
 - `test_gettz_local_abbreviation_without_time_zone_data`, when the local time zone is UTC or GMT.
+- `test_tzlocal_local_time_trim_colon`, when there is no `/etc/localtime`, as in Alpine's Docker images.
 
 ## Known differences
 
