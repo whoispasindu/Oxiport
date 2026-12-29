@@ -306,6 +306,36 @@
       "credit": "The API, the language data and the Python code come from dateparser by Scrapinghub and the dateparser contributors."
     },
     {
+      "id": "croniter",
+      "replaces": "croniter",
+      "downloads": null,
+      "original": "https://github.com/pallets-eco/croniter",
+      "originalVersion": "8.0.1",
+      "does": "Step through dates that match a cron schedule",
+      "status": "built",
+      "package": "oxiport-croniter",
+      "published": false,
+      "pitch": "Parses cron schedules and finds the next or previous fire time. The original parses each field with regular expressions and advances the clock one field at a time in Python. Here Rust parses ordinary expressions and searches the calendar directly, keeping the same dates and exceptions.",
+      "swap": {
+        "before": "from croniter import croniter",
+        "after": "from oxiport_croniter import croniter"
+      },
+      "example": [
+        "from datetime import datetime",
+        "croniter(\"*/5 * * * *\", datetime(2024, 1, 1, 10, 3)).get_next(datetime)"
+      ],
+      "output": "datetime.datetime(2024, 1, 1, 10, 5)",
+      "upstreamTests": { "passed": 307, "total": 307 },
+      "differences": [
+        "Hashed expressions, strict checks, W and # syntax, and expressions with errors are parsed by the original Python code.",
+        "Time zones near a daylight saving change, and pytz or custom time zone classes, still run the original time zone resolution after Rust finds the wall clock match.",
+        "Subclasses of croniter, replaced methods or constants, and replaced datetime classes run at the original's speed.",
+        "__oxiport_version__ is the version of the port. The original has no __version__."
+      ],
+      "license": "MIT",
+      "credit": "The API, the Python code and the tests come from croniter by Matsumoto Taichi, kiorky, Ash Berlin-Taylor, Jarek Potiuk and contributors."
+    },
+    {
       "id": "jmespath",
       "replaces": "jmespath",
       "downloads": 623.8,
