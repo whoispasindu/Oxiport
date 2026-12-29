@@ -17,6 +17,7 @@ packages/openpyxl/tests/upstream/** -text
 packages/pathspec/tests/upstream/** -text
 packages/pycparser/tests/upstream/** -text
 packages/pygments/tests/upstream/** -text
+packages/python-dateutil/tests/upstream/** -text
 packages/tinycss2/tests/upstream/** -text
 packages/tomlkit/tests/upstream/** -text
 packages/trafilatura/tests/upstream/** -text
