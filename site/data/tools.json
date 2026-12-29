@@ -631,7 +631,7 @@
       "does": "Read Excel .xls spreadsheets",
       "status": "built",
       "package": "oxiport-xlrd",
-      "published": false,
+      "published": true,
       "pitch": "Reads the sheets, numbers, dates and text in older Excel workbooks. Rust reads batches of cells and decodes the shared strings.",
       "swap": {
         "before": "import xlrd",
