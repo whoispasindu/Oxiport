@@ -2,6 +2,7 @@
 /packages/chardet/tests/upstream/tests/data/
 /packages/exifread/tests/upstream/resources/
 /packages/pygments/tests/upstream/examplefiles/
+/packages/xlrd/tests/upstream/samples/
 .venv/
 __pycache__/
 *.py[cod]

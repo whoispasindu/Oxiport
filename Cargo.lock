@@ -257,6 +257,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxiport-prettytable"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+]
+
+[[package]]
 name = "oxiport-pycparser"
 version = "0.1.1"
 dependencies = [
@@ -338,6 +345,20 @@ dependencies = [
 
 [[package]]
 name = "oxiport-trafilatura"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+]
+
+[[package]]
+name = "oxiport-unidiff"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+]
+
+[[package]]
+name = "oxiport-xlrd"
 version = "0.1.0"
 dependencies = [
  "pyo3",

@@ -27,6 +27,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-parso](packages/parso) | [parso](https://github.com/davidhalter/parso) 0.8.8 | 1,986 of 1,986 pass | up to 6x |
 | [oxiport-phonenumbers](packages/phonenumbers) | [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) 9.0.46 | 329 of 329 pass | up to 22x |
 | [oxiport-pathspec](packages/pathspec) | [pathspec](https://github.com/cpburnz/python-pathspec) 1.1.1 | 473 of 473 pass | up to 10x |
+| [oxiport-prettytable](packages/prettytable) | [prettytable](https://github.com/prettytable/prettytable) 3.19.0 | 342 of 342 pass | up to 30x |
 | [oxiport-pycparser](packages/pycparser) | [pycparser](https://github.com/eliben/pycparser) 3.12 | 451 of 451 pass | up to 21x |
 | [oxiport-pygments](packages/pygments) | [Pygments](https://github.com/pygments/pygments) 2.21.1 | 5,431 of 5,431 pass | up to 30x |
 | [oxiport-pyphen](packages/pyphen) | [Pyphen](https://github.com/Kozea/Pyphen) 0.19.0 | 17 of 17 pass | up to 24x |
@@ -38,6 +39,8 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-faker](packages/faker) | [Faker](https://github.com/joke2k/faker) 40.83.0 | 2,685 of 2,685 pass | up to 8.3x |
 | [oxiport-tldextract](packages/tldextract) | [tldextract](https://github.com/john-kurkowski/tldextract) 5.4.0 | 92 of 92 pass | up to 42x |
 | [oxiport-trafilatura](packages/trafilatura) | [trafilatura](https://github.com/adbar/trafilatura) 2.4.0 | 5,255 of 5,255 pass | up to 5.5x |
+| [oxiport-unidiff](packages/unidiff) | [unidiff](https://github.com/matiasb/python-unidiff) 1.0.1 | 69 of 69 pass | up to 13x |
+| [oxiport-xlrd](packages/xlrd) | [xlrd](https://github.com/python-excel/xlrd) 2.0.2 | 84 of 84 pass | up to 12x |
 | [oxiport-xlsxwriter](packages/xlsxwriter) | [XlsxWriter](https://github.com/jmcnamara/XlsxWriter) 3.3.7 | 1,915 of 1,915 pass | up to 5.6x |
 | [oxiport-xmltodict](packages/xmltodict) | [xmltodict](https://github.com/martinblech/xmltodict) 1.1.1 | 329 of 329 pass | up to 27x |
 | [oxiport-ftfy](packages/ftfy) | [ftfy](https://github.com/rspeer/python-ftfy) 6.3.1 | 336 of 336 pass | up to 212x |

@@ -49,17 +49,20 @@ hand and pick the package.
 `scripts/release.py` plans both workflows, so a new package needs no change to them. The Python versions to test come
 from `requires-python` in the package's `pyproject.toml`, which must look like `>=3.10`.
 
+If the original tests need sample files that should not be in this repository, add the package to `scripts/samples.py`.
+The workflows run it for every package.
+
 | Change | CI tests and benchmarks | Release builds |
 | --- | --- | --- |
 | Files in `packages/<name>/` | that package | that package |
 | `Cargo.lock` | packages whose crates changed | none |
 | `Cargo.toml`, `rust-toolchain.toml`, `ci.yml`, `test.yml` or the pytest options in `pyproject.toml` | all | none |
-| `release.yml` | none | chardet, exifread and pygments |
-| `scripts/release.py` | all | chardet, exifread and pygments |
+| `release.yml` | none | chardet, exifread, pygments and xlrd |
+| `scripts/release.py` | all | chardet, exifread, pygments and xlrd |
 | Anything else, such as the website | none | none |
 
 GitHub allows 256 jobs in one matrix. So the tests have one matrix for each system, and a change to the release files
-builds only the three packages that have steps of their own.
+builds only the four packages that need sample files.
 
 A push to `main` always tests all packages. A newer commit in a pull request cancels the runs of the older one. Release
 runs on `main` and for tags are never cancelled.
