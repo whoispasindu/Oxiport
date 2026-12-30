@@ -26,6 +26,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-openpyxl](packages/openpyxl) | [openpyxl](https://foss.heptapod.net/openpyxl/openpyxl) 3.1.5 | 2,588 of 2,592 pass | up to 10x |
 | [oxiport-phonenumbers](packages/phonenumbers) | [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) 9.0.46 | 329 of 329 pass | up to 22x |
 | [oxiport-pathspec](packages/pathspec) | [pathspec](https://github.com/cpburnz/python-pathspec) 1.1.1 | 473 of 473 pass | up to 10x |
+| [oxiport-prettytable](packages/prettytable) | [prettytable](https://github.com/prettytable/prettytable) 3.19.0 | 342 of 342 pass | up to 30x |
 | [oxiport-pycparser](packages/pycparser) | [pycparser](https://github.com/eliben/pycparser) 3.12 | 451 of 451 pass | up to 21x |
 | [oxiport-pygments](packages/pygments) | [Pygments](https://github.com/pygments/pygments) 2.21.1 | 5,431 of 5,431 pass | up to 30x |
 | [oxiport-pypdf](packages/pypdf) | [pypdf](https://github.com/py-pdf/pypdf) 7.4.2 | 2,655 of 2,655 pass | up to 72x |
