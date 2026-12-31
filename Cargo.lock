@@ -110,6 +110,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxiport-html5lib"
+version = "0.1.0"
+dependencies = [
+ "memchr",
+ "pyo3",
+]
+
+[[package]]
 name = "oxiport-humanize"
 version = "0.1.0"
 dependencies = [
