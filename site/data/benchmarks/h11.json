@@ -1,0 +1,21 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "h11 0.16.0",
+  "date": "2026-12-31",
+  "note": "Median times, the lower speedup of two runs. Asking for an event when there is none, and rejecting an invalid message, are 1 to 4 µs slower than in the original.",
+  "results": [
+    { "name": "Request(...), 5 headers", "original_ms": 0.0077, "port_ms": 0.0026, "speedup": 3 },
+    { "name": "Server: read a GET request with 12 headers, answer it", "original_ms": 0.0487, "port_ms": 0.0175, "speedup": 2.8 },
+    { "name": "Response(...), 8 headers", "original_ms": 0.0091, "port_ms": 0.0033, "speedup": 2.8 },
+    { "name": "Client: send a request, read the answer", "original_ms": 0.0398, "port_ms": 0.0168, "speedup": 2.4 },
+    { "name": "Read a request that arrives in three parts", "original_ms": 0.0322, "port_ms": 0.0135, "speedup": 2.4 },
+    { "name": "Read a chunked answer with 50 chunks", "original_ms": 0.209, "port_ms": 0.106, "speedup": 2 },
+    { "name": "Read a 100 KB upload in 16 KB pieces", "original_ms": 0.0412, "port_ms": 0.0244, "speedup": 1.7 },
+    { "name": "Send a chunked answer with 50 chunks", "original_ms": 0.129, "port_ms": 0.105, "speedup": 1.2 },
+    { "name": "Send one small chunk", "original_ms": 0.0013, "port_ms": 0.0014, "speedup": 0.99 },
+    { "name": "Reject an invalid request", "original_ms": 0.0066, "port_ms": 0.01, "speedup": 0.66 },
+    { "name": "next_event() while the request is incomplete", "original_ms": 0.0009, "port_ms": 0.0024, "speedup": 0.39 },
+    { "name": "next_event() while the connection is paused", "original_ms": 0.0003, "port_ms": 0.0009, "speedup": 0.34 }
+  ]
+}

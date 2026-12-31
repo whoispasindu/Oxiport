@@ -2,7 +2,7 @@ import { html } from "./html.js";
 import { moreButton } from "./more.js";
 import { formatMs, formatSpeedup, median } from "./parts.js";
 
-const LOWEST = 0.4;
+const LOWEST = 0.3;
 const HIGHEST = 6000;
 const TICKS = [1, 10, 100, 1000];
 const NOTICEABLE = 1.5;

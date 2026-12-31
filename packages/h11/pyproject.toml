@@ -1,0 +1,31 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxiport-h11"
+version = "0.1.0"
+description = "A Rust-powered port of h11, a pure-Python HTTP/1.1 protocol library"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://oxiport.whoispasindu.workers.dev/tools/h11/"
+
+[dependency-groups]
+dev = [
+    { include-group = "upstream" },
+    "h11==0.16.0",
+]
+upstream = [
+    "hypothesis>=6",
+    "pytest>=8",
+    "pytest-benchmark>=5",
+]
+
+[tool.maturin]
+python-source = "python"
+module-name = "oxiport_h11._core"

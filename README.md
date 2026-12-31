@@ -12,6 +12,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-idna](packages/idna) | [idna](https://github.com/kjd/idna) 3.22 | 6,476 of 6,476 pass | up to 27x |
 | [oxiport-inflect](packages/inflect) | [inflect](https://github.com/jaraco/inflect) 7.6.0 | 273 of 273 pass | up to 32x |
 | [oxiport-jmespath](packages/jmespath) | [jmespath](https://github.com/jmespath/jmespath.py) 1.1.0 | 991 of 991 pass | up to 15x |
+| [oxiport-h11](packages/h11) | [h11](https://github.com/python-hyper/h11) 0.16.0 | 78 of 78 pass | up to 3x |
 | [oxiport-json5](packages/json5) | [json5](https://github.com/dpranke/pyjson5) 0.17.3 | 79 of 79 pass | up to 3,486x |
 | [oxiport-jsbeautifier](packages/jsbeautifier) | [jsbeautifier](https://github.com/beautifier/js-beautify) 2.0.3 | 12 of 12 pass | up to 19x |
 | [oxiport-json-repair](packages/json-repair) | [json-repair](https://github.com/mangiucugna/json_repair) 0.64.11 | 640 of 640 pass | up to 51x |
