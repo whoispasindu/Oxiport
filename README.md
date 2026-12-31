@@ -48,6 +48,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-markdown](packages/markdown) | [Markdown](https://github.com/Python-Markdown/markdown) 3.11.5 | 1,355 of 1,355 pass | up to 19x |
 | [oxiport-snowballstemmer](packages/snowballstemmer) | [snowballstemmer](https://github.com/snowballstem/snowball) 3.2.1 | 38 of 38 word lists pass | up to 98x |
 | [oxiport-qrcode](packages/qrcode) | [qrcode](https://github.com/lincolnloop/python-qrcode) 8.3.1 | 213 of 213 pass | up to 140x |
+| [oxiport-pylatexenc](packages/pylatexenc) | [pylatexenc](https://github.com/phfaist/pylatexenc) 2.12 | 110 of 110 pass | up to 87x |
 
 Each package has its own license, kept from the library it replaces. Everything outside `packages/` is under the
 [MIT license](LICENSE).
