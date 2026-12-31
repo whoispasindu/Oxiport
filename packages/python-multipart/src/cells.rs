@@ -196,10 +196,12 @@ fn qs_indices(qs: &[Bound<'_, PyAny>; 4]) -> PyResult<[usize; 9]> {
     ])
 }
 
+type NamedCodes<'py> = Vec<(String, Bound<'py, PyAny>)>;
+
 fn collect_inner_codes<'py>(
     module: &Bound<'py, PyAny>,
     refs: &Refs,
-) -> PyResult<(Vec<(String, Bound<'py, PyAny>)>, Vec<Py<PyAny>>)> {
+) -> PyResult<(NamedCodes<'py>, Vec<Py<PyAny>>)> {
     let init_code = module
         .getattr("FormParser")?
         .getattr("__init__")?

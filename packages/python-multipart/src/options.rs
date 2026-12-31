@@ -1,9 +1,12 @@
 //! Pure-Rust implementation of `parse_options_header` for Latin-1 inputs.
 
+/// The options of a header: each key with its value.
+pub type Options = Vec<(Vec<u8>, Vec<u8>)>;
+
 /// Parses a Latin-1 Content-Type or Content-Disposition header into `(ctype, params)`.
 ///
 /// A repeated key is listed again; its last value counts.
-pub fn parse_options_bytes(input: &[u8]) -> (Vec<u8>, Vec<(Vec<u8>, Vec<u8>)>) {
+pub fn parse_options_bytes(input: &[u8]) -> (Vec<u8>, Options) {
     if input.is_empty() {
         return (Vec::new(), Vec::new());
     }
@@ -14,7 +17,7 @@ pub fn parse_options_bytes(input: &[u8]) -> (Vec<u8>, Vec<(Vec<u8>, Vec<u8>)>) {
     let segments = split_params(input);
     let mut iter = segments.into_iter();
     let ctype = iter.next().map(normalize_ctype).unwrap_or_default();
-    let mut options: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+    let mut options = Options::new();
     for segment in iter {
         let (key, mut val) = parse_segment(segment);
         if memchr::memchr(b'*', &key).is_some() {
@@ -174,7 +177,7 @@ mod tests {
             )
         );
         assert_eq!(
-            parse_options_bytes(b"form-data; filename=\"\\\\srv\\share\\f.txt\""),
+            parse_options_bytes(b"form-data; filename=\"\\\\\\\\srv\\\\share\\\\f.txt\""),
             (
                 b"form-data".to_vec(),
                 vec![(b"filename".to_vec(), b"f.txt".to_vec())]

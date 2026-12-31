@@ -155,22 +155,22 @@ pub fn dispatch_query_events(
 ) -> PyResult<()> {
     for &event in events {
         match event {
-            QueryEvent::FieldStart => {
+            QueryEvent::Start => {
                 if let Some(cb) = &cbs.on_field_start {
                     cb.call0()?;
                 }
             }
-            QueryEvent::FieldName(start, end) => {
+            QueryEvent::Name(start, end) => {
                 if let Some(cb) = &cbs.on_field_name {
                     cb.call1((data, start, end))?;
                 }
             }
-            QueryEvent::FieldData(start, end) => {
+            QueryEvent::Data(start, end) => {
                 if let Some(cb) = &cbs.on_field_data {
                     cb.call1((data, start, end))?;
                 }
             }
-            QueryEvent::FieldEnd => {
+            QueryEvent::End => {
                 if let Some(cb) = &cbs.on_field_end {
                     cb.call0()?;
                 }

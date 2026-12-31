@@ -192,16 +192,16 @@ fn replay_query_tail(
 ) -> PyResult<()> {
     for &ev in tail {
         match ev {
-            QueryEvent::FieldStart => {
+            QueryEvent::Start => {
                 cells.on_field_start.call0()?;
             }
-            QueryEvent::FieldName(s, e) => {
+            QueryEvent::Name(s, e) => {
                 cells.on_field_name.call1((data, s, e))?;
             }
-            QueryEvent::FieldData(s, e) => {
+            QueryEvent::Data(s, e) => {
                 cells.on_field_data.call1((data, s, e))?;
             }
-            QueryEvent::FieldEnd => {}
+            QueryEvent::End => {}
         }
     }
     Ok(())

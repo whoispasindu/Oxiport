@@ -104,10 +104,10 @@ pub enum Event {
 /// Events produced by Phase 1 of `QuerystringParser`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum QueryEvent {
-    FieldStart,
-    FieldName(usize, usize),
-    FieldData(usize, usize),
-    FieldEnd,
+    Start,
+    Name(usize, usize),
+    Data(usize, usize),
+    End,
 }
 
 /// Tracked marks for header fields, header values, and part data.

@@ -77,7 +77,7 @@ impl QueryMachine<'_> {
                 }
             }
         } else {
-            self.events.push(QueryEvent::FieldStart);
+            self.events.push(QueryEvent::Start);
             self.state = QueryState::FieldName;
             self.found_sep = false;
         }
@@ -93,7 +93,7 @@ impl QueryMachine<'_> {
         if let Some(rel) = memchr::memchr(b'=', name_slice) {
             let eq_pos = self.pos + rel;
             if self.pos != eq_pos {
-                self.events.push(QueryEvent::FieldName(self.pos, eq_pos));
+                self.events.push(QueryEvent::Name(self.pos, eq_pos));
             }
             self.pos = eq_pos + 1;
             self.state = QueryState::FieldData;
@@ -104,15 +104,15 @@ impl QueryMachine<'_> {
                 return Err(Stop::NotMine);
             }
             if self.pos != sp {
-                self.events.push(QueryEvent::FieldName(self.pos, sp));
+                self.events.push(QueryEvent::Name(self.pos, sp));
             }
-            self.events.push(QueryEvent::FieldEnd);
+            self.events.push(QueryEvent::End);
             self.pos = sp;
             self.state = QueryState::BeforeField;
         } else {
             if self.pos != self.data.len() {
                 self.events
-                    .push(QueryEvent::FieldName(self.pos, self.data.len()));
+                    .push(QueryEvent::Name(self.pos, self.data.len()));
             }
             self.pos = self.data.len();
         }
@@ -129,11 +129,11 @@ impl QueryMachine<'_> {
         }
         if let Some(sp) = self.sep_pos {
             if self.pos != sp {
-                self.events.push(QueryEvent::FieldData(self.pos, sp));
+                self.events.push(QueryEvent::Data(self.pos, sp));
             }
-            self.events.push(QueryEvent::FieldEnd);
+            self.events.push(QueryEvent::End);
             if sp + 1 < self.data.len() && self.data.get(sp + 1) != Some(&b'&') {
-                self.events.push(QueryEvent::FieldStart);
+                self.events.push(QueryEvent::Start);
                 self.pos = sp + 1;
                 self.state = QueryState::FieldName;
             } else {
@@ -143,7 +143,7 @@ impl QueryMachine<'_> {
         } else {
             if self.pos != self.data.len() {
                 self.events
-                    .push(QueryEvent::FieldData(self.pos, self.data.len()));
+                    .push(QueryEvent::Data(self.pos, self.data.len()));
             }
             self.pos = self.data.len();
         }
@@ -162,14 +162,14 @@ mod tests {
             let res = run_querystring(chunk, state, found_sep, strict).ok()?;
             for ev in res.events {
                 match ev {
-                    QueryEvent::FieldStart => out.push((0, Vec::new())),
-                    QueryEvent::FieldName(s, e) => {
+                    QueryEvent::Start => out.push((0, Vec::new())),
+                    QueryEvent::Name(s, e) => {
                         push_merged(&mut out, 1, chunk.get(s..e).unwrap_or_default());
                     }
-                    QueryEvent::FieldData(s, e) => {
+                    QueryEvent::Data(s, e) => {
                         push_merged(&mut out, 2, chunk.get(s..e).unwrap_or_default());
                     }
-                    QueryEvent::FieldEnd => out.push((3, Vec::new())),
+                    QueryEvent::End => out.push((3, Vec::new())),
                 }
             }
             state = res.state;

@@ -181,14 +181,14 @@ pub fn collect_query_fields(
     let mut cur_data: Option<(usize, usize)> = None;
     for (idx, &ev) in events.iter().enumerate() {
         match ev {
-            QueryEvent::FieldStart if cur_start.is_none() => {
+            QueryEvent::Start if cur_start.is_none() => {
                 cur_start = Some(idx);
                 cur_name = None;
                 cur_data = None;
             }
-            QueryEvent::FieldName(s, e) if cur_name.is_none() => cur_name = Some((s, e)),
-            QueryEvent::FieldData(s, e) if cur_data.is_none() => cur_data = Some((s, e)),
-            QueryEvent::FieldEnd if cur_start.is_some() => {
+            QueryEvent::Name(s, e) if cur_name.is_none() => cur_name = Some((s, e)),
+            QueryEvent::Data(s, e) if cur_data.is_none() => cur_data = Some((s, e)),
+            QueryEvent::End if cur_start.is_some() => {
                 finished.push(FinishedQueryField {
                     name: cur_name.unwrap_or((0, 0)),
                     data: cur_data,
