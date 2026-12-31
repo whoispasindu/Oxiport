@@ -757,6 +757,32 @@
       "credit": "The API, the Python code and the translations come from humanize by Jason Moiron, Hugo van Kemenade and contributors."
     },
     {
+      "id": "graphql-core",
+      "replaces": "graphql-core",
+      "downloads": null,
+      "original": "https://github.com/graphql-python/graphql-core",
+      "originalVersion": "3.3.3",
+      "does": "Parse, validate and run GraphQL queries",
+      "status": "built",
+      "package": "oxiport-graphql-core",
+      "published": false,
+      "pitch": "The GraphQL engine under Strawberry, Graphene and Ariadne. Here Rust reads queries and schemas, prints them again and strips them down. The syntax tree is made of the original's Python classes, and validating and running queries stay the original's Python code.",
+      "swap": {
+        "before": "from graphql import parse, print_ast",
+        "after": "from oxiport_graphql import parse, print_ast"
+      },
+      "example": ["document = parse(\"query { hero { name } }\")", "document.definitions[0].operation.value"],
+      "output": "'query'",
+      "upstreamTests": { "passed": 4593, "total": 4593 },
+      "differences": [
+        "Packages that import graphql themselves, such as Strawberry and Graphene, keep using the original.",
+        "Syntax errors, very deep nesting and subclasses run the original's Python code.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API, the Python code and the tests come from GraphQL-core by Christoph Zwerschke, Syrus Akbary and the GraphQL contributors."
+    },
+    {
       "id": "tldextract",
       "replaces": "tldextract",
       "downloads": 41.1,

@@ -1,0 +1,55 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxiport-graphql-core"
+version = "0.1.0"
+description = "Rust-powered drop-in replacement for graphql-core"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD-PARTY-LICENSES.txt"]
+requires-python = ">=3.10"
+keywords = ["graphql", "parse", "rust"]
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://oxiport.whoispasindu.workers.dev/tools/graphql-core/"
+Repository = "https://github.com/whoispasindu/Oxiport"
+Issues = "https://github.com/whoispasindu/Oxiport/issues"
+
+[dependency-groups]
+dev = [
+    { include-group = "upstream" },
+    "graphql-core==3.3.3",
+]
+upstream = [
+    "anyio>=4.16,<5",
+    "pytest>=9.2,<10",
+    "pytest-asyncio>=1",
+    "pytest-benchmark>=5.3.1,<6",
+    "pytest-describe>=3.2,<4",
+    "pytest-timeout>=2.4,<3",
+]
+
+[tool.maturin]
+module-name = "oxiport_graphql._core"
+python-source = "python"
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+python_classes = "PyTest*"
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+timeout = "100"
+filterwarnings = "ignore::pytest.PytestConfigWarning"
+testpaths = ["tests"]

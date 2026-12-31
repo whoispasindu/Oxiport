@@ -45,6 +45,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-ftfy](packages/ftfy) | [ftfy](https://github.com/rspeer/python-ftfy) 6.3.1 | 336 of 336 pass | up to 212x |
 | [oxiport-chardet](packages/chardet) | [chardet](https://github.com/chardet/chardet) 7.8.0 | 12,864 of 12,864 pass | up to 42x |
 | [oxiport-humanize](packages/humanize) | [humanize](https://github.com/python-humanize/humanize) 4.17.0 | 891 of 891 pass | up to 17x |
+| [oxiport-graphql-core](packages/graphql-core) | [graphql-core](https://github.com/graphql-python/graphql-core) 3.3.3 | 4,593 of 4,593 pass | up to 15x |
 | [oxiport-markdown](packages/markdown) | [Markdown](https://github.com/Python-Markdown/markdown) 3.11.5 | 1,355 of 1,355 pass | up to 19x |
 | [oxiport-snowballstemmer](packages/snowballstemmer) | [snowballstemmer](https://github.com/snowballstem/snowball) 3.2.1 | 38 of 38 word lists pass | up to 98x |
 | [oxiport-qrcode](packages/qrcode) | [qrcode](https://github.com/lincolnloop/python-qrcode) 8.3.1 | 213 of 213 pass | up to 140x |
