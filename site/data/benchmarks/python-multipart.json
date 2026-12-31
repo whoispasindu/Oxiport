@@ -1,0 +1,18 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "python-multipart 0.0.37",
+  "date": "2026-12-31",
+  "note": "Median times, the lower speedup of two runs. Error handling, file storage and the Base64 decoder stay in Python and run at the original's speed.",
+  "results": [
+    { "name": "Form with 30 fields, FormParser", "original_ms": 0.262, "port_ms": 0.0293, "speedup": 9 },
+    { "name": "parse_options_header, 200 headers", "original_ms": 0.84, "port_ms": 0.143, "speedup": 5.9 },
+    { "name": "Login form, FormParser", "original_ms": 0.0302, "port_ms": 0.0091, "speedup": 3.3 },
+    { "name": "Form with 30 fields, MultipartParser with Starlette's callbacks", "original_ms": 0.154, "port_ms": 0.0464, "speedup": 3.3 },
+    { "name": "URL-encoded form with 30 fields, FormParser", "original_ms": 0.0355, "port_ms": 0.0123, "speedup": 2.9 },
+    { "name": "8 MB upload in 64 KB pieces, MultipartParser", "original_ms": 1.2, "port_ms": 0.587, "speedup": 2 },
+    { "name": "1 MB of line breaks in 64 KB pieces, MultipartParser", "original_ms": 0.123, "port_ms": 0.0642, "speedup": 1.9 },
+    { "name": "Form with 30 fields in 100-byte pieces, FormParser", "original_ms": 0.457, "port_ms": 0.238, "speedup": 1.9 },
+    { "name": "URL-encoded form with 30 fields, QuerystringParser", "original_ms": 0.0265, "port_ms": 0.0182, "speedup": 1.5 }
+  ]
+}

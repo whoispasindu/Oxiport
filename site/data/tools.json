@@ -898,6 +898,39 @@
       "credit": "The API, the Python code and the data come from Faker by Daniele Faraglia and contributors."
     },
     {
+      "id": "python-multipart",
+      "replaces": "python-multipart",
+      "downloads": null,
+      "original": "https://github.com/Kludex/python-multipart",
+      "originalVersion": "0.0.37",
+      "does": "Parse multipart form uploads and query strings",
+      "status": "built",
+      "package": "oxiport-python-multipart",
+      "published": false,
+      "pitch": "Parses multipart/form-data bodies, URL-encoded query strings and Content-Disposition option headers. Starlette and FastAPI use it for form and file uploads. Here Rust runs the state machines and handles whole-body FormParser writes, returning the same Field and File objects and calling the same callbacks.",
+      "swap": {
+        "before": "from python_multipart import create_form_parser",
+        "after": "from oxiport_python_multipart import create_form_parser"
+      },
+      "example": [
+        "fields = []",
+        "p = create_form_parser({\"Content-Type\": b\"multipart/form-data; boundary=b\"}, fields.append, None)",
+        "p.write(b'--b\\r\\nContent-Disposition: form-data; name=\"user\"\\r\\n\\r\\nalice\\r\\n--b--\\r\\n')",
+        "p.finalize()",
+        "(fields[0].field_name, fields[0].value)"
+      ],
+      "output": "(b'user', b'alice')",
+      "upstreamTests": { "passed": 225, "total": 225 },
+      "differences": [
+        "The old top-level multipart alias package is not shipped.",
+        "File storage, Base64 and Quoted-Printable decoders, OctetStreamParser, and parse errors run in Python.",
+        "Programs that replace functions or constants of the library get the original's results, at the original's speed.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "Apache-2.0",
+      "credit": "The API, the Python code and the tests come from python-multipart by Andrew Dunham, Marcelo Trylesinski and contributors."
+    },
+    {
       "id": "json-repair",
       "replaces": "json-repair",
       "downloads": 49.2,
