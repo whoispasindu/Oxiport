@@ -309,6 +309,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxiport-striprtf"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+]
+
+[[package]]
 name = "oxiport-tabulate"
 version = "0.1.0"
 dependencies = [

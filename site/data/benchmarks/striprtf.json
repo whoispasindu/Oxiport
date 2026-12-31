@@ -1,0 +1,17 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "striprtf 0.0.35",
+  "date": "2026-12-31",
+  "note": "Median times, the lower speedup of two runs. Pictures stored as raw bytes outside ASCII are slower than in the original.",
+  "results": [
+    { "name": "Picture, 100 KB of hex digits", "original_ms": 24.2, "port_ms": 0.112, "speedup": 217 },
+    { "name": "Document, 500 KB", "original_ms": 137, "port_ms": 1.68, "speedup": 81 },
+    { "name": "Hyperlink in every paragraph", "original_ms": 2.18, "port_ms": 0.032, "speedup": 68 },
+    { "name": "Letter, 14 KB, with accents", "original_ms": 4.01, "port_ms": 0.0679, "speedup": 59 },
+    { "name": "Table with 500 rows", "original_ms": 6.65, "port_ms": 0.144, "speedup": 46 },
+    { "name": "Short note, 300 bytes", "original_ms": 0.0558, "port_ms": 0.0022, "speedup": 25 },
+    { "name": "Picture, raw bytes", "original_ms": 0.0514, "port_ms": 0.0137, "speedup": 3.8 },
+    { "name": "Picture, raw bytes with characters outside ASCII", "original_ms": 0.0515, "port_ms": 0.0678, "speedup": 0.76 }
+  ]
+}

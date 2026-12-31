@@ -26,6 +26,9 @@ class Samples(NamedTuple):
 
 
 SAMPLES = {
+    "striprtf": Samples(
+        "joshy/striprtf", "3bf7d94328f54381b68ca38fe8a296e496d27232", "tests", "tests/upstream/samples/tests"
+    ),
     "xlrd": Samples(
         "python-excel/xlrd", "3a19d22014d7b3f3041b7188d21a653c18c709bf", "tests/samples", "tests/upstream/samples"
     ),
