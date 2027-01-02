@@ -1,0 +1,21 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "graphql-core 3.3.3",
+  "date": "2027-01-01",
+  "note": "Median times, the lower speedup of two runs. Building schemas, validating and running queries stay in Python and run at about the original's speed. A syntax error is found twice, so reporting it takes about 7 µs longer.",
+  "results": [
+    { "name": "strip_ignored_characters", "original_ms": 0.0822, "port_ms": 0.0054, "speedup": 15 },
+    { "name": "parse with no_location=True, same query", "original_ms": 0.153, "port_ms": 0.0271, "speedup": 5.6 },
+    { "name": "print_ast, 19 KB schema", "original_ms": 8.17, "port_ms": 2.13, "speedup": 3.8 },
+    { "name": "print_ast, same query", "original_ms": 0.126, "port_ms": 0.0369, "speedup": 3.4 },
+    { "name": "parse, 350-character query", "original_ms": 0.167, "port_ms": 0.0539, "speedup": 3.1 },
+    { "name": "parse, 19 KB schema", "original_ms": 12.2, "port_ms": 5.14, "speedup": 2.4 },
+    { "name": "parse_value", "original_ms": 0.0248, "port_ms": 0.0131, "speedup": 1.9 },
+    { "name": "parse, { hello }", "original_ms": 0.0097, "port_ms": 0.0085, "speedup": 1.1 },
+    { "name": "graphql_sync, 50 objects", "original_ms": 0.73, "port_ms": 0.72, "speedup": 1 },
+    { "name": "validate", "original_ms": 0.344, "port_ms": 0.354, "speedup": 0.97 },
+    { "name": "build_schema, small schema", "original_ms": 0.328, "port_ms": 0.366, "speedup": 0.9 },
+    { "name": "parse, syntax error", "original_ms": 0.0192, "port_ms": 0.0258, "speedup": 0.74 }
+  ]
+}
