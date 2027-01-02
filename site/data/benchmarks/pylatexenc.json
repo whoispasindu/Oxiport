@@ -1,0 +1,18 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "pylatexenc 2.12",
+  "date": "2027-01-01",
+  "note": "Median times, the lower speedup of two runs. LaTeX with errors is parsed twice, which takes about 18 µs longer for short text.",
+  "results": [
+    { "name": "Parse 4 KB of plain words", "original_ms": 9.67, "port_ms": 0.11, "speedup": 87 },
+    { "name": "Encode 1 KB of ASCII", "original_ms": 0.338, "port_ms": 0.0071, "speedup": 48 },
+    { "name": "Encode 1 KB of mixed Unicode", "original_ms": 0.407, "port_ms": 0.0132, "speedup": 31 },
+    { "name": "Parse a 4 KB article", "original_ms": 8.15, "port_ms": 0.349, "speedup": 23 },
+    { "name": "4 KB article to plain text", "original_ms": 9.03, "port_ms": 1.21, "speedup": 7.5 },
+    { "name": "Parse a short name, LatexWalker", "original_ms": 0.0847, "port_ms": 0.0354, "speedup": 2.4 },
+    { "name": "Short name to plain text, latex_to_text", "original_ms": 0.0861, "port_ms": 0.0376, "speedup": 2.3 },
+    { "name": "Encode a short name, unicode_to_latex", "original_ms": 0.0061, "port_ms": 0.0033, "speedup": 1.8 },
+    { "name": "Parse a group that is never closed", "original_ms": 0.104, "port_ms": 0.122, "speedup": 0.85 }
+  ]
+}

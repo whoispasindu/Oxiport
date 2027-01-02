@@ -1143,6 +1143,33 @@
       "credit": "The API and the Python code come from qrcode by Lincoln Loop and contributors, based on pyqrnative by Sam Curren and QRCode for JavaScript by Kazuhiko Arase."
     },
     {
+      "id": "pylatexenc",
+      "replaces": "pylatexenc",
+      "downloads": null,
+      "original": "https://github.com/phfaist/pylatexenc",
+      "originalVersion": "2.12",
+      "does": "Parse LaTeX, turn it into plain text and encode Unicode as LaTeX",
+      "status": "built",
+      "package": "oxiport-pylatexenc",
+      "published": false,
+      "pitch": "Reads LaTeX into a tree of nodes, turns it into plain text, and writes accents and symbols as LaTeX commands. Here Rust parses the document and encodes the text. The nodes and the plain-text step stay the original's Python code.",
+      "swap": {
+        "before": "from pylatexenc.latex2text import LatexNodes2Text",
+        "after": "from oxiport_pylatexenc.latex2text import LatexNodes2Text"
+      },
+      "example": ["LatexNodes2Text().latex_to_text(r\"Hello, \\textbf{Ada}!\")"],
+      "output": "'Hello, Ada!'",
+      "upstreamTests": { "passed": 110, "total": 110 },
+      "differences": [
+        "Packages that import pylatexenc themselves keep using the original.",
+        "LaTeX with errors, custom argument parsers, and regular expression or function rules run the original's Python code.",
+        "The commands are oxiport-latexwalker, oxiport-latex2text and oxiport-latexencode.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API, the Python code and the tests come from pylatexenc by Philippe Faist and its contributors."
+    },
+    {
       "id": "prettytable",
       "replaces": "prettytable",
       "downloads": 49.5,
