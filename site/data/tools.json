@@ -1178,7 +1178,7 @@
       "does": "Parse Python code into a tree that keeps every space and comment, even when the code is unfinished",
       "status": "built",
       "package": "oxiport-parso",
-      "published": false,
+      "published": true,
       "pitch": "The Python parser behind jedi and IPython's completion. The original reads tokens with regular expressions and runs its grammar in Python. The port does both in Rust and builds the same tree.",
       "swap": {
         "before": "import parso",
