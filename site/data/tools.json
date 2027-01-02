@@ -1088,6 +1088,33 @@
       "credit": "The API and the Python code come from openpyxl by Eric Gazoni, Charlie Clark and its other authors."
     },
     {
+      "id": "pdfminer-six",
+      "replaces": "pdfminer.six",
+      "downloads": 83.2,
+      "original": "https://github.com/pdfminer/pdfminer.six",
+      "originalVersion": "20260107",
+      "does": "Extract text and page layouts from PDFs",
+      "status": "built",
+      "package": "oxiport-pdfminer-six",
+      "published": false,
+      "pitch": "Extracts text and page layouts from PDFs. Rust reads PDF objects and drawing commands, decodes character maps and groups letters into lines and text boxes.",
+      "swap": {
+        "before": "from pdfminer.high_level import extract_text",
+        "after": "from oxiport_pdfminer.high_level import extract_text"
+      },
+      "example": ["extract_text(\"paper.pdf\", maxpages=1)"],
+      "output": "The text of the first page",
+      "upstreamTests": { "passed": 240, "total": 242 },
+      "differences": [
+        "Equal distances between boxes can give different reading orders. The original uses object addresses to break ties. Rust uses creation order.",
+        "Python resolves references, manages fonts and runs the drawing commands. It also handles unusual tokens and changed methods.",
+        "The commands are called oxiport-pdf2txt and oxiport-dumppdf.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The Python code, API and CMap data come from pdfminer.six by Yusuke Shinyama, Philippe Guglielmetti, Pieter Marsman and their contributors."
+    },
+    {
       "id": "snowballstemmer",
       "replaces": "snowballstemmer",
       "downloads": 34,
@@ -1171,6 +1198,60 @@
       ],
       "license": "BSD-3-Clause",
       "credit": "The API and the Python code come from qrcode by Lincoln Loop and contributors, based on pyqrnative by Sam Curren and QRCode for JavaScript by Kazuhiko Arase."
+    },
+    {
+      "id": "prettytable",
+      "replaces": "prettytable",
+      "downloads": 49.5,
+      "original": "https://github.com/prettytable/prettytable",
+      "originalVersion": "3.19.0",
+      "does": "Format tabular data as ASCII, Markdown, HTML, CSV, LaTeX and MediaWiki tables",
+      "status": "built",
+      "package": "oxiport-prettytable",
+      "published": true,
+      "pitch": "Draws tables for terminals, Markdown, HTML, CSV, LaTeX and MediaWiki. The original formats, measures and pads every cell in Python. The port does that work in Rust and returns the same tables and attributes.",
+      "swap": {
+        "before": "from prettytable import PrettyTable",
+        "after": "from oxiport_prettytable import PrettyTable"
+      },
+      "example": ["t = PrettyTable(['City', 'Area'])", "t.add_row(['Adelaide', 1295])", "t.get_string()"],
+      "output": "'+----------+------+\\n|   City   | Area |\\n+----------+------+\\n| Adelaide | 1295 |\\n+----------+------+'",
+      "upstreamTests": { "passed": 342, "total": 342 },
+      "differences": [
+        "ColorTable, user subclasses, custom_format callables and non-ordinary cell types run at the original's speed.",
+        "Wide characters, combining marks, ANSI escape sequences and wrapped lines call wcwidth just like the original.",
+        "Programs from other packages import prettytable itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API and the Python code come from prettytable by Luke Maurits, Hugo van Kemenade and contributors."
+    },
+    {
+      "id": "parso",
+      "replaces": "parso",
+      "downloads": 126,
+      "original": "https://github.com/davidhalter/parso",
+      "originalVersion": "0.8.8",
+      "does": "Parse Python code into a tree that keeps every space and comment, even when the code is unfinished",
+      "status": "built",
+      "package": "oxiport-parso",
+      "published": true,
+      "pitch": "The Python parser behind jedi and IPython's completion. The original reads tokens with regular expressions and runs its grammar in Python. The port does both in Rust and builds the same tree.",
+      "swap": {
+        "before": "import parso",
+        "after": "import oxiport_parso as parso"
+      },
+      "example": ["module = parso.parse('answer = 42  # result\\n')", "module.children[0].get_first_leaf()"],
+      "output": "<Name: answer@1,0>",
+      "upstreamTests": { "passed": 1986, "total": 1986 },
+      "differences": [
+        "Walking a tree, get_code() and the syntax checks run at the original's speed.",
+        "Grammars for Python 3.6 and 3.7 run at the original's speed.",
+        "Programs such as jedi import parso itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT AND PSF-2.0",
+      "credit": "The API, the Python code and the grammars come from parso by David Halter and contributors."
     }
   ],
   "communityChecked": "2026-12-18",
