@@ -6,6 +6,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 
 | Package | Replaces | Upstream tests | Speed |
 | --- | --- | --- | --- |
+| [oxiport-croniter](packages/croniter) | [croniter](https://github.com/pallets-eco/croniter) 8.0.1 | 307 of 307 pass | up to 18x |
 | [oxiport-dateparser](packages/dateparser) | [dateparser](https://github.com/scrapinghub/dateparser) 1.5.1 | 25,680 of 25,680 pass | up to 38x |
 | [oxiport-exifread](packages/exifread) | [ExifRead](https://github.com/ianare/exif-py) 3.5.1 | 31 of 31 pass | up to 385x |
 | [oxiport-icalendar](packages/icalendar) | [icalendar](https://github.com/collective/icalendar) 7.3.3 | 17,786 of 17,786 pass | up to 29x |

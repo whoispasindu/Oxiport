@@ -1,0 +1,29 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "croniter 8.0.1",
+  "date": "2026-12-30",
+  "note": "Median times, the lower speedup of two runs. Building a schedule with #, and rejecting an invalid expression, are about 1 µs slower than in the original. Hashed and strict expressions run at its speed.",
+  "results": [
+    { "name": "croniter(\"*/5 * * * *\", base)", "original_ms": 0.0194, "port_ms": 0.003, "speedup": 6.5 },
+    { "name": "croniter(...), a complex expression with six fields", "original_ms": 0.0595, "port_ms": 0.0038, "speedup": 16 },
+    { "name": "croniter.is_valid(...), the same expression", "original_ms": 0.0545, "port_ms": 0.0031, "speedup": 18 },
+    { "name": "croniter.match(\"*/5 9-17 * * mon-fri\", base)", "original_ms": 0.0658, "port_ms": 0.0113, "speedup": 5.8 },
+    { "name": "100 x get_next, every 5 minutes (naive)", "original_ms": 0.907, "port_ms": 0.168, "speedup": 5.4 },
+    { "name": "100 x get_next, weekdays at 9:00 (naive)", "original_ms": 1.39, "port_ms": 0.166, "speedup": 8.4 },
+    { "name": "100 x get_next, 13th or Friday (naive)", "original_ms": 2.19, "port_ms": 0.166, "speedup": 13 },
+    { "name": "100 x get_next, 2nd Friday (naive)", "original_ms": 1.78, "port_ms": 0.187, "speedup": 9.5 },
+    { "name": "100 x get_next, every 5 minutes (UTC)", "original_ms": 1.37, "port_ms": 0.186, "speedup": 7.4 },
+    { "name": "100 x get_next, weekdays at 9:00 (UTC)", "original_ms": 1.88, "port_ms": 0.184, "speedup": 10 },
+    { "name": "100 x get_next, 13th or Friday (UTC)", "original_ms": 3.14, "port_ms": 0.186, "speedup": 17 },
+    { "name": "100 x get_next, 2nd Friday (UTC)", "original_ms": 2.35, "port_ms": 0.217, "speedup": 11 },
+    { "name": "100 x get_next, every 5 minutes (ZoneInfo)", "original_ms": 1.47, "port_ms": 0.312, "speedup": 4.7 },
+    { "name": "100 x get_next, weekdays at 9:00 (ZoneInfo)", "original_ms": 2.03, "port_ms": 0.344, "speedup": 5.9 },
+    { "name": "100 x get_next, 13th or Friday (ZoneInfo)", "original_ms": 3.56, "port_ms": 0.483, "speedup": 7.4 },
+    { "name": "100 x get_next, 2nd Friday (ZoneInfo)", "original_ms": 2.87, "port_ms": 0.967, "speedup": 3 },
+    { "name": "croniter_range, one month of hours", "original_ms": 6.18, "port_ms": 1.25, "speedup": 4.9 },
+    { "name": "croniter(\"H H * * *\", base, hash_id=\"x\")", "original_ms": 0.012, "port_ms": 0.012, "speedup": 1 },
+    { "name": "croniter(\"0 0 * * fri#2\", base)", "original_ms": 0.0132, "port_ms": 0.0147, "speedup": 0.9 },
+    { "name": "croniter.is_valid(\"99 * * * *\")", "original_ms": 0.0032, "port_ms": 0.0043, "speedup": 0.75 }
+  ]
+}
