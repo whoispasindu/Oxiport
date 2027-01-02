@@ -37,6 +37,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-tinycss2](packages/tinycss2) | [tinycss2](https://github.com/Kozea/tinycss2) 1.5.1 | 16,968 of 16,968 pass | up to 7x |
 | [oxiport-tomlkit](packages/tomlkit) | [tomlkit](https://github.com/python-poetry/tomlkit) 0.15.3 | 1,482 of 1,482 pass | up to 38x |
 | [oxiport-faker](packages/faker) | [Faker](https://github.com/joke2k/faker) 40.83.0 | 2,685 of 2,685 pass | up to 8.3x |
+| [oxiport-python-multipart](packages/python-multipart) | [python-multipart](https://github.com/Kludex/python-multipart) 0.0.37 | 225 of 225 pass | up to 9x |
 | [oxiport-tldextract](packages/tldextract) | [tldextract](https://github.com/john-kurkowski/tldextract) 5.4.0 | 92 of 92 pass | up to 42x |
 | [oxiport-trafilatura](packages/trafilatura) | [trafilatura](https://github.com/adbar/trafilatura) 2.4.0 | 5,255 of 5,255 pass | up to 5.5x |
 | [oxiport-unidiff](packages/unidiff) | [unidiff](https://github.com/matiasb/python-unidiff) 1.0.1 | 69 of 69 pass | up to 13x |
