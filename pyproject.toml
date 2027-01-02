@@ -48,6 +48,8 @@ extend-exclude = [
     "packages/parso/python/oxiport_parso/{pgen2,python}",
     "packages/pathspec/python/oxiport_pathspec/{__init__,_meta,_typing,_version,backend,gitignore,pathspec,pattern,util}.py",
     "packages/pathspec/python/oxiport_pathspec/{_backends,patterns}",
+    "packages/pdfminer-six/python/oxiport_pdfminer/{__init__,_saslprep,arcfour,ascii85,casting,ccitt,cmapdb,converter,data_structures,encodingdb,fontmetrics,glyphlist,high_level,image,jbig2,latin_enc,layout,lzw,pdfcolor,pdfdevice,pdfdocument,pdfexceptions,pdffont,pdfinterp,pdfpage,pdfparser,pdftypes,psexceptions,psparser,runlength,settings,utils}.py",
+    "packages/pdfminer-six/python/oxiport_pdfminer/tools",
     "packages/phonenumbers/python/oxiport_phonenumbers",
     "packages/prettytable/python/oxiport_prettytable/{__init__,__main__,_version,colortable,prettytable}.py",
     "packages/pycparser/python/oxiport_pycparser/{__init__,_ast_gen,ast_transforms,c_ast,c_generator,c_lexer,c_parser}.py",
