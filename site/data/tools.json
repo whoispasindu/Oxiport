@@ -542,6 +542,33 @@
       "credit": "The API, the rules and the Python code come from pycparser by Eli Bendersky and contributors."
     },
     {
+      "id": "pypdf",
+      "replaces": "pypdf",
+      "downloads": 282.1,
+      "original": "https://github.com/py-pdf/pypdf",
+      "originalVersion": "7.4.2",
+      "does": "Read, split, merge and extract text from PDF files",
+      "status": "built",
+      "package": "oxiport-pypdf",
+      "published": false,
+      "pitch": "Reads, splits, merges and extracts text from PDF files. Rust extracts the text of a whole page in one step, reads the PDF objects and decodes the stream filters. The classes stay the same.",
+      "swap": {
+        "before": "from pypdf import PdfReader, PdfWriter",
+        "after": "from oxiport_pypdf import PdfReader, PdfWriter"
+      },
+      "example": ["reader = PdfReader(\"document.pdf\")", "reader.pages[0].extract_text()"],
+      "output": "'Hello world'",
+      "upstreamTests": { "passed": 2655, "total": 2655 },
+      "differences": [
+        "Layout mode, visitor functions, images, encryption and writing files run in the original Python code.",
+        "Broken or unusual input also runs in the original code, so warnings and errors stay the same.",
+        "Programs from other packages import pypdf itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API, the Python code and the tests come from pypdf by Mathieu Fenniak, Martin Thoma, stefan6419846 and contributors."
+    },
+    {
       "id": "tabulate",
       "replaces": "tabulate",
       "downloads": 226.6,

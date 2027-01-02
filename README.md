@@ -31,6 +31,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-prettytable](packages/prettytable) | [prettytable](https://github.com/prettytable/prettytable) 3.19.0 | 342 of 342 pass | up to 30x |
 | [oxiport-pycparser](packages/pycparser) | [pycparser](https://github.com/eliben/pycparser) 3.12 | 451 of 451 pass | up to 21x |
 | [oxiport-pygments](packages/pygments) | [Pygments](https://github.com/pygments/pygments) 2.21.1 | 5,431 of 5,431 pass | up to 30x |
+| [oxiport-pypdf](packages/pypdf) | [pypdf](https://github.com/py-pdf/pypdf) 7.4.2 | 2,655 of 2,655 pass | up to 72x |
 | [oxiport-pyphen](packages/pyphen) | [Pyphen](https://github.com/Kozea/Pyphen) 0.19.0 | 17 of 17 pass | up to 24x |
 | [oxiport-pyspellchecker](packages/pyspellchecker) | [pyspellchecker](https://github.com/barrust/pyspellchecker) 0.9.1 | 59 of 59 pass | up to 104x |
 | [oxiport-sqlparse](packages/sqlparse) | [sqlparse](https://github.com/andialbrecht/sqlparse) 0.6.1 | 538 of 538 pass | up to 184x |
