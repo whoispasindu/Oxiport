@@ -482,6 +482,32 @@
       "credit": "The API, the phone number data and the Python code come from phonenumbers by David Drysdale and contributors, a port of Google's libphonenumber."
     },
     {
+      "id": "python-dateutil",
+      "replaces": "python-dateutil",
+      "downloads": null,
+      "original": "https://github.com/dateutil/dateutil",
+      "originalVersion": "4.0.0",
+      "does": "Parse dates, repeat schedules and add calendar intervals",
+      "status": "built",
+      "package": "oxiport-python-dateutil",
+      "published": false,
+      "pitch": "Parses human-written and ISO-8601 dates, generates recurring dates with rrule, and does calendar arithmetic with relativedelta. Rust runs those four hot paths while keeping the original Python classes, time zones and error messages.",
+      "swap": {
+        "before": "from dateutil import parser, rrule, relativedelta",
+        "after": "from oxiport_dateutil import parser, rrule, relativedelta"
+      },
+      "example": ["parser.parse(\"Thu, 25 Sep 2003 10:49:41 -0300\")"],
+      "output": "datetime.datetime(2003, 9, 25, 10, 49, 41, tzinfo=tzoffset(None, -10800))",
+      "upstreamTests": { "passed": 4936, "total": 4942 },
+      "differences": [
+        "Time zone lookups (tz.gettz, astimezone), easter, rrulestr and constructors stay in Python and run at the original's speed.",
+        "Custom parserinfo tables, non-ASCII inputs, fractional hours or minutes and error cases use the original Python code.",
+        "__oxiport_version__ is the version of the port. __version__ stays 4.0.0, the version it matches."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API, Python code and tests come from python-dateutil by Gustavo Niemeyer, Tomi Pieviläinen, Yaron de Leeuw, Paul Ganssle and dateutil contributors."
+    },
+    {
       "id": "pathspec",
       "replaces": "pathspec",
       "downloads": 670.9,

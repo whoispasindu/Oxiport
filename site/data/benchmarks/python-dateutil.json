@@ -1,0 +1,23 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "python-dateutil 4.0.0",
+  "date": "2026-12-30",
+  "note": "Median times, the lower speedup of two runs. Errors and relativedelta with float days are up to 3 µs slower than in the original. Time zone lookups, easter, rrulestr and all constructors stay in Python and run at its speed.",
+  "results": [
+    { "name": "parser.parse, ISO date and time", "original_ms": 0.0313, "port_ms": 0.0061, "speedup": 5.1 },
+    { "name": "parser.parse, RFC 2822", "original_ms": 0.0403, "port_ms": 0.0063, "speedup": 6.4 },
+    { "name": "parser.parse, date in words", "original_ms": 0.0406, "port_ms": 0.0051, "speedup": 8 },
+    { "name": "parser.parse, fuzzy sentence", "original_ms": 0.0559, "port_ms": 0.0058, "speedup": 9.6 },
+    { "name": "parser.isoparse", "original_ms": 0.0053, "port_ms": 0.0014, "speedup": 3.8 },
+    { "name": "rrule weekly, 100 dates", "original_ms": 0.227, "port_ms": 0.0361, "speedup": 6.3 },
+    { "name": "rrule last Friday of 100 months", "original_ms": 0.427, "port_ms": 0.0444, "speedup": 9.6 },
+    { "name": "rrule hourly, 1,000 dates", "original_ms": 1.51, "port_ms": 0.336, "speedup": 4.5 },
+    { "name": "date + relativedelta(months=1)", "original_ms": 0.0021, "port_ms": 0.001, "speedup": 2.1 },
+    { "name": "relativedelta(date1, date2)", "original_ms": 0.0037, "port_ms": 0.0012, "speedup": 3.1 },
+    { "name": "datetime.astimezone with a gettz zone", "original_ms": 0.0108, "port_ms": 0.0108, "speedup": 1 },
+    { "name": "datetime + relativedelta with float days", "original_ms": 0.0019, "port_ms": 0.0023, "speedup": 0.85 },
+    { "name": "parser.parse, text without a date", "original_ms": 0.0075, "port_ms": 0.0105, "speedup": 0.72 },
+    { "name": "parser.isoparse, invalid date", "original_ms": 0.0016, "port_ms": 0.0023, "speedup": 0.71 }
+  ]
+}
