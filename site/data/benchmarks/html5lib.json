@@ -1,0 +1,18 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "html5lib 1.1",
+  "date": "2027-01-01",
+  "note": "Median times, the lower speedup of two runs. The lxml and dom tree builders and serialize stay in Python and run at about the original's speed.",
+  "results": [
+    { "name": "Article page, 25 KB", "original_ms": 14.9, "port_ms": 1.05, "speedup": 14 },
+    { "name": "Table with 1,000 rows", "original_ms": 33.9, "port_ms": 2.74, "speedup": 12 },
+    { "name": "Broken page with unclosed and misnested tags", "original_ms": 8.71, "port_ms": 0.785, "speedup": 11 },
+    { "name": "Bytes with <meta charset>", "original_ms": 0.919, "port_ms": 0.136, "speedup": 6.7 },
+    { "name": "Small page", "original_ms": 0.134, "port_ms": 0.0409, "speedup": 3.3 },
+    { "name": "parseFragment of a comment", "original_ms": 0.076, "port_ms": 0.0408, "speedup": 1.9 },
+    { "name": "serialize", "original_ms": 6.52, "port_ms": 6.78, "speedup": 0.96 },
+    { "name": "treebuilder=\"lxml\"", "original_ms": 0.257, "port_ms": 0.278, "speedup": 0.92 },
+    { "name": "treebuilder=\"dom\"", "original_ms": 0.165, "port_ms": 0.18, "speedup": 0.92 }
+  ]
+}

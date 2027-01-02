@@ -250,6 +250,33 @@
       "credit": "The API and the Python code come from icalendar by the Plone Foundation and the icalendar contributors."
     },
     {
+      "id": "html5lib",
+      "replaces": "html5lib",
+      "downloads": null,
+      "original": "https://github.com/html5lib/html5lib-python",
+      "originalVersion": "1.1",
+      "does": "Parse HTML according to the WHATWG HTML specification",
+      "status": "built",
+      "package": "oxiport-html5lib",
+      "published": false,
+      "pitch": "Parses real-world HTML into ElementTree trees with browser-compatible error recovery. The original runs a character-by-character tokenizer and tree builder in Python. The port tokenizes and builds the tree in Rust and constructs the finished ElementTree elements in one pass.",
+      "swap": {
+        "before": "import html5lib",
+        "after": "import oxiport_html5lib as html5lib"
+      },
+      "example": ["tree = html5lib.parse(\"<p>Hello <b>world</b>\")", "tree.tag"],
+      "output": "'{http://www.w3.org/1999/xhtml}html'",
+      "upstreamTests": { "passed": 23911, "total": 23911 },
+      "differences": [
+        "The lxml and dom tree builders, tree walkers, filters, and serializer stay in Python.",
+        "Debug mode, subclasses, lone surrogates, and strict parse errors use the original Python parser.",
+        "Internal TreeBuilder wrapper attributes are built on first access around the same ElementTree elements.",
+        "__oxiport_version__ is the version of the port. __version__ stays 1.1."
+      ],
+      "license": "MIT",
+      "credit": "The API, Python code and tests come from html5lib by James Graham and other contributors."
+    },
+    {
       "id": "idna",
       "replaces": "idna",
       "downloads": 1868.2,
