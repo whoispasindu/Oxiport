@@ -1,0 +1,18 @@
+[package]
+name = "oxiport-h11"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license = "MIT"
+publish = false
+
+[lib]
+name = "oxiport_h11"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3.workspace = true
+
+[lints]
+workspace = true

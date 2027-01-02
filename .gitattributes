@@ -23,6 +23,7 @@ packages/tinycss2/tests/upstream/** -text
 packages/tomlkit/tests/upstream/** -text
 packages/trafilatura/tests/upstream/** -text
 packages/unidiff/tests/upstream/** -text
+packages/h11/tests/upstream/** -text
 packages/xlrd/tests/upstream/** -text
 packages/xlsxwriter/tests/upstream/** -text
 *.xz binary

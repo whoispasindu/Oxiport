@@ -333,6 +333,36 @@
       "credit": "The API and the Python code come from jmespath by James Saryerwinnie and contributors."
     },
     {
+      "id": "h11",
+      "replaces": "h11",
+      "downloads": null,
+      "original": "https://github.com/python-hyper/h11",
+      "originalVersion": "0.16.0",
+      "does": "Read and write HTTP/1.1 messages, without the network part",
+      "status": "built",
+      "package": "oxiport-h11",
+      "published": false,
+      "pitch": "The HTTP/1.1 engine under httpx (through httpcore) and Uvicorn. It turns bytes into requests, responses and body data, and back. Here Rust reads and checks the headers, splits the body and writes the messages. The connection and its states stay the original's Python objects.",
+      "swap": {
+        "before": "import h11",
+        "after": "import oxiport_h11 as h11"
+      },
+      "example": [
+        "conn = h11.Connection(h11.SERVER)",
+        "conn.receive_data(b\"GET /cats HTTP/1.1\\r\\nHost: example.org\\r\\n\\r\\n\")",
+        "conn.next_event().target"
+      ],
+      "output": "b'/cats'",
+      "upstreamTests": { "passed": 78, "total": 78 },
+      "differences": [
+        "Packages that import h11 themselves, such as httpcore and Uvicorn, keep using the original.",
+        "Errors, incomplete headers, folded header lines, trailers and protocol switches run the original's Python code.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API, the Python code and the tests come from h11 by Nathaniel J. Smith and contributors."
+    },
+    {
       "id": "json5",
       "replaces": "json5",
       "downloads": 49.1,
