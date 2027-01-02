@@ -1,0 +1,19 @@
+[package]
+name = "oxiport-striprtf"
+version = "0.1.0"
+description = "Rust core of oxiport-striprtf"
+license = "BSD-3-Clause"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "oxiport_striprtf_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3.workspace = true
+
+[lints]
+workspace = true

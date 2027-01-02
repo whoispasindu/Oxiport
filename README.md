@@ -40,6 +40,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-faker](packages/faker) | [Faker](https://github.com/joke2k/faker) 40.83.0 | 2,685 of 2,685 pass | up to 8.3x |
 | [oxiport-tldextract](packages/tldextract) | [tldextract](https://github.com/john-kurkowski/tldextract) 5.4.0 | 92 of 92 pass | up to 42x |
 | [oxiport-trafilatura](packages/trafilatura) | [trafilatura](https://github.com/adbar/trafilatura) 2.4.0 | 5,255 of 5,255 pass | up to 5.5x |
+| [oxiport-striprtf](packages/striprtf) | [striprtf](https://github.com/joshy/striprtf) 0.0.35 | 51 of 51 pass | up to 217x |
 | [oxiport-unidiff](packages/unidiff) | [unidiff](https://github.com/matiasb/python-unidiff) 1.0.1 | 69 of 69 pass | up to 13x |
 | [oxiport-xlrd](packages/xlrd) | [xlrd](https://github.com/python-excel/xlrd) 2.0.2 | 84 of 84 pass | up to 12x |
 | [oxiport-xlsxwriter](packages/xlsxwriter) | [XlsxWriter](https://github.com/jmcnamara/XlsxWriter) 3.3.7 | 1,915 of 1,915 pass | up to 5.6x |

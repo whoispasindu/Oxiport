@@ -871,6 +871,33 @@
       "credit": "The API and the Python code come from trafilatura by Adrien Barbaresi and contributors, with code from readability-lxml and jusText."
     },
     {
+      "id": "striprtf",
+      "replaces": "striprtf",
+      "downloads": null,
+      "original": "https://github.com/joshy/striprtf",
+      "originalVersion": "0.0.35",
+      "does": "Convert RTF documents to plain text",
+      "status": "built",
+      "package": "oxiport-striprtf",
+      "published": false,
+      "pitch": "Converts Rich Text Format documents into plain text. The original matches every token in Python with a regular expression loop. Rust scans the RTF, extracts the font table and drops binary pictures in linear time.",
+      "swap": {
+        "before": "from striprtf.striprtf import rtf_to_text",
+        "after": "from oxiport_striprtf.striprtf import rtf_to_text"
+      },
+      "example": ["rtf_to_text(r\"{\\rtf1\\ansi Hello {\\b World}!\\par}\")"],
+      "output": "'Hello World!\\n'",
+      "upstreamTests": { "passed": 51, "total": 51 },
+      "differences": [
+        "Documents with hyperlinks still run Python's hyperlink regular expression before Rust converts the text.",
+        "Hex escapes are decoded through Python codecs with a cache for single-byte runs.",
+        "The broken console script entry from striprtf 0.0.35 is omitted because main does not exist.",
+        "__oxiport_version__ is the version of the port. __version__ stays 0.0.35."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API, Python code and tests come from striprtf by Joshy Cyriac and contributors."
+    },
+    {
       "id": "faker",
       "replaces": "Faker",
       "downloads": 75.7,
