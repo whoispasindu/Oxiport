@@ -1,6 +1,7 @@
 /target/
 /packages/chardet/tests/upstream/tests/data/
 /packages/exifread/tests/upstream/resources/
+/packages/pdfminer-six/tests/samples/
 /packages/pygments/tests/upstream/examplefiles/
 /packages/pypdf/tests/resources/
 /packages/xlrd/tests/upstream/samples/

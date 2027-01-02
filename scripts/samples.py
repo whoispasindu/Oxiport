@@ -26,6 +26,9 @@ class Samples(NamedTuple):
 
 
 SAMPLES = {
+    "pdfminer-six": Samples(
+        "pdfminer/pdfminer.six", "9e1243c4ad000bf9bbe60e81fc8dde2fccc0ed3b", "samples", "tests/samples"
+    ),
     "pypdf": Samples("py-pdf/pypdf", "ae69d622c51237f0cc75dd35ae28b7c0552bc5b2", "resources", "tests/resources"),
     "xlrd": Samples(
         "python-excel/xlrd", "3a19d22014d7b3f3041b7188d21a653c18c709bf", "tests/samples", "tests/upstream/samples"
