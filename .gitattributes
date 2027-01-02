@@ -4,6 +4,7 @@
 *.mo binary
 *.bin binary
 *.ics -text
+packages/genson/tests/upstream/** -text
 packages/icalendar/tests/upstream/fuzzed/** -text
 packages/idna/tests/upstream/** -text
 packages/jsonpatch/tests/upstream/** -text
