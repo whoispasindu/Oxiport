@@ -542,6 +542,33 @@
       "credit": "The API, the rules and the Python code come from pycparser by Eli Bendersky and contributors."
     },
     {
+      "id": "pypdf",
+      "replaces": "pypdf",
+      "downloads": 282.1,
+      "original": "https://github.com/py-pdf/pypdf",
+      "originalVersion": "7.4.2",
+      "does": "Read, split, merge and extract text from PDF files",
+      "status": "built",
+      "package": "oxiport-pypdf",
+      "published": false,
+      "pitch": "Reads, splits, merges and extracts text from PDF files. Rust extracts the text of a whole page in one step, reads the PDF objects and decodes the stream filters. The classes stay the same.",
+      "swap": {
+        "before": "from pypdf import PdfReader, PdfWriter",
+        "after": "from oxiport_pypdf import PdfReader, PdfWriter"
+      },
+      "example": ["reader = PdfReader(\"document.pdf\")", "reader.pages[0].extract_text()"],
+      "output": "'Hello world'",
+      "upstreamTests": { "passed": 2655, "total": 2655 },
+      "differences": [
+        "Layout mode, visitor functions, images, encryption and writing files run in the original Python code.",
+        "Broken or unusual input also runs in the original code, so warnings and errors stay the same.",
+        "Programs from other packages import pypdf itself. The README shows how to use them with the port.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "BSD-3-Clause",
+      "credit": "The API, the Python code and the tests come from pypdf by Mathieu Fenniak, Martin Thoma, stefan6419846 and contributors."
+    },
+    {
       "id": "tabulate",
       "replaces": "tabulate",
       "downloads": 226.6,
@@ -1151,7 +1178,7 @@
       "does": "Format tabular data as ASCII, Markdown, HTML, CSV, LaTeX and MediaWiki tables",
       "status": "built",
       "package": "oxiport-prettytable",
-      "published": false,
+      "published": true,
       "pitch": "Draws tables for terminals, Markdown, HTML, CSV, LaTeX and MediaWiki. The original formats, measures and pads every cell in Python. The port does that work in Rust and returns the same tables and attributes.",
       "swap": {
         "before": "from prettytable import PrettyTable",
@@ -1170,31 +1197,31 @@
       "credit": "The API and the Python code come from prettytable by Luke Maurits, Hugo van Kemenade and contributors."
     },
     {
-      "id": "pypdf",
-      "replaces": "pypdf",
-      "downloads": 282.1,
-      "original": "https://github.com/py-pdf/pypdf",
-      "originalVersion": "7.4.2",
-      "does": "Read, split, merge and extract text from PDF files",
+      "id": "parso",
+      "replaces": "parso",
+      "downloads": 126,
+      "original": "https://github.com/davidhalter/parso",
+      "originalVersion": "0.8.8",
+      "does": "Parse Python code into a tree that keeps every space and comment, even when the code is unfinished",
       "status": "built",
-      "package": "oxiport-pypdf",
+      "package": "oxiport-parso",
       "published": false,
-      "pitch": "Reads, splits, merges and extracts text from PDF files. Rust extracts the text of a whole page in one step, reads the PDF objects and decodes the stream filters. The classes stay the same.",
+      "pitch": "The Python parser behind jedi and IPython's completion. The original reads tokens with regular expressions and runs its grammar in Python. The port does both in Rust and builds the same tree.",
       "swap": {
-        "before": "from pypdf import PdfReader, PdfWriter",
-        "after": "from oxiport_pypdf import PdfReader, PdfWriter"
+        "before": "import parso",
+        "after": "import oxiport_parso as parso"
       },
-      "example": ["reader = PdfReader(\"document.pdf\")", "reader.pages[0].extract_text()"],
-      "output": "'Hello world'",
-      "upstreamTests": { "passed": 2655, "total": 2655 },
+      "example": ["module = parso.parse('answer = 42  # result\\n')", "module.children[0].get_first_leaf()"],
+      "output": "<Name: answer@1,0>",
+      "upstreamTests": { "passed": 1986, "total": 1986 },
       "differences": [
-        "Layout mode, visitor functions, images, encryption and writing files run in the original Python code.",
-        "Broken or unusual input also runs in the original code, so warnings and errors stay the same.",
-        "Programs from other packages import pypdf itself. The README shows how to use them with the port.",
+        "Walking a tree, get_code() and the syntax checks run at the original's speed.",
+        "Grammars for Python 3.6 and 3.7 run at the original's speed.",
+        "Programs such as jedi import parso itself. The README shows how to use them with the port.",
         "__oxiport_version__ is the version of the port. __version__ is that of the original."
       ],
-      "license": "BSD-3-Clause",
-      "credit": "The API, the Python code and the tests come from pypdf by Mathieu Fenniak, Martin Thoma, stefan6419846 and contributors."
+      "license": "MIT AND PSF-2.0",
+      "credit": "The API, the Python code and the grammars come from parso by David Halter and contributors."
     }
   ],
   "communityChecked": "2026-12-18",

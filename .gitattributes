@@ -14,6 +14,7 @@ packages/markdown/tests/upstream/** -text
 packages/markdown-it-py/tests/upstream/** -text
 packages/mistune/tests/upstream/** -text
 packages/openpyxl/tests/upstream/** -text
+packages/parso/tests/upstream/** -text
 packages/pathspec/tests/upstream/** -text
 packages/prettytable/tests/upstream/** -text
 packages/pycparser/tests/upstream/** -text

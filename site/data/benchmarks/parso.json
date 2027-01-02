@@ -1,0 +1,20 @@
+{
+  "machine": "Intel Core i5-13420H, Windows 11",
+  "python": "CPython 3.12.15",
+  "original": "parso 0.8.8",
+  "date": "2026-12-28",
+  "note": "Python source code. Lower speedup of two runs.",
+  "results": [
+    { "name": "Parse 3 KB", "original_ms": 4.5, "port_ms": 0.665, "speedup": 6.7 },
+    { "name": "Parse 40 KB with syntax errors", "original_ms": 74.4, "port_ms": 11.4, "speedup": 6.5 },
+    { "name": "Parse 40 KB", "original_ms": 73.9, "port_ms": 11.5, "speedup": 6.4 },
+    { "name": "Parse 40 KB without error recovery", "original_ms": 72.4, "port_ms": 11.6, "speedup": 6.2 },
+    { "name": "Split 40 KB into lines", "original_ms": 0.146, "port_ms": 0.039, "speedup": 3.7 },
+    { "name": "Tokenize 40 KB", "original_ms": 20.8, "port_ms": 7.48, "speedup": 2.7 },
+    { "name": "Parse one assignment", "original_ms": 0.0528, "port_ms": 0.0254, "speedup": 2 },
+    { "name": "Parse 40 KB again after a small edit", "original_ms": 1.25, "port_ms": 0.985, "speedup": 1.2 },
+    { "name": "Find the leaf at a position", "original_ms": 0.0109, "port_ms": 0.0091, "speedup": 1.1 },
+    { "name": "get_code() of a 40 KB module", "original_ms": 3.06, "port_ms": 3.03, "speedup": 1 },
+    { "name": "iter_errors() of a 40 KB module", "original_ms": 25.2, "port_ms": 25.2, "speedup": 1 }
+  ]
+}
