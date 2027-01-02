@@ -277,6 +277,35 @@
       "credit": "The API, the tables and the Python code come from idna by Kim Davies and contributors."
     },
     {
+      "id": "hpack",
+      "replaces": "hpack",
+      "downloads": null,
+      "original": "https://github.com/python-hyper/hpack",
+      "originalVersion": "4.2.0",
+      "does": "Compress and decompress HTTP/2 headers",
+      "status": "built",
+      "package": "oxiport-hpack",
+      "published": false,
+      "pitch": "Encodes and decodes HTTP/2 header blocks and Huffman strings according to RFC 7541. The original walks every bit, integer and table entry in Python. The port does that work in Rust while keeping the original Python classes and dynamic table.",
+      "swap": {
+        "before": "from hpack import Encoder, Decoder",
+        "after": "from oxiport_hpack import Encoder, Decoder"
+      },
+      "example": [
+        "block = Encoder().encode([(':method', 'GET'), (':scheme', 'https'), (':path', '/')])",
+        "Decoder().decode(block)"
+      ],
+      "output": "[(':method', 'GET'), (':scheme', 'https'), (':path', '/')]",
+      "upstreamTests": { "passed": 88, "total": 88 },
+      "differences": [
+        "DEBUG logging on hpack.hpack or hpack.table, subclasses, custom Huffman encoders and decoding errors use the original Python code.",
+        "Programs that replace functions, methods or constants of the library get the original's results, at the original's speed.",
+        "__oxiport_version__ is the version of the port. __version__ is that of the original."
+      ],
+      "license": "MIT",
+      "credit": "The API, Python code and tests come from hpack by Cory Benfield and its contributors. The Huffman decoding table is derived from nghttp2 by Tatsuhiro Tsujikawa."
+    },
+    {
       "id": "dateparser",
       "replaces": "dateparser",
       "downloads": 44.5,
