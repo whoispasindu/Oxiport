@@ -24,6 +24,7 @@ Rust-powered drop-in replacements for slow Python libraries. Change one import, 
 | [oxiport-markdown-it-py](packages/markdown-it-py) | [markdown-it-py](https://github.com/executablebooks/markdown-it-py) 4.4.0 | 1,499 of 1,499 pass | up to 17x |
 | [oxiport-mistune](packages/mistune) | [mistune](https://github.com/lepture/mistune) 3.4.0 | 1,324 of 1,324 pass | up to 23x |
 | [oxiport-openpyxl](packages/openpyxl) | [openpyxl](https://foss.heptapod.net/openpyxl/openpyxl) 3.1.5 | 2,588 of 2,592 pass | up to 10x |
+| [oxiport-parso](packages/parso) | [parso](https://github.com/davidhalter/parso) 0.8.8 | 1,986 of 1,986 pass | up to 6x |
 | [oxiport-pdfminer-six](packages/pdfminer-six) | [pdfminer.six](https://github.com/pdfminer/pdfminer.six) 20260107 | 240 of 242 pass | up to 11x |
 | [oxiport-phonenumbers](packages/phonenumbers) | [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) 9.0.46 | 329 of 329 pass | up to 22x |
 | [oxiport-pathspec](packages/pathspec) | [pathspec](https://github.com/cpburnz/python-pathspec) 1.1.1 | 473 of 473 pass | up to 10x |
