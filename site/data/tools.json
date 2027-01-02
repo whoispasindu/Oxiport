@@ -1096,7 +1096,7 @@
       "does": "Extract text and page layouts from PDFs",
       "status": "built",
       "package": "oxiport-pdfminer-six",
-      "published": false,
+      "published": true,
       "pitch": "Extracts text and page layouts from PDFs. Rust reads PDF objects and drawing commands, decodes character maps and groups letters into lines and text boxes.",
       "swap": {
         "before": "from pdfminer.high_level import extract_text",
